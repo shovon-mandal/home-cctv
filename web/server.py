@@ -197,8 +197,8 @@ def fast_copy(fp):
     """Path of a quick-start copy of a finished fragmented clip, or None (serve the file itself)."""
     try:
         st = os.stat(fp)
-        if time.time() - st.st_mtime < 75 or st.st_size < 50000:
-            return None                                   # still being recorded / tiny
+        if time.time() - st.st_mtime < 5 or st.st_size < 50000:
+            return None                                   # still being written / tiny
         with open(fp, "rb") as f:
             if b"mvex" not in f.read(4096):
                 return None                               # already a normal MP4
@@ -653,7 +653,8 @@ class Handler(BaseHTTPRequestHandler):
             if p == "/api/recordings":
                 return self.recordings(q, user)
             if p.startswith("/rec/"):
-                return self.serve_recording(unquote(p[5:]), user, (q.get("src") or [None])[0])
+                return self.serve_recording(unquote(p[5:]), user, (q.get("src") or [None])[0],
+                                            fast=(q.get("fast") or [""])[0] == "1")
             if p.startswith("/drive/"):
                 return self.serve_drive(unquote(p[7:]), user)
             if p == "/api/export":
@@ -1150,7 +1151,8 @@ class Handler(BaseHTTPRequestHandler):
                 jpg = s_["rel"][:-4] + ".jpg"
                 has = os.path.exists(os.path.join(d, jpg)) and os.path.getsize(os.path.join(d, jpg)) > 0
                 segs.append({"start": s_["start"], "end": s_["end"], "fstart": s_["fstart"], "size": s_["size"],
-                             "done": s_["done"], "low": s_["low"], "url": base + s_["rel"] + qs,
+                             "done": s_["done"], "low": s_["low"],
+                             "url": base + s_["rel"] + qs + ("&fast=1" if s_["done"] and s_["rel"].endswith(".mp4") else ""),
                              "thumb": base + jpg + qs if has else None})
         # the motion snapshot can sit on the SD card buffer (not moved to the SSD yet) or be gone
         # (cleaned): point at the folder that really has it, or send none (the page then shows
@@ -1472,7 +1474,7 @@ class Handler(BaseHTTPRequestHandler):
             except OSError:
                 pass
 
-    def serve_recording(self, rel, user, src=None):
+    def serve_recording(self, rel, user, src=None, fast=False):
         parts = rel.split("/")
         if len(parts) == 4 and parts[2] == cctvrec.LOW:      # cam/date/low/file
             pass
@@ -1487,7 +1489,7 @@ class Handler(BaseHTTPRequestHandler):
         if not fp.startswith(root + os.sep) or not os.path.isfile(fp):
             return self.send_error_json(404, "not found")
         ctype = mimetypes.guess_type(fp)[0] or "application/octet-stream"
-        if fp.endswith(".mp4"):
+        if fast and fp.endswith(".mp4"):              # ?fast=1: always the quick-start copy for this address
             fp = fast_copy(fp) or fp
         self.serve_file(fp, ctype, ranged=True)
 
