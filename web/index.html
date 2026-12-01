@@ -166,9 +166,19 @@
   .tile .label .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile:not(.ok) .live { display: none; }
   .tile .live { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: #fff; background: #dc2626; border-radius: 4px; padding: 0 5px; }
-  .tile .mbadge { position: absolute; left: 10px; bottom: 10px; z-index: 2; display: none; padding: 3px 9px; border-radius: 8px;
-    background: var(--motion); color: #fff; font-size: 12px; font-weight: 700; }
+  /* motion right now: a badge under the camera name (clear of the zoom badge and the clock at the bottom);
+     in full screen a big banner at the bottom middle and a red glowing frame round the picture */
+  .tile .mbadge { position: absolute; left: 10px; top: 44px; z-index: 2; display: none; padding: 3px 9px; border-radius: 8px;
+    background: var(--motion); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap; pointer-events: none; }
   .tile.moving .mbadge { display: block; animation: blink 1.2s infinite; }
+  .tile .mbadge .ml { display: none; }
+  .tile::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; display: none; }
+  .tile:fullscreen.moving::after, .tile.rot.moving::after, #live:fullscreen .tile.moving::after { display: block;
+    box-shadow: inset 0 0 0 6px var(--motion), inset 0 0 70px rgb(var(--motion-rgb) / 60%); animation: blink 1.2s infinite; }
+  .tile:fullscreen .mbadge, .tile.rot .mbadge { left: 50%; top: auto; bottom: 26px; transform: translateX(-50%); z-index: 5;
+    font-size: 22px; font-weight: 800; padding: 10px 24px; border-radius: 14px; letter-spacing: .02em; box-shadow: 0 6px 30px rgba(0,0,0,.55); }
+  .tile:fullscreen .mbadge .ms, .tile.rot .mbadge .ms { display: none; }
+  .tile:fullscreen .mbadge .ml, .tile.rot .mbadge .ml { display: inline; }
   @keyframes blink { 50% { opacity: .55; } }
   .tile .tools { position: absolute; right: 8px; top: 8px; z-index: 2; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: 70%; }
   .tile .tools button { border: 0; background: rgba(0,0,0,.5); color: #fff; border-radius: 8px; height: 30px; min-width: 30px; padding: 0 7px;
@@ -193,6 +203,7 @@
   .ptz .c { background: transparent; pointer-events: none; }
   @media (max-width: 500px) {
     .tile .label { font-size: 11.5px; padding: 3px 7px; left: 6px; top: 6px; max-width: calc(100% - 150px); }
+    .tile .mbadge { left: 6px; top: 36px; font-size: 11px; padding: 2px 7px; }
     .tile .tools { top: 5px; right: 5px; gap: 3px; } .tile .tools button { height: 27px; min-width: 27px; padding: 0 5px; }
     .ptz { width: 108px; height: 108px; }
   }
@@ -957,6 +968,7 @@ const I18N = {
   addCamsHint: "Add them in Settings → Cameras.",
   noCamPerm: "You have not been given any camera.",
   motion: "● Motion",
+  motionDet: "⚠ Motion detected",
   soundOn: "Sound on",
   ptzBtn: "Pan / tilt",
   free: "free",
@@ -1517,7 +1529,7 @@ function makeTile(c) {
     qBtn.classList.toggle("on", T.hd); qBtn.title = t("qualityTip");
     sBtn.innerHTML = ico(T.audio ? "vol" : "mute"); sBtn.classList.toggle("on", T.audio); sBtn.title = t("soundOn");
     snBtn.title = t("snapTip"); hBtn.title = t("openRec");
-    pBtn.title = t("ptzBtn"); el.querySelector(".mbadge").textContent = t("motion");
+    pBtn.title = t("ptzBtn"); el.querySelector(".mbadge").innerHTML = `<span class="ms">${t("motion")}</span><span class="ml">${t("motionDet")}</span>`;
   };
   T.sync = sync; sync();
   T.zoom = enableZoom(el.querySelector(".in"), video, el.querySelector(".zbadge"));
