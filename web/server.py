@@ -191,6 +191,8 @@ def busy_info():
 PLAY_CACHE = os.path.join("/dev/shm" if os.path.isdir("/dev/shm") else tempfile.gettempdir(), "cctv-play")
 PLAY_CACHE_MAX = 250 * 1024 * 1024
 _play_locks, _play_lock = {}, threading.Lock()
+_play_skip = {}                         # key -> time: re-packing failed or the board was busy: serve the original
+REMUX_SEM = threading.Semaphore(1)      # one re-pack at a time
 
 
 def fast_copy(fp):
@@ -206,9 +208,13 @@ def fast_copy(fp):
         return None
     key = hashlib.sha1(f"{fp}|{st.st_size}|{st.st_mtime_ns}".encode()).hexdigest()[:20]
     out = os.path.join(PLAY_CACHE, key + ".mp4")
+    if time.time() - _play_skip.get(key, 0) < 900:    # same answer for this address for 15 min
+        return None
     with _play_lock:
         lk = _play_locks.setdefault(key, threading.Lock())
     with lk:
+        if time.time() - _play_skip.get(key, 0) < 900:
+            return None
         if os.path.exists(out):
             try:
                 os.utime(out)
@@ -217,6 +223,9 @@ def fast_copy(fp):
             return out
         os.makedirs(PLAY_CACHE, exist_ok=True)
         tmp = out + ".part.mp4"
+        if not REMUX_SEM.acquire(timeout=8):              # another clip is being re-packed
+            _play_skip[key] = time.time()
+            return None
         try:
             codec = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                                     "stream=codec_name", "-of", "csv=p=0", fp],
@@ -225,11 +234,14 @@ def fast_copy(fp):
                                 "-map", "0", "-c", "copy", *(["-tag:v", "hvc1"] if codec == "hevc" else []),
                                 "-movflags", "+faststart", tmp], capture_output=True, timeout=60)
             if r.returncode != 0 or not os.path.exists(tmp) or os.path.getsize(tmp) < 0.8 * st.st_size:
+                _play_skip[key] = time.time()             # don't try again on every request
                 return None
             os.replace(tmp, out)
         except (OSError, subprocess.TimeoutExpired):
+            _play_skip[key] = time.time()
             return None
         finally:
+            REMUX_SEM.release()
             try:
                 os.remove(tmp)
             except OSError:
