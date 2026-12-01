@@ -189,7 +189,14 @@ def main():
     batches[0] = batches[0] + extras
     STAT_RE = re.compile(r"([\d.]+ ?\w*B) / ([\d.]+ ?\w*B), (\d+)%, ([\d.]+ ?\w*B/s)(?:, ETA (\S+))?")
 
+    # clips being prepared for Drive go to RAM when there is room (fewer writes to the SSD/card)
     stage = os.path.join(root, ".upload-stage")
+    try:
+        sv = os.statvfs("/dev/shm")
+        if sv.f_bavail * sv.f_frsize > 300 * 1024 * 1024:
+            stage = "/dev/shm/cctv-upload-stage"
+    except OSError:
+        pass
 
     def prepare(batch):
         """Files for this batch, named as on Drive: '[23s] 10-02-35.mp4'. A minute with only a

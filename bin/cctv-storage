@@ -193,6 +193,21 @@ if [ "$MODE" = ssd ] && [ -n "$(ls -A "$BUF" 2>/dev/null)" ]; then
 fi
 
 # ---- 4. cleanup: delete oldest clips when space runs low ------------------
+# "du" of the recordings folder reads every file's details - tens of thousands of files over
+# USB, and this runs every minute: it kept the SSD busy (playback waited for the disk).
+# Now at most every 15 minutes, at the lowest priority; in between the size moves by as much
+# as the disk's used space moved.
+du_cached() {  # DIR NAME
+  local f="$RUN/du-$2" now used t0 d u0
+  now=$(date +%s)
+  used=$(df --output=used -B1 "$1" 2>/dev/null | tail -1 | tr -dc 0-9)
+  if [ -s "$f" ] && read -r t0 d u0 < "$f" && [ $(( now - t0 )) -lt 900 ] && [ -n "$used" ]; then
+    echo $(( d + used - u0 )); return
+  fi
+  d=$(nice -n 19 ionice -c 3 du -sb "$1" 2>/dev/null | cut -f1)
+  echo "$now ${d:-0} ${used:-0}" > "$f"
+  echo "${d:-0}"
+}
 # free_bytes DIR NEED : delete old segments until NEED bytes are free (no-motion ones first)
 free_bytes() {
   [ "$2" -gt 0 ] 2>/dev/null || return 0
@@ -203,7 +218,7 @@ if [ "$MODE" = ssd ]; then
   # a) our folder must stay under ssd_max_gb (your other files are never touched)
   SSDCAP=$(awk -v g="$CFG_SSD_MAX_GB" 'BEGIN{printf "%d", g*1024*1024*1024}')
   if [ "$SSDCAP" -gt 0 ]; then
-    used_by_us=$(du -sb "$TARGET" | cut -f1)
+    used_by_us=$(du_cached "$TARGET" target)
     free_bytes "$TARGET" $(( used_by_us - SSDCAP ))
   fi
   # b) the disk must keep ssd_min_free_percent free
@@ -223,7 +238,7 @@ free_bytes "$BUF" $(( over > short ? over : short ))
 read -r total used avail < <(df --output=size,used,avail -B1 "$TARGET" | tail -1)
 bufsize=$(du -sb "$BUF" | cut -f1)
 cat > "$RUN/storage.json.tmp" <<EOF
-{"mode":"$MODE","target":"$TARGET","ejected":$([ -f "$RUN/ejected" ] && echo true || echo false),"ssd_present":$([ -n "$DEV" ] && [ -e "$DEV" ] && echo true || echo false),"rec_bytes":$(du -sb "$TARGET" | cut -f1),"ssd_cap":${SSDCAP:-0},"total":$total,"used":$used,"avail":$avail,"sd_buffer_bytes":$bufsize,"sd_buffer_cap":$CAP,"updated":$(date +%s)}
+{"mode":"$MODE","target":"$TARGET","ejected":$([ -f "$RUN/ejected" ] && echo true || echo false),"ssd_present":$([ -n "$DEV" ] && [ -e "$DEV" ] && echo true || echo false),"rec_bytes":$(du_cached "$TARGET" target),"ssd_cap":${SSDCAP:-0},"total":$total,"used":$used,"avail":$avail,"sd_buffer_bytes":$bufsize,"sd_buffer_cap":$CAP,"updated":$(date +%s)}
 EOF
 mv "$RUN/storage.json.tmp" "$RUN/storage.json"
 echo "$MODE" > "$RUN/mode"
