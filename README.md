@@ -57,6 +57,15 @@ Built on [go2rtc](https://github.com/AlexxIT/go2rtc), [FFmpeg](https://ffmpeg.or
   recordings and PTZ. One-tap "share access" text.
 - **Access from anywhere** through Tailscale (no public IP, no port forwarding).
 - **Self-healing**: services restart themselves, and a watchdog reconnects frozen camera streams.
+- **Professional dashboard**: sidebar navigation on PC, bottom tab bar on phone, live clock,
+  "x of y cameras online", light and dark theme.
+- **Video wall and camera tour**: all cameras in full screen, or each camera big in turn
+  (switches every 10 s). Grid layout picker (Auto, 1, 2×2, 3×3, 4×4).
+- **Snapshots**: save the current picture of any live camera or recording as a PNG, with the
+  camera name and time stamped on it.
+- **Motion alerts**: optional sound (and a browser notification when allowed) when a camera starts
+  seeing motion while the dashboard is open.
+- **Keyboard shortcuts** on PC (press `?` to see them).
 - English, with an optional Bangla language pack (add more in `web/lang/`).
 
 ## Requirements
