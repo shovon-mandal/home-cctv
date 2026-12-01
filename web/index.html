@@ -1640,6 +1640,15 @@ async function refreshStatus() {
 
 /* ============================ recordings ============================ */
 const pad = n => String(n).padStart(2, "0");
+/* shown to people: day month year, 12-hour clock with AM / PM */
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const ampm = h => (h % 24) < 12 ? "AM" : "PM";
+const fmtClock = (sec, s = true) => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600) % 24;
+  return `${h % 12 || 12}:${pad(Math.floor(sec / 60) % 60)}${s ? ":" + pad(sec % 60) : ""} ${ampm(h)}`; };
+const fmtHour = h => `${h % 12 || 12} ${ampm(h)}`;
+const fmtTick = sec => sec % 3600 ? fmtClock(sec, false) : fmtHour(Math.floor(sec / 3600));
+const fmtDate = ymd => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || ""); return m ? `${m[3]} ${MON[+m[2] - 1]} ${m[1]}` : ymd; };
+const fmtStamp = d => `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}  ${fmtClock(d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds())}`;
 const hms = (sec, s = true) => { sec = Math.max(0, Math.floor(sec)); return `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec / 60) % 60)}${s ? ":" + pad(sec % 60) : ""}`; };
 let TL = null, cur = null, selHour = null;          // timeline data, playing segment, selected hour
 const pv = $("#pv");
@@ -1666,7 +1675,7 @@ async function loadTimeline(date, keepPos) {
   for (const id of data.sources) ss.add(new Option(t("src_" + (id === "sd" && DOCKER ? "folder" : id)), id));
   ss.value = data.src; ss.style.display = data.sources.length > 1 ? "" : "none";
   const ds = $("#recDate"); ds.innerHTML = "";
-  for (const d of data.dates.length ? data.dates : [data.date]) ds.add(new Option(d, d));
+  for (const d of data.dates.length ? data.dates : [data.date]) ds.add(new Option(fmtDate(d), d));
   ds.value = data.date;
   redrawBar(); drawEvents();
   if (!keepPos) {
@@ -1719,7 +1728,7 @@ function drawDay() {
 function tickStep() { const s = VIEW.span; return s > 43200 ? 10800 : s > 21600 ? 7200 : s > 10800 ? 3600 : s > 3600 ? 1800 : s > 1800 ? 600 : s > 900 ? 300 : 60; }
 function ticks() { const st = tickStep(), out = []; for (let x = Math.ceil(VIEW.start / st) * st; x <= VIEW.start + VIEW.span; x += st) out.push(x); return out; }
 function drawHours() {
-  $("#hours").innerHTML = ticks().map(x => { const p = xPct(x); return p < 3 || p > 97 ? "" : `<span style="left:${p}%">${hms(x, false)}</span>`; }).join("");
+  $("#hours").innerHTML = ticks().map(x => { const p = xPct(x); return p < 3 || p > 97 ? "" : `<span style="left:${p}%">${fmtTick(x)}</span>`; }).join("");
 }
 function drawCursor() {
   const c = $("#cur"); if (!c || !cur) return;
@@ -1728,7 +1737,7 @@ function drawCursor() {
     VIEW.start = rel - VIEW.span / 2; clampView(); drawDay(); drawHours(); return drawCursor();      // follow playback
   }
   const x = xPct(rel); c.style.display = x < 0 || x > 100 ? "none" : ""; c.style.left = x + "%";
-  $("#pvTime").textContent = hms(rel);
+  $("#pvTime").textContent = fmtClock(rel);
 }
 $("#zIn").onclick = () => zoomAround(VIEW.span / 2, curRel());
 $("#zOut").onclick = () => zoomAround(VIEW.span * 2, curRel());
@@ -1751,7 +1760,7 @@ function drawStrip() {
   if (!TL.segments.length) { $("#strip").innerHTML = `<p class="muted">${t("noRecs")}</p>`; return; }
   for (let h = 0; h < 24; h++) {
     const segs = hourSegs(h); if (!segs.length) continue;
-    const b = document.createElement("button"); b.textContent = pad(h) + ":00";
+    const b = document.createElement("button"); b.textContent = fmtHour(h);
     b.className = "has" + (segs.some(segHasMotion) ? " mot" : "") + (h === selHour ? " on" : "");
     b.onclick = () => { selHour = h; drawStrip(); playSeg(segs[0], 0); };
     hp.appendChild(b);
@@ -1761,7 +1770,7 @@ function drawStrip() {
   for (const s of hourSegs(selHour)) {
     const b = document.createElement("button");
     b.className = "thumb" + (segHasMotion(s) ? " m" : "") + (cur && cur.url === s.url && cur.start === s.start ? " sel" : "");
-    b.innerHTML = (s.thumb ? `<img loading="lazy" src="${s.thumb}" alt="">` : `<div class="ph"></div>`) + `<span>${hms(relSec(s.start), false)}${s.done ? "" : " · " + t("live2")}</span>`;
+    b.innerHTML = (s.thumb ? `<img loading="lazy" src="${s.thumb}" alt="">` : `<div class="ph"></div>`) + `<span>${fmtClock(relSec(s.start), false)}${s.done ? "" : " · " + t("live2")}</span>`;
     b.onclick = () => playSeg(s, 0);
     strip.appendChild(b);
   }
@@ -1774,8 +1783,10 @@ function drawEvents() {
   for (const e of [...TL.events].reverse()) {
     const dur = Math.round((e.end ?? TL.now) - e.start);
     const b = document.createElement("button"); b.className = "evc";
-    b.innerHTML = (e.pic ? `<img loading="lazy" src="${e.pic}" alt="">` : `<div class="ph"></div>`) +
-      `<div><b>${hms(relSec(e.start))}</b> · ${e.live ? t("ongoing") : dur < 90 ? dur + " " + t("secs") : Math.round(dur / 60) + " " + t("mins")}</div>`;
+    const sg = e.pic ? null : [...TL.segments].reverse().find(x => x.thumb && x.start <= e.start + 1 && e.start - x.start < 600);
+    const img = e.pic || (sg && sg.thumb);
+    b.innerHTML = (img ? `<img loading="lazy" src="${img}" alt="">` : `<div class="ph"></div>`) +
+      `<div><b>${fmtClock(relSec(e.start))}</b> · ${e.live ? t("ongoing") : dur < 90 ? dur + " " + t("secs") : Math.round(dur / 60) + " " + t("mins")}</div>`;
     b.onclick = () => { playAt(e.start - 3, true); $("#recs").scrollTo({ top: 0, behavior: "smooth" }); };
     box.appendChild(b);
   }
@@ -1798,7 +1809,7 @@ function playSeg(s, offset, autoplay = true) {
     if (at > 0.5) pv.currentTime = Math.min(at, (pv.duration || 60) - 0.5);
     if (autoplay) pv.play().catch(() => {});
   };
-  $("#pvInfo").textContent = `${CAMS.find(c => c.id === TL.cam)?.name || ""} · ${TL.date}${segHasMotion(s) ? " · ⚠ motion" : ""}`;
+  $("#pvInfo").textContent = `${CAMS.find(c => c.id === TL.cam)?.name || ""} · ${fmtDate(TL.date)}${segHasMotion(s) ? " · ⚠ motion" : ""}`;
   drawStrip(); drawCursor();
 }
 function nextSeg(dir) {
@@ -1859,7 +1870,7 @@ $("#pvNext").onclick = () => nextSeg(1);
   });
   day.addEventListener("pointermove", e => {
     if (!TL) return;
-    if (!pts.has(e.pointerId)) { if (e.pointerType === "mouse") showHov(e.clientX, hms(relAt(e.clientX), false)); return; }
+    if (!pts.has(e.pointerId)) { if (e.pointerType === "mouse") showHov(e.clientX, fmtClock(relAt(e.clientX), false)); return; }
     pts.set(e.pointerId, e.clientX); lastTouch = Date.now();
     const w = day.getBoundingClientRect().width;
     if (pts.size >= 2 && drag && drag.pinch) {
@@ -1871,7 +1882,7 @@ $("#pvNext").onclick = () => nextSeg(1);
       const dx = e.clientX - drag.x;
       if (Math.abs(dx) > 6) drag.moved = true;
       if (drag.moved) { VIEW.start = drag.start - dx / w * VIEW.span; clampView(); redrawBar(); }
-      showHov(e.clientX, hms(relAt(e.clientX), false));
+      showHov(e.clientX, fmtClock(relAt(e.clientX), false));
     }
   });
   const up = e => {
@@ -2481,10 +2492,10 @@ function pageHead() {
 }
 function tickClock() {
   const d = new Date();
-  $("#clkT").textContent = d.toLocaleTimeString(LANG === "bn" ? "bn-BD" : undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-  const osd = d.toLocaleString(undefined, { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  $("#clkT").textContent = fmtClock(d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds());
+  const osd = fmtStamp(d);
   document.querySelectorAll(".tile .osd").forEach(o => o.textContent = osd);
-  $("#clkD").textContent = d.toLocaleDateString(LANG === "bn" ? "bn-BD" : undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  $("#clkD").textContent = `${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()]}, ${pad(d.getDate())} ${MON[d.getMonth()]} ${d.getFullYear()}`;
 }
 function setCols(n) {
   COLS = n; LS.set("cctv.cols", n);
@@ -2524,7 +2535,7 @@ function snapshot(video, name, when) {
   const g = c.getContext("2d"); g.drawImage(video, 0, 0);
   const d = when || new Date(), p2 = n => String(n).padStart(2, "0");
   const stamp = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
-  const fs = Math.max(14, Math.round(c.height / 34)), txt = `${name}  ·  ${stamp}`;
+  const fs = Math.max(14, Math.round(c.height / 34)), txt = `${name}  ·  ${fmtStamp(d)}`;
   g.font = `600 ${fs}px system-ui, sans-serif`;
   const w = g.measureText(txt).width;
   g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(fs * .6, c.height - fs * 2.2, w + fs * 1.2, fs * 1.6);
@@ -2621,7 +2632,9 @@ async function fetchAllEvents(date) {
   for (const r of res) {
     if (!r) continue;
     (r.d.dates || []).forEach(x => dates.add(x));
-    for (const e of r.d.events || []) list.push({ cam: r.c.id, name: r.c.name, date: r.d.date, ds: r.d.day_start, now: r.d.now, ...e });
+    const segs = (r.d.segments || []).filter(x => x.thumb);
+    const thumbAt = ts => { let best = null; for (const x of segs) { if (x.start <= ts + 1) best = x; else break; } return best && ts - best.start < 600 ? best.thumb : null; };
+    for (const e of r.d.events || []) list.push({ cam: r.c.id, name: r.c.name, date: r.d.date, ds: r.d.day_start, now: r.d.now, thumb: thumbAt(e.start), ...e });
   }
   list.sort((a, b) => b.start - a.start);
   return { list, dates: [...dates].sort().reverse() };
@@ -2629,9 +2642,12 @@ async function fetchAllEvents(date) {
 function durTxt(e) { const d = Math.round((e.end ?? e.now) - e.start); return e.live ? t("ongoing") : d < 90 ? d + " " + t("secs") : Math.round(d / 60) + " " + t("mins"); }
 function evCard(e, small) {
   const b = document.createElement("button"); b.className = "evcard" + (small ? " sm" : "") + (e.live ? " live" : "");
-  b.innerHTML = (e.pic ? `<img loading="lazy" src="${esc(e.pic)}" alt="">` : `<div class="ph">${ico("video")}</div>`) +
-    `<div class="evi"><b></b><span>${hms(e.start - e.ds, !small)} · ${esc(durTxt(e))}</span></div>`;
+  const img = small ? (e.thumb || e.pic) : (e.pic || e.thumb);         // strip: the small minute picture first
+  b.innerHTML = (img ? `<img loading="lazy" decoding="async" src="${esc(img)}" alt="">` : `<div class="ph">${ico("video")}</div>`) +
+    `<div class="evi"><b></b><span>${fmtClock(e.start - e.ds, !small)} · ${esc(durTxt(e))}</span></div>`;
   b.querySelector("b").textContent = e.name;
+  const im = b.querySelector("img");
+  if (im) im.onerror = () => { const ph = document.createElement("div"); ph.className = "ph"; ph.innerHTML = ico("video"); im.replaceWith(ph); };
   b.onclick = () => openRec(e.cam, e.date, e.start);
   return b;
 }
@@ -2648,7 +2664,7 @@ async function loadEvents() {
   try {
     const { list, dates } = await fetchAllEvents(date);
     const ds = $("#evDate"); ds.innerHTML = "";
-    for (const d of dates.includes(date) ? dates : [date, ...dates]) ds.add(new Option(d, d));
+    for (const d of dates.includes(date) ? dates : [date, ...dates]) ds.add(new Option(fmtDate(d), d));
     ds.value = date;
     const box = $("#evCams"); box.innerHTML = "";
     for (const c of CAMS) {
@@ -2669,7 +2685,7 @@ function renderEvents(list) {
   const vis = list.filter(e => EV_SEL[e.cam] !== false), box = $("#evList"); box.innerHTML = "";
   const busiest = Object.entries(vis.reduce((m, e) => (m[Math.floor((e.start - e.ds) / 3600)] = (m[Math.floor((e.start - e.ds) / 3600)] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1])[0];
   $("#evSum").innerHTML = vis.length ? `<span><b>${vis.length}</b> ${esc(t("evTotal"))}</span>` +
-    (busiest ? `<span>${esc(t("evBusiest"))} <b>${String(busiest[0]).padStart(2, "0")}:00</b></span>` : "") +
+    (busiest ? `<span>${esc(t("evBusiest"))} <b>${fmtHour(+busiest[0])}</b></span>` : "") +
     (vis.some(e => e.live) ? `<span class="lv">● ${esc(t("evNow"))}</span>` : "") : "";
   if (!vis.length) { box.innerHTML = `<div class="empty" style="height:auto">${t("noEvents")}</div>`; return; }
   let hour = null, grid = null;
@@ -2677,7 +2693,7 @@ function renderEvents(list) {
     const h = Math.floor((e.start - e.ds) / 3600);
     if (h !== hour) {
       hour = h; const hd = document.createElement("div"); hd.className = "evhour";
-      hd.textContent = `${String(h).padStart(2, "0")}:00`; box.appendChild(hd);
+      hd.textContent = fmtHour(h); box.appendChild(hd);
       grid = document.createElement("div"); grid.className = "evgrid"; box.appendChild(grid);
     }
     grid.appendChild(evCard(e));
