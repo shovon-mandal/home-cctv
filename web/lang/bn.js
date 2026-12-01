@@ -272,6 +272,7 @@ window.I18N_BN = {
   k_motion: "আগের / পরের motion",
   k_snap: "Snapshot",
   k_help: "এই তালিকা দেখান",
+  evAll: "সব সময়",
 };
 
 window.I18N_BN_LABEL = "বাং";

@@ -578,6 +578,7 @@
       <button class="iconbtn" id="evReload"><svg class="i"><use href="#i-refresh"/></svg></button>
     </div>
     <div class="evsum" id="evSum"></div>
+    <div class="hourpick" id="evHours"></div>
     <div id="evList"></div>
   </section>
 
@@ -1217,6 +1218,7 @@ const I18N = {
   k_motion: "Previous / next motion",
   k_snap: "Snapshot",
   k_help: "Show this list",
+  evAll: "All hours",
 };
 /* wording when running in Docker on a PC / NAS (no SD card, no SSD switching) */
 const I18N_DOCKER = {
@@ -2647,7 +2649,7 @@ document.addEventListener("keydown", e => {
 /* ============ events: motion from every camera in one list (like an NVR "event history") ============ */
 const enc = encodeURIComponent;
 const todayStr = () => { const d = new Date(), p2 = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
-let EV_SEL = LS.get("cctv.evCams", {}), EV_DATE = "", EV_BUSY = false;
+let EV_SEL = LS.get("cctv.evCams", {}), EV_DATE = "", EV_BUSY = false, EV_HOUR = null, EV_LAST = [];
 async function fetchAllEvents(date) {
   const res = await Promise.all(CAMS.map(c => api(`/api/timeline?cam=${enc(c.id)}&date=${enc(date)}`).then(d => ({ c, d })).catch(() => null)));
   const dates = new Set(), list = [];
@@ -2701,11 +2703,30 @@ function loadEventsChips(list) {
   [...$("#evCams").children].forEach((b, i) => b.classList.toggle("on", EV_SEL[CAMS[i].id] !== false));
 }
 function renderEvents(list) {
-  const vis = list.filter(e => EV_SEL[e.cam] !== false), box = $("#evList"); box.innerHTML = "";
-  const busiest = Object.entries(vis.reduce((m, e) => (m[Math.floor((e.start - e.ds) / 3600)] = (m[Math.floor((e.start - e.ds) / 3600)] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1])[0];
-  $("#evSum").innerHTML = vis.length ? `<span><b>${vis.length}</b> ${esc(t("evTotal"))}</span>` +
+  EV_LAST = list;
+  const all = list.filter(e => EV_SEL[e.cam] !== false), box = $("#evList"); box.innerHTML = "";
+  // hour buttons, like on the recordings page: "All" + every hour that has motion (with its count)
+  const hourOf = e => Math.floor((e.start - e.ds) / 3600), counts = {};
+  all.forEach(e => { counts[hourOf(e)] = (counts[hourOf(e)] || 0) + 1; });
+  if (EV_HOUR !== null && !counts[EV_HOUR]) EV_HOUR = null;
+  const hp = $("#evHours"); hp.innerHTML = "";
+  if (all.length) {
+    const mk = (label, h, n) => {
+      const b = document.createElement("button");
+      b.className = "has" + (n ? " mot" : "") + (EV_HOUR === h ? " on" : "");
+      b.textContent = n ? `${label} · ${n}` : label;
+      b.onclick = () => { EV_HOUR = h; renderEvents(EV_LAST); };
+      hp.appendChild(b);
+    };
+    mk(t("evAll"), null, 0);
+    Object.keys(counts).map(Number).sort((a, b) => a - b).forEach(h => mk(fmtHour(h), h, counts[h]));
+    const on = hp.querySelector(".on"); if (on) hp.scrollLeft = on.offsetLeft - (hp.clientWidth - on.offsetWidth) / 2;
+  }
+  const vis = EV_HOUR === null ? all : all.filter(e => hourOf(e) === EV_HOUR);
+  const busiest = Object.entries(all.reduce((m, e) => (m[Math.floor((e.start - e.ds) / 3600)] = (m[Math.floor((e.start - e.ds) / 3600)] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1])[0];
+  $("#evSum").innerHTML = all.length ? `<span><b>${all.length}</b> ${esc(t("evTotal"))}</span>` +
     (busiest ? `<span>${esc(t("evBusiest"))} <b>${fmtHour(+busiest[0])}</b></span>` : "") +
-    (vis.some(e => e.live) ? `<span class="lv">● ${esc(t("evNow"))}</span>` : "") : "";
+    (all.some(e => e.live) ? `<span class="lv">● ${esc(t("evNow"))}</span>` : "") : "";
   if (!vis.length) { box.innerHTML = `<div class="empty" style="height:auto">${t("noEvents")}</div>`; return; }
   let hour = null, grid = null;
   for (const e of vis) {
@@ -2718,7 +2739,7 @@ function renderEvents(list) {
     grid.appendChild(evCard(e));
   }
 }
-$("#evDate").onchange = () => { EV_DATE = $("#evDate").value; loadEvents(); };
+$("#evDate").onchange = () => { EV_DATE = $("#evDate").value; EV_HOUR = null; loadEvents(); };
 $("#evReload").onclick = () => loadEvents();
 setInterval(() => { if (curTab === "events" && !document.hidden && (!EV_DATE || EV_DATE === todayStr())) loadEvents(); }, 60000);
 
