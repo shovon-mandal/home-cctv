@@ -66,6 +66,11 @@ Built on [go2rtc](https://github.com/AlexxIT/go2rtc), [FFmpeg](https://ffmpeg.or
 - **Motion alerts**: optional sound (and a browser notification when allowed) when a camera starts
   seeing motion while the dashboard is open.
 - **Keyboard shortcuts** on PC (press `?` to see them).
+- **Events page**: motion from every camera in one list with pictures, grouped by hour, filter by
+  camera, busiest hour; tap an event to play it. A **recent activity** strip on the live page shows
+  the latest motion from all cameras.
+- **On-screen date and time** on every live camera, **double-click** a camera for full screen, a
+  history button to jump to that camera's recordings, and **go to an exact time** in playback.
 - English, with an optional Bangla language pack (add more in `web/lang/`).
 
 ## Requirements

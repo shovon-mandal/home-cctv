@@ -339,6 +339,38 @@
     border: 1px solid var(--line2); border-bottom-width: 2px; white-space: nowrap; }
   #toast { background: var(--panel) !important; color: var(--text) !important; border-color: var(--line2) !important; }
 
+  /* ============================ events + activity ============================ */
+  .tile .osd { position: absolute; right: 10px; bottom: 10px; z-index: 2; font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #fff; text-shadow: 0 1px 2px #000, 0 0 6px #000; pointer-events: none; opacity: .9; }
+  .tile:not(.ok) .osd { display: none; }
+  .tile.ptzon .osd { display: none; }
+  .activity { display: flex; gap: 8px; overflow-x: auto; padding: 0 20px 12px; align-items: stretch; scrollbar-width: thin; flex: none; }
+  .acthd { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; width: 64px;
+    font-size: 11px; font-weight: 650; color: var(--motion); text-align: center; text-transform: uppercase; letter-spacing: .04em; }
+  .actmore { flex: none; border: 1px dashed var(--line2); background: none; border-radius: 10px; padding: 0 14px; color: var(--blue); font-size: 12.5px; font-weight: 600; }
+  .evcard { position: relative; border: 1px solid var(--line); background: var(--panel); border-radius: 12px; overflow: hidden; padding: 0;
+    text-align: left; transition: border-color .15s, transform .15s; }
+  .evcard:hover { border-color: var(--motion); transform: translateY(-1px); }
+  .evcard img, .evcard .ph { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: grid; place-items: center; background: var(--panel2); color: var(--faint); }
+  .evcard .evi { padding: 7px 10px 8px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .evcard .evi b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .evcard .evi span { font-size: 12px; color: var(--motion); font-variant-numeric: tabular-nums; }
+  .evcard.live::after { content: "LIVE"; position: absolute; left: 6px; top: 6px; font-size: 9.5px; font-weight: 800; color: #fff; background: #dc2626; border-radius: 4px; padding: 1px 5px; }
+  .evcard.sm { flex: none; width: 150px; }
+  .evcard.sm .evi { padding: 4px 8px 5px; } .evcard.sm .evi b { font-size: 12px; } .evcard.sm .evi span { font-size: 11px; }
+  #events { flex: 1; overflow: auto; padding: 16px 20px 28px; }
+  .evbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .evbar .chips { flex: 1; }
+  .chip .cnt { font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); color: var(--muted); }
+  .evsum { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+  .evsum:empty { display: none; }
+  .evsum span { padding: 6px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .evsum b { color: var(--text); } .evsum .lv { color: var(--motion); font-weight: 650; }
+  .evhour { position: sticky; top: -16px; z-index: 1; padding: 12px 2px 8px; font-size: 12.5px; font-weight: 700; color: var(--muted);
+    background: var(--bg); font-variant-numeric: tabular-nums; letter-spacing: .03em; }
+  .evgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  #jumpT { padding: 5px 7px; font: inherit; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+
   /* ============================ phone / tablet ============================ */
   @media (max-width: 760px) {
     body { display: flex; flex-direction: column; padding-bottom: calc(var(--navh) + env(safe-area-inset-bottom)); }
@@ -368,9 +400,16 @@
     #recs, #users { padding: 12px 10px 24px; }
     .panel { padding: 14px; }
     .menu { left: auto; right: 10px; bottom: auto; top: 56px; }
-    .ltools .hidem { display: none; }
+    #laySeg button[data-c="3"], #laySeg button[data-c="4"] { display: none; }
+    .activity { padding: 0 10px 10px; }
+    #events { padding: 12px 10px 24px; }
+    .evgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .evbar { flex-wrap: wrap; } .evbar .chips { flex-basis: 100%; order: 3; }
+    .evhour { top: -12px; }
     .grid:not(.focus) .tile .tools .sens, .grid:not(.focus) .tile .tools .pic,
-    .grid:not(.focus) .tile .tools .snap, .grid:not(.focus) .tile .tools .pz { display: none !important; }
+    .grid:not(.focus) .tile .tools .snap, .grid:not(.focus) .tile .tools .pz, .grid:not(.focus) .tile .tools .hist { display: none !important; }
+    .livebar { flex-wrap: wrap; } .livebar .chips { flex-basis: 100%; } .ltools { margin-left: auto; }
+    .acthd { width: 52px; font-size: 10px; }
     .grid:not(.focus) .tile .label { max-width: calc(100% - 112px); }
     .grid.n1 .tile .label, .grid.n2 .tile .label { max-width: calc(100% - 120px); }
   }
@@ -413,6 +452,8 @@
   <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
   <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></symbol>
 </svg>
 <header>
@@ -420,6 +461,7 @@
   <div class="navlbl" data-t="navMain"></div>
   <nav class="tabs">
     <button id="tabLive" class="on"><svg class="i"><use href="#i-video"/></svg><span data-t="live"></span></button>
+    <button id="tabEvents"><svg class="i"><use href="#i-bolt"/></svg><span data-t="events"></span></button>
     <button id="tabRecs"><svg class="i"><use href="#i-history"/></svg><span data-t="recordings"></span></button>
     <button id="tabUsers" style="display:none"><svg class="i"><use href="#i-settings"/></svg><span data-t="settings"></span></button>
   </nav>
@@ -472,12 +514,24 @@
     <div class="livebar">
       <div class="chips" id="chips"></div>
       <div class="ltools">
-        <div class="seg hidem" id="laySeg"><button data-c="0" data-t="layAuto"></button><button data-c="1">1</button><button data-c="2">2×2</button><button data-c="3">3×3</button><button data-c="4">4×4</button></div>
+        <button class="iconbtn" id="actBtn"><svg class="i"><use href="#i-bolt"/></svg></button>
+        <div class="seg" id="laySeg"><button data-c="0" data-t="layAuto"></button><button data-c="1">1</button><button data-c="2">2×2</button><button data-c="3">3×3</button><button data-c="4">4×4</button></div>
         <button class="iconbtn" id="tourBtn"><svg class="i"><use href="#i-tour"/></svg></button>
         <button class="iconbtn" id="wallBtn"><svg class="i"><use href="#i-monitor"/></svg></button>
       </div>
     </div>
+    <div class="activity" id="activity" style="display:none"></div>
     <div id="live"><div class="grid" id="grid"></div></div>
+  </section>
+
+  <section id="events" style="display:none">
+    <div class="evbar">
+      <div class="chips" id="evCams"></div>
+      <select id="evDate"></select>
+      <button class="iconbtn" id="evReload"><svg class="i"><use href="#i-refresh"/></svg></button>
+    </div>
+    <div class="evsum" id="evSum"></div>
+    <div id="evList"></div>
   </section>
 
   <section id="recs" style="display:none">
@@ -506,6 +560,7 @@
       <span class="grp"><button class="navbtn" id="mPrev" data-t="prevMotion"></button><button class="navbtn" id="mNext" data-t="nextMotion"></button></span>
       <span class="grp"><button class="navbtn" id="zOut" title="Zoom out">−</button><b id="zLbl">24h</b><button class="navbtn" id="zIn" title="Zoom in">+</button>
         <button class="navbtn" id="zCur" title="Center">⌖</button></span>
+      <span class="grp"><svg class="i" style="width:16px;height:16px;color:var(--muted)"><use href="#i-clock"/></svg><input type="time" id="jumpT" step="1"></span>
     </div>
     <div class="day" id="day"><div class="hov" id="hov"></div></div>
     <div class="hours" id="hours"></div>
@@ -1096,7 +1151,17 @@ const I18N = {
   alertsHint: "🔔 Motion alerts on: a sound plays when a camera sees motion (while this page is open).",
   motionAt: "🔴 Motion: {0}",
   keys: "Keyboard shortcuts",
-  k_tabs: "Live / Recordings / Settings",
+  events: "Events",
+  evSub: "Motion from every camera, newest first",
+  activity: "Recent activity",
+  seeAll: "See all →",
+  openRec: "Open recordings of this camera",
+  jumpTo: "Go to a time",
+  reload: "Refresh",
+  evTotal: "motion events",
+  evBusiest: "Busiest hour:",
+  evNow: "motion right now",
+  k_tabs: "Live / Events / Recordings / Settings",
   k_wall: "Video wall (full screen)",
   k_tour: "Camera tour on / off",
   k_esc: "Back to all cameras",
@@ -1355,10 +1420,10 @@ function makeTile(c) {
   el.className = "tile";
   el.innerHTML = `<div class="in"><video muted playsinline autoplay></video><button class="zbadge"></button>
     <div class="label"><span class="dot"></span><span class="nm"></span><span class="live">LIVE</span></div>
-    <div class="mbadge"></div>
+    <div class="mbadge"></div><div class="osd"></div>
     <div class="tools"><button class="snd" title=""></button><button class="pz" style="display:none">${ico("move")}</button>
       <button class="sens" style="display:none">${ico("target")}</button><button class="pic" style="display:none">${ico("sun")}</button>
-      <button class="snap">${ico("camera")}</button><button class="q">SD</button>
+      <button class="hist" style="display:none">${ico("history")}</button><button class="snap">${ico("camera")}</button><button class="q">SD</button>
       <button class="rotb" style="display:none">${ico("rotate")}</button><button class="fs">${ico("max")}</button></div>
     <div class="msg"></div>
     <div class="ptz">
@@ -1372,11 +1437,14 @@ function makeTile(c) {
   T.player = new LivePlayer(video, (state, text) => { T.state = state; el.classList.toggle("ok", state === "ok"); dot.className = "dot " + (state === "ok" ? "ok" : state === "bad" ? "bad" : "warn"); msg.textContent = text || ""; pageHead(); });
   const qBtn = el.querySelector(".q"), sBtn = el.querySelector(".snd"), pBtn = el.querySelector(".pz"), snBtn = el.querySelector(".snap");
   snBtn.onclick = e => { e.stopPropagation(); snapshot(video, c.name); };
+  const hBtn = el.querySelector(".hist");
+  if (ME && ME.recordings) { hBtn.style.display = ""; hBtn.onclick = e => { e.stopPropagation(); openRec(c.id); }; }
+  el.addEventListener("dblclick", e => { e.preventDefault(); if (!document.fullscreenElement) el.querySelector(".fs").click(); });
   const sync = () => {
     qBtn.textContent = T.hd ? (video.videoHeight ? resLabel(video.videoWidth, video.videoHeight) : "MAX") : "SD";
     qBtn.classList.toggle("on", T.hd); qBtn.title = t("qualityTip");
     sBtn.innerHTML = ico(T.audio ? "vol" : "mute"); sBtn.classList.toggle("on", T.audio); sBtn.title = t("soundOn");
-    snBtn.title = t("snapTip");
+    snBtn.title = t("snapTip"); hBtn.title = t("openRec");
     pBtn.title = t("ptzBtn"); el.querySelector(".mbadge").textContent = t("motion");
   };
   T.sync = sync; sync();
@@ -1537,8 +1605,11 @@ $("#pvFs").onclick = () => {                     // full screen of the box, not 
   else if (pv.webkitEnterFullscreen) pv.webkitEnterFullscreen();   // iPhone: only the video itself
 };
 
+let PEND = null;                                    // {cam, date, ts}: open the recordings at this moment
 async function loadTimeline(date, keepPos) {
   const cam = $("#recCam").value; if (!cam) return;
+  const pend = PEND && PEND.cam === cam ? PEND : null; PEND = null;
+  if (pend && pend.date) { date = pend.date; keepPos = false; }
   let data;
   const src = $("#recSrc").value || LS.get("cctv.recSrc", "");
   try { data = await api(`/api/timeline?cam=${encodeURIComponent(cam)}&date=${encodeURIComponent(date || "")}&src=${encodeURIComponent(src)}`); }
@@ -1555,6 +1626,7 @@ async function loadTimeline(date, keepPos) {
     const lastMotion = data.events.length ? data.events[data.events.length - 1] : null;
     const segs = data.segments;
     if (!segs.length) { selHour = null; drawStrip(); pv.removeAttribute("src"); pv.load(); $("#pvTime").textContent = "--:--:--"; $("#pvInfo").textContent = t("noRecs"); return; }
+    if (pend && pend.ts) { playAt(Math.max(segs[0].start, pend.ts - 3), true); return; }
     const target = lastMotion ? lastMotion.start - 3 : segs[segs.length - 1].start;
     playAt(target, false);
   } else { drawStrip(); drawCursor(); }
@@ -1791,7 +1863,9 @@ function showTab(name, fromHistory) {
   // instead of leaving / reloading the page (which made every camera "Connecting" again)
   if (!fromHistory && name !== curTab) history.pushState({ tab: name }, "");
   curTab = name; liveTab = name === "live";
-  for (const [id, n] of [["#tabLive", "live"], ["#tabRecs", "recs"], ["#tabUsers", "users"]]) $(id).classList.toggle("on", n === name);
+  for (const [id, n] of [["#tabLive", "live"], ["#tabEvents", "events"], ["#tabRecs", "recs"], ["#tabUsers", "users"]]) $(id).classList.toggle("on", n === name);
+  $("#events").style.display = name === "events" ? "" : "none";
+  if (name === "events") loadEvents();
   $("#liveWrap").style.display = liveTab ? "contents" : "none";
   $("#recs").style.display = name === "recs" ? "" : "none";
   $("#users").style.display = name === "users" ? "" : "none";
@@ -1805,6 +1879,7 @@ function showTab(name, fromHistory) {
 }
 $("#tabLive").onclick = () => showTab("live");
 $("#tabRecs").onclick = () => showTab("recs");
+$("#tabEvents").onclick = () => showTab("events");
 $("#tabUsers").onclick = () => showTab("users");
 
 /* ========================= login / account ========================= */
@@ -2347,7 +2422,7 @@ let COLS = +LS.get("cctv.cols", 0) || 0;
 let THEME = LS.get("cctv.theme", "dark");
 let ALERT = LS.get("cctv.alert", false);
 let TOUR = null;
-const PAGE = { live: ["live", "liveSub"], recs: ["recordings", "recSub"], users: ["settings", "setSub"] };
+const PAGE = { events: ["events", "evSub"], live: ["live", "liveSub"], recs: ["recordings", "recSub"], users: ["settings", "setSub"] };
 
 function pageHead() {
   const [ti, sub] = PAGE[curTab] || PAGE.live;
@@ -2360,6 +2435,8 @@ function pageHead() {
 function tickClock() {
   const d = new Date();
   $("#clkT").textContent = d.toLocaleTimeString(LANG === "bn" ? "bn-BD" : undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const osd = d.toLocaleString(undefined, { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  document.querySelectorAll(".tile .osd").forEach(o => o.textContent = osd);
   $("#clkD").textContent = d.toLocaleDateString(LANG === "bn" ? "bn-BD" : undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 }
 function setCols(n) {
@@ -2458,7 +2535,7 @@ $("#mAlert").onclick = () => {
 };
 
 /* keyboard shortcuts */
-const KEYS = [["1 2 3", "k_tabs"], ["F", "k_wall"], ["T", "k_tour"], ["Esc", "k_esc"], ["Space", "k_play"], ["← →", "k_seek"], [", .", "k_motion"], ["S", "k_snap"], ["?", "k_help"]];
+const KEYS = [["1 2 3 4", "k_tabs"], ["F", "k_wall"], ["T", "k_tour"], ["Esc", "k_esc"], ["Space", "k_play"], ["← →", "k_seek"], [", .", "k_motion"], ["S", "k_snap"], ["?", "k_help"]];
 function showKeys() {
   $("#keyList").innerHTML = KEYS.map(([k, d]) => `<span>${k.split(" ").map(x => `<kbd>${esc(x)}</kbd>`).join(" ")}</span><span>${esc(t(d))}</span>`).join("");
   $("#keyDlg").showModal();
@@ -2469,8 +2546,8 @@ document.addEventListener("keydown", e => {
   const tg = e.target, tag = (tg.tagName || "").toLowerCase();
   if (tag === "input" || tag === "select" || tag === "textarea" || tg.isContentEditable || document.querySelector("dialog[open]")) return;
   const k = e.key;
-  const tab = { "1": "live", "2": "recs", "3": "users" }[k];
-  if (tab) { const b = { live: "#tabLive", recs: "#tabRecs", users: "#tabUsers" }[tab]; if ($(b).style.display !== "none") showTab(tab); return; }
+  const tab = { "1": "live", "2": "events", "3": "recs", "4": "users" }[k];
+  if (tab) { const b = { live: "#tabLive", events: "#tabEvents", recs: "#tabRecs", users: "#tabUsers" }[tab]; if ($(b).style.display !== "none") showTab(tab); return; }
   if (k === "?") { showKeys(); return; }
   if (curTab === "live") {
     if (k === "f" || k === "F") toggleWall();
@@ -2487,10 +2564,118 @@ document.addEventListener("keydown", e => {
   }
 });
 
+/* ============ events: motion from every camera in one list (like an NVR "event history") ============ */
+const enc = encodeURIComponent;
+const todayStr = () => { const d = new Date(), p2 = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
+let EV_SEL = LS.get("cctv.evCams", {}), EV_DATE = "", EV_BUSY = false;
+async function fetchAllEvents(date) {
+  const res = await Promise.all(CAMS.map(c => api(`/api/timeline?cam=${enc(c.id)}&date=${enc(date)}`).then(d => ({ c, d })).catch(() => null)));
+  const dates = new Set(), list = [];
+  for (const r of res) {
+    if (!r) continue;
+    (r.d.dates || []).forEach(x => dates.add(x));
+    for (const e of r.d.events || []) list.push({ cam: r.c.id, name: r.c.name, date: r.d.date, ds: r.d.day_start, now: r.d.now, ...e });
+  }
+  list.sort((a, b) => b.start - a.start);
+  return { list, dates: [...dates].sort().reverse() };
+}
+function durTxt(e) { const d = Math.round((e.end ?? e.now) - e.start); return e.live ? t("ongoing") : d < 90 ? d + " " + t("secs") : Math.round(d / 60) + " " + t("mins"); }
+function evCard(e, small) {
+  const b = document.createElement("button"); b.className = "evcard" + (small ? " sm" : "") + (e.live ? " live" : "");
+  b.innerHTML = (e.pic ? `<img loading="lazy" src="${esc(e.pic)}" alt="">` : `<div class="ph">${ico("video")}</div>`) +
+    `<div class="evi"><b></b><span>${hms(e.start - e.ds, !small)} · ${esc(durTxt(e))}</span></div>`;
+  b.querySelector("b").textContent = e.name;
+  b.onclick = () => openRec(e.cam, e.date, e.start);
+  return b;
+}
+function openRec(cam, date, ts) {
+  if (!ME || !ME.recordings) return;
+  stopTour(); camSelect(); $("#recCam").value = cam; LS.set("cctv.recCam", cam);
+  PEND = { cam, date, ts };
+  if (curTab === "recs") loadTimeline(date || ""); else showTab("recs");
+}
+async function loadEvents() {
+  if (EV_BUSY || !CAMS.length) return; EV_BUSY = true;
+  const date = EV_DATE || todayStr();
+  $("#evList").innerHTML = `<p class="muted">${t("connecting")}</p>`;
+  try {
+    const { list, dates } = await fetchAllEvents(date);
+    const ds = $("#evDate"); ds.innerHTML = "";
+    for (const d of dates.includes(date) ? dates : [date, ...dates]) ds.add(new Option(d, d));
+    ds.value = date;
+    const box = $("#evCams"); box.innerHTML = "";
+    for (const c of CAMS) {
+      const n = list.filter(e => e.cam === c.id).length, on = EV_SEL[c.id] !== false;
+      const b = document.createElement("button"); b.className = "chip" + (on ? " on" : "");
+      b.innerHTML = `<span class="sw"></span><span></span><span class="cnt">${n}</span>`; b.children[1].textContent = c.name;
+      b.onclick = () => { EV_SEL[c.id] = !on; LS.set("cctv.evCams", EV_SEL); renderEvents(list); loadEventsChips(list); };
+      box.appendChild(b);
+    }
+    renderEvents(list);
+  } catch (e) { $("#evList").innerHTML = `<p class="muted">${esc(e.message)}</p>`; }
+  EV_BUSY = false;
+}
+function loadEventsChips(list) {
+  [...$("#evCams").children].forEach((b, i) => b.classList.toggle("on", EV_SEL[CAMS[i].id] !== false));
+}
+function renderEvents(list) {
+  const vis = list.filter(e => EV_SEL[e.cam] !== false), box = $("#evList"); box.innerHTML = "";
+  const busiest = Object.entries(vis.reduce((m, e) => (m[Math.floor((e.start - e.ds) / 3600)] = (m[Math.floor((e.start - e.ds) / 3600)] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1])[0];
+  $("#evSum").innerHTML = vis.length ? `<span><b>${vis.length}</b> ${esc(t("evTotal"))}</span>` +
+    (busiest ? `<span>${esc(t("evBusiest"))} <b>${String(busiest[0]).padStart(2, "0")}:00</b></span>` : "") +
+    (vis.some(e => e.live) ? `<span class="lv">● ${esc(t("evNow"))}</span>` : "") : "";
+  if (!vis.length) { box.innerHTML = `<div class="empty" style="height:auto">${t("noEvents")}</div>`; return; }
+  let hour = null, grid = null;
+  for (const e of vis) {
+    const h = Math.floor((e.start - e.ds) / 3600);
+    if (h !== hour) {
+      hour = h; const hd = document.createElement("div"); hd.className = "evhour";
+      hd.textContent = `${String(h).padStart(2, "0")}:00`; box.appendChild(hd);
+      grid = document.createElement("div"); grid.className = "evgrid"; box.appendChild(grid);
+    }
+    grid.appendChild(evCard(e));
+  }
+}
+$("#evDate").onchange = () => { EV_DATE = $("#evDate").value; loadEvents(); };
+$("#evReload").onclick = () => loadEvents();
+setInterval(() => { if (curTab === "events" && !document.hidden && (!EV_DATE || EV_DATE === todayStr())) loadEvents(); }, 60000);
+
+/* recent activity strip on the live page (latest motion from all cameras) */
+let ACT_ON = LS.get("cctv.activity", true), ACT_BUSY = false;
+async function loadActivity() {
+  const box = $("#activity");
+  if (!ME || !ME.recordings || !ACT_ON || curTab !== "live" || document.hidden || ACT_BUSY) { if (!ACT_ON) box.style.display = "none"; return; }
+  ACT_BUSY = true;
+  try {
+    const { list } = await fetchAllEvents(todayStr());
+    box.innerHTML = "";
+    if (!list.length) box.style.display = "none";
+    else {
+      box.style.display = "";
+      const hd = document.createElement("div"); hd.className = "acthd"; hd.innerHTML = `${ico("bolt")}<span></span>`;
+      hd.lastChild.textContent = t("activity"); box.appendChild(hd);
+      list.slice(0, 16).forEach(e => box.appendChild(evCard(e, true)));
+      const more = document.createElement("button"); more.className = "actmore"; more.textContent = t("seeAll");
+      more.onclick = () => showTab("events"); box.appendChild(more);
+    }
+  } catch {}
+  ACT_BUSY = false;
+}
+$("#actBtn").onclick = () => { ACT_ON = !ACT_ON; LS.set("cctv.activity", ACT_ON); $("#actBtn").classList.toggle("on", ACT_ON); loadActivity(); };
+$("#actBtn").classList.toggle("on", ACT_ON);
+setInterval(loadActivity, 90000);
+
+/* recordings: jump straight to a clock time */
+$("#jumpT").onchange = () => {
+  const v = $("#jumpT").value; if (!TL || !v) return;
+  const [h, m, sec] = v.split(":").map(Number);
+  playAt(TL.day_start + h * 3600 + m * 60 + (sec || 0), true);
+};
+
 function extrasLang() {
   try {
     pageHead(); tickClock(); applyTheme(); alertLabel();
-    $("#tourBtn").title = t("tour"); $("#wallBtn").title = t("wall"); $("#laySeg").title = t("layTip"); $("#pvSnap").title = t("snapTip");
+    $("#tourBtn").title = t("tour"); $("#actBtn").title = t("activity"); $("#evReload").title = t("reload"); $("#jumpT").title = t("jumpTo"); $("#wallBtn").title = t("wall"); $("#laySeg").title = t("layTip"); $("#pvSnap").title = t("snapTip");
   } catch {}
 }
 applyTheme();
@@ -2510,7 +2695,7 @@ extrasLang();
   if (!LS.get("cctv.lang", null) && me.lang && me.lang !== LANG) { LANG = me.lang; applyLang(); }
   $("#meAv").textContent = (me.name || "?").slice(0, 1);
   $("#meName").textContent = me.name; $("#meRole").textContent = me.role; $("#meRole").className = "role " + me.role;
-  if (!me.recordings) $("#tabRecs").style.display = "none";
+  if (!me.recordings) $("#tabRecs").style.display = $("#tabEvents").style.display = $("#actBtn").style.display = "none";
   if (me.role === "admin") { $("#tabUsers").style.display = ""; if (!DOCKER) $("#mUpd").style.display = ""; }
   try { CAMS = await api("/api/cameras"); } catch { CAMS = []; }
   if (!enabled) enabled = {};
@@ -2518,6 +2703,7 @@ extrasLang();
   saveEnabled(); renderChips(); renderGrid();
   if (me.role === "admin") resetUserForm(null);
   refreshStatus(); setInterval(refreshStatus, 15000);
+  loadActivity();
   pollMotion(); setInterval(pollMotion, 3000);
 })();
 </script>
