@@ -1159,6 +1159,8 @@ class Handler(BaseHTTPRequestHandler):
                 break
         if not found:
             return self.send_error_json(404, "no recording")
+        if os.getloadavg()[0] > 2.5:                 # board busy (e.g. playing a recording): pictures can wait
+            return self.send_error_json(503, "busy")
         if not THUMB_SEM.acquire(timeout=20):
             return self.send_error_json(503, "busy")
         try:
