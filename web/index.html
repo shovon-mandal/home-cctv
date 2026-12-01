@@ -177,8 +177,10 @@
   .tile .tools button.on { color: #93c5fd; }
   .tile .tools svg.i { width: 16px; height: 16px; }
   @media (hover: hover) {
-    .tile .tools button:not(.q):not(.on) { opacity: 0; transition: opacity .15s; }
-    .tile:hover .tools button, .tile.ptzon .tools button, .tile.big .tools button { opacity: 1; }
+    /* on a computer: the buttons stay visible (a little faded) and light up under the mouse */
+    .tile .tools button:not(.q):not(.on) { opacity: .7; transition: opacity .15s; }
+    .tile:hover .tools button:not(.q):not(.on), .tile.ptzon .tools button:not(.q):not(.on),
+    .tile.big .tools button:not(.q):not(.on), .tile .tools button:not(.q):not(.on):focus-visible { opacity: 1; }
   }
   .tile .msg { position: absolute; inset: 0; display: grid; place-items: center; color: #9aa6b5; font-size: 13.5px;
     pointer-events: none; text-align: center; padding: 10px; }
