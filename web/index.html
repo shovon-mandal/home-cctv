@@ -1841,6 +1841,18 @@ function nextSeg(dir) {
   if (n) playSeg(n, 0);
 }
 pv.addEventListener("timeupdate", drawCursor);
+// ~20 s before a clip ends, ask the board to get the next one ready (it re-packs it for a quick
+// start), and warm the browser's connection: the switch to the next minute is then almost instant
+let warmed = "";
+pv.addEventListener("timeupdate", () => {
+  if (!cur || !TL) return;
+  const left = cur.end - (fileStart(cur) + pv.currentTime);
+  if (left > 20 * Math.max(1, RATE)) return;
+  const i = curIndex(), n = TL.segments[i + 1];
+  if (!n || n.url === cur.url || warmed === n.url) return;
+  warmed = n.url;
+  fetch(n.url, { headers: { Range: "bytes=0-65535" }, credentials: "same-origin" }).then(r => r.arrayBuffer()).catch(() => {});
+});
 pv.addEventListener("timeupdate", () => {            // a piece of a long file: stop at its end
   if (cur && fileStart(cur) + pv.currentTime >= cur.end - 0.2 && cur.end < fileStart(cur) + (pv.duration || 1e9) - 1) goNext();
 });

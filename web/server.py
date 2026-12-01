@@ -7,6 +7,7 @@
 - Lists and streams recordings (with HTTP Range for seeking)
 """
 import json
+import hashlib
 import mimetypes
 import os
 import re
@@ -131,6 +132,77 @@ def drive_ls(path, dirs=False):
         items = []
     _drive_ls[key] = (time.time(), items)
     return items
+
+
+# ---------------- quick start for recordings ----------------
+# Recordings are written as fragmented MP4 (nothing lost on a power cut), which browsers start
+# slowly and can only seek in after reading everything before. When a finished clip is played,
+# it is re-packed once (copy, no re-encoding, ~0.3 s) into RAM with its index at the front;
+# the copy is kept for re-plays and the oldest copies go when the cache is full.
+PLAY_CACHE = os.path.join("/dev/shm" if os.path.isdir("/dev/shm") else tempfile.gettempdir(), "cctv-play")
+PLAY_CACHE_MAX = 250 * 1024 * 1024
+_play_locks, _play_lock = {}, threading.Lock()
+
+
+def fast_copy(fp):
+    """Path of a quick-start copy of a finished fragmented clip, or None (serve the file itself)."""
+    try:
+        st = os.stat(fp)
+        if time.time() - st.st_mtime < 75 or st.st_size < 50000:
+            return None                                   # still being recorded / tiny
+        with open(fp, "rb") as f:
+            if b"mvex" not in f.read(4096):
+                return None                               # already a normal MP4
+    except OSError:
+        return None
+    key = hashlib.sha1(f"{fp}|{st.st_size}|{st.st_mtime_ns}".encode()).hexdigest()[:20]
+    out = os.path.join(PLAY_CACHE, key + ".mp4")
+    with _play_lock:
+        lk = _play_locks.setdefault(key, threading.Lock())
+    with lk:
+        if os.path.exists(out):
+            try:
+                os.utime(out)
+            except OSError:
+                pass
+            return out
+        os.makedirs(PLAY_CACHE, exist_ok=True)
+        tmp = out + ".part.mp4"
+        try:
+            codec = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                    "stream=codec_name", "-of", "csv=p=0", fp],
+                                   capture_output=True, text=True, timeout=20).stdout.strip()
+            r = subprocess.run(["nice", "-n", "5", "ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", fp,
+                                "-map", "0", "-c", "copy", *(["-tag:v", "hvc1"] if codec == "hevc" else []),
+                                "-movflags", "+faststart", tmp], capture_output=True, timeout=60)
+            if r.returncode != 0 or not os.path.exists(tmp) or os.path.getsize(tmp) < 0.8 * st.st_size:
+                return None
+            os.replace(tmp, out)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        finally:
+            try:
+                os.remove(tmp)
+            except OSError:
+                pass
+    _prune_play_cache()
+    return out
+
+
+def _prune_play_cache():
+    try:
+        files = [(e.stat().st_mtime, e.stat().st_size, e.path) for e in os.scandir(PLAY_CACHE) if e.is_file()]
+    except OSError:
+        return
+    total = sum(x[1] for x in files)
+    for _, size, p in sorted(files):
+        if total <= PLAY_CACHE_MAX:
+            break
+        try:
+            os.remove(p)
+            total -= size
+        except OSError:
+            pass
 
 
 _fails_lock = threading.Lock()
@@ -1363,6 +1435,8 @@ class Handler(BaseHTTPRequestHandler):
         if not fp.startswith(root + os.sep) or not os.path.isfile(fp):
             return self.send_error_json(404, "not found")
         ctype = mimetypes.guess_type(fp)[0] or "application/octet-stream"
+        if fp.endswith(".mp4"):
+            fp = fast_copy(fp) or fp
         self.serve_file(fp, ctype, ranged=True)
 
     def serve_file(self, fp, ctype, ranged=False):
