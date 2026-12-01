@@ -110,6 +110,8 @@ fi
 systemctl restart cctv-storage.timer cctv-upload.timer cctv-drive-clean.timer cctv-apply.path cctv-watchdog.timer cctv-merge.timer cctv-crashlog
 # restarts go2rtc, web, motion and one recorder per camera
 /opt/cctv/bin/cctv-apply || true
+# Funnel (internet address) turned on earlier but its port taken by another app: move it
+command -v tailscale >/dev/null && /opt/cctv/bin/cctv-funnel repair || true
 
 has_admin() {
   python3 -c 'import json,sys; d=json.load(open("/etc/cctv/auth/users.json")); sys.exit(0 if any(u.get("role")=="admin" for u in d["users"].values()) else 1)' 2>/dev/null

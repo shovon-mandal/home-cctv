@@ -6,6 +6,9 @@
 #   sudo cctv-funnel          turn it on
 #   sudo cctv-funnel off      turn it off
 #   sudo cctv-funnel status
+#   sudo cctv-funnel repair   (run by every update) if Funnel was turned on here but its port
+#                             now goes to another app, move the dashboard to a free Funnel
+#                             port (8443, 10000 or 443) and update the address
 #
 # Uses port 8443 so it does not clash with other apps (e.g. another web app on 443).
 set -u
@@ -28,6 +31,35 @@ case "${1:-on}" in
     exit 0 ;;
   status)
     tailscale funnel status
+    exit 0 ;;
+  repair)
+    [ -s /etc/cctv/public_url ] || exit 0          # Funnel was never turned on: nothing to do
+    J=$(tailscale serve status --json 2>/dev/null) || exit 0
+    # which https port proxies to the dashboard now, and which Funnel ports are free
+    read -r MINE FREE < <(printf '%s' "$J" | LOCAL="$LOCAL" python3 -c '
+import json, os, sys
+d = json.load(sys.stdin) or {}
+local = os.environ["LOCAL"].rstrip("/")
+used, mine = set(), ""
+for hp, web in (d.get("Web") or {}).items():
+    port = hp.rsplit(":", 1)[-1]
+    used.add(port)
+    for h in (web.get("Handlers") or {}).values():
+        if (h.get("Proxy") or "").rstrip("/") == local:
+            mine = port
+used |= set((d.get("TCP") or {}).keys())
+free = next((p for p in ("8443", "10000", "443") if p not in used), "")
+print(mine or "-", free or "-")')
+    DNS=$(tailscale status --json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))' 2>/dev/null)
+    [ -n "$DNS" ] || exit 0
+    if [ "$MINE" = "-" ]; then
+      [ "$FREE" != "-" ] || { echo "cctv-funnel: no free Funnel port (8443, 10000, 443 are all used)"; exit 0; }
+      tailscale funnel --bg --https="$FREE" "$LOCAL" >/dev/null 2>&1 || exit 0
+      MINE=$FREE
+      echo "cctv-funnel: the dashboard's Funnel port was taken by another app; moved to $FREE"
+    fi
+    URL="https://$DNS"; [ "$MINE" = 443 ] || URL="$URL:$MINE"
+    [ "$(cat /etc/cctv/public_url)" = "$URL" ] || { echo "$URL" > /etc/cctv/public_url; chmod 644 /etc/cctv/public_url; }
     exit 0 ;;
 esac
 

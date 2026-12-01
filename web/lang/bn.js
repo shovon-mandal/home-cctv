@@ -273,6 +273,15 @@ window.I18N_BN = {
   k_snap: "Snapshot",
   k_help: "এই তালিকা দেখান",
   evAll: "সব সময়",
+  busyLow: "CPU {0}%: board ব্যস্ত নয়",
+  busyHead: "CPU {0}% — এখন সবচেয়ে বেশি যা চলছে (100% = CPU-র একটা core):",
+  busyNone: "• বিশেষ কিছু না (অনেক ছোট ছোট কাজ)",
+  busyDisk: "• disk-এর জন্য অপেক্ষা: {0}% সময় (SSD / card ধীর বা ব্যস্ত)",
+  bpFfmpeg: "ffmpeg (recording, ছবি, clip তৈরি)",
+  bpMotion: "motion detection",
+  bpGo2rtc: "go2rtc (live view)",
+  bpPython: "dashboard / Drive upload",
+  bpRclone: "Google Drive upload",
 };
 
 window.I18N_BN_LABEL = "বাং";

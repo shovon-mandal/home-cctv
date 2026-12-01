@@ -134,6 +134,55 @@ def drive_ls(path, dirs=False):
     return items
 
 
+# ---------------- what keeps the board busy ----------------
+_busy_cache = {"t": 0, "v": None}
+
+
+def _proc_times():
+    out = {}
+    for pid in os.listdir("/proc"):
+        if not pid.isdigit():
+            continue
+        try:
+            with open(f"/proc/{pid}/stat") as f:
+                st = f.read()
+            name = st[st.index("(") + 1:st.rindex(")")]
+            rest = st[st.rindex(")") + 2:].split()
+            out[pid] = (name, int(rest[11]) + int(rest[12]), rest[0])     # utime+stime, state
+        except (OSError, ValueError, IndexError):
+            pass
+    return out
+
+
+def _cpu_line():
+    with open("/proc/stat") as f:
+        v = [int(x) for x in f.readline().split()[1:]]
+    return sum(v), v[4] if len(v) > 4 else 0                        # total, iowait
+
+
+def busy_info():
+    """Top CPU users over half a second (% of one core) and the share of time spent waiting
+    for the disk (a high load with low CPU use means the disk / SSD is slow, not the CPU)."""
+    if time.time() - _busy_cache["t"] < 15:
+        return _busy_cache["v"]
+    try:
+        a, (t1, w1) = _proc_times(), _cpu_line()
+        time.sleep(0.5)
+        b, (t2, w2) = _proc_times(), _cpu_line()
+        hz = os.sysconf("SC_CLK_TCK")
+        per = {}
+        for pid, (name, ticks, _) in b.items():
+            if pid in a:
+                per[name] = per.get(name, 0) + (ticks - a[pid][1]) * 100 / hz / 0.5
+        top = sorted(((n, round(p)) for n, p in per.items() if p >= 3), key=lambda x: -x[1])[:4]
+        v = {"top": top, "iowait": round(100 * (w2 - w1) / max(1, t2 - t1)),
+             "disk_wait": sum(1 for (_, _, st) in b.values() if st == "D")}
+    except (OSError, ValueError):
+        v = None
+    _busy_cache.update(t=time.time(), v=v)
+    return v
+
+
 # ---------------- quick start for recordings ----------------
 # Recordings are written as fragmented MP4 (nothing lost on a power cut), which browsers start
 # slowly and can only seek in after reading everything before. When a finished clip is played,
@@ -1250,6 +1299,7 @@ class Handler(BaseHTTPRequestHandler):
             "load": load1,
             "temp": cpu_temp(),
             "cpus": os.cpu_count(),
+            "busy": busy_info() if load1 is not None and load1 > 0.6 * (os.cpu_count() or 1) else None,
             "docker": DOCKER,
             "time": int(time.time()),
         })

@@ -347,7 +347,7 @@
   .kbd { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 13.5px; margin: 10px 0 0; align-items: center; }
   kbd { font: 600 12px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 7px; border-radius: 6px; background: var(--panel2);
     border: 1px solid var(--line2); border-bottom-width: 2px; white-space: nowrap; }
-  #toast { background: var(--panel) !important; color: var(--text) !important; border-color: var(--line2) !important; }
+  #toast { white-space: pre-line; background: var(--panel) !important; color: var(--text) !important; border-color: var(--line2) !important; }
 
   /* ============================ events + activity ============================ */
   .tile .osd { position: absolute; right: 10px; bottom: 10px; z-index: 2; font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1219,6 +1219,15 @@ const I18N = {
   k_snap: "Snapshot",
   k_help: "Show this list",
   evAll: "All hours",
+  busyLow: "CPU {0}%: the board is not busy",
+  busyHead: "CPU {0}% — busiest right now (100% = one CPU core):",
+  busyNone: "• nothing in particular (many small tasks)",
+  busyDisk: "• waiting for the disk: {0}% of the time (the SSD / card is slow or busy)",
+  bpFfmpeg: "ffmpeg (recording, pictures, preparing a clip)",
+  bpMotion: "motion detection",
+  bpGo2rtc: "go2rtc (live view)",
+  bpPython: "dashboard / Drive upload",
+  bpRclone: "Google Drive upload",
 };
 /* wording when running in Docker on a PC / NAS (no SD card, no SSD switching) */
 const I18N_DOCKER = {
@@ -1275,6 +1284,20 @@ async function api(path, body) {
   if (!r.ok) throw new Error(tr((data && data.error) || "Error " + r.status));
   return data;
 }
+
+// tap the CPU badge: what keeps the board busy right now
+let LAST_BUSY = null;
+function busyText() {
+  if (!LAST_BUSY) return "";
+  const b = LAST_BUSY.busy;
+  if (!b) return t("busyLow", LAST_BUSY.pct);
+  const names = { ffmpeg: t("bpFfmpeg"), motion: t("bpMotion"), go2rtc: t("bpGo2rtc"), python3: t("bpPython"), rclone: t("bpRclone") };
+  const lines = b.top.map(([n, p]) => `• ${names[n] || n}: ${p}%`);
+  let s = t("busyHead", LAST_BUSY.pct) + "\n" + (lines.length ? lines.join("\n") : t("busyNone"));
+  if (b.iowait >= 20 || b.disk_wait >= 2) s += "\n" + t("busyDisk", b.iowait);
+  return s;
+}
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#stLoad")) { const x = busyText(); if (x) toast(x, 12000); } });
 
 function toast(text, ms = 9000) {
   let box = document.getElementById("toast");
@@ -1639,6 +1662,7 @@ async function refreshStatus() {
       const pct = Math.round(100 * s.load / s.cpus), tc = s.temp;
       const lv = Math.max(pct < 70 ? 0 : pct < 95 ? 1 : 2, tc == null ? 0 : tc < 70 ? 0 : tc < 80 ? 1 : 2);
       setPill("#stLoad", ["ok", "warn", "bad"][lv], `CPU ${pct}%` + (tc != null ? ` · ${Math.round(tc)}°C` : ""), tc != null ? `${pct}%·${Math.round(tc)}°` : `${pct}%`);
+      LAST_BUSY = { pct, busy: s.busy };
     }
   } catch (e) { if (e.message !== "login") setPill("#stStorage", "bad", t("noServer")); }
 }
