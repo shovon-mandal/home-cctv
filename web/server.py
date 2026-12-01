@@ -223,7 +223,11 @@ def fast_copy(fp):
             return out
         os.makedirs(PLAY_CACHE, exist_ok=True)
         tmp = out + ".part.mp4"
-        if not REMUX_SEM.acquire(timeout=8):              # another clip is being re-packed
+        try:
+            busy = os.getloadavg()[0] > 3.0
+        except OSError:
+            busy = False
+        if busy or not REMUX_SEM.acquire(timeout=3):      # board busy / another clip is being re-packed
             _play_skip[key] = time.time()
             return None
         try:

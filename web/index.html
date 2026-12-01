@@ -1845,9 +1845,17 @@ function playAt(ts, autoplay) {
   if (!s) { s = segs.find(x => x.start > ts) || segs[segs.length - 1]; ts = s.start; }
   playSeg(s, ts - s.start, autoplay);
 }
-function playSeg(s, offset, autoplay = true) {
+let pvGuard = 0;
+function playSeg(s, offset, autoplay = true, plain = false) {
   cur = s; selHour = Math.floor(relSec(s.start) / 3600);
-  pv.src = s.url; $("#pvDl").href = s.url;
+  const url = plain ? s.url.replace("&fast=1", "") : s.url;
+  pv.src = url; $("#pvDl").href = s.url.replace("&fast=1", "");
+  // the quick-start copy was not ready in time, or the clip failed to open: open the file itself
+  clearTimeout(pvGuard);
+  if (!plain && url.includes("&fast=1")) {
+    pvGuard = setTimeout(() => { if (cur === s && pv.readyState < 1) playSeg(s, offset, autoplay, true); }, 5000);
+    pv.onerror = () => { if (cur === s) { clearTimeout(pvGuard); playSeg(s, offset, autoplay, true); } };
+  } else pv.onerror = null;
   $("#pvDl").style.display = ME && (ME.role === "admin" || ME.download) ? "" : "none";
   $("#xBox").style.display = $("#pvDl").style.display;
   $("#pvDel").style.display = ME && (ME.role === "admin" || ME.delete) && TL.src !== "drive" ? "" : "none";
