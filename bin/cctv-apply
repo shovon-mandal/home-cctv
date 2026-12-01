@@ -59,6 +59,31 @@ def gen_go2rtc(cams):
     return "\n".join(lines) + "\n"
 
 
+def mask_file(g, c, outdir):
+    """Most cameras print the date and time across the top of the picture; it changes every
+    second and was seen as motion all day. The top strip (ignore_top %, default 8) is left out
+    of motion detection with a mask (white = watch, black = ignore). 0 = watch everything."""
+    try:
+        pct = float(c.get("ignore_top", g.get("motion_ignore_top", "8")) or 0)
+        w, h = int(g["motion_width"]), int(g["motion_height"])
+    except (TypeError, ValueError):
+        return None
+    if pct <= 0 or w <= 0 or h <= 0:
+        return None
+    top = max(1, min(h // 2, int(round(h * pct / 100))))
+    p = os.path.join(outdir, f"mask-{c['id']}.pgm")
+    data = b"P5\n%d %d\n255\n" % (w, h) + bytes(w * top) + b"\xff" * (w * (h - top))
+    try:
+        if not (os.path.exists(p) and open(p, "rb").read() == data):
+            with open(p + ".tmp", "wb") as f:
+                f.write(data)
+            os.chmod(p + ".tmp", 0o644)
+            os.replace(p + ".tmp", p)
+    except OSError:
+        return None
+    return p
+
+
 def gen_motion(g, cams, outdir):
     """Motion only DETECTS (on the small sub stream) and logs events; ffmpeg does the recording."""
     main = [
@@ -80,6 +105,9 @@ def gen_motion(g, cams, outdir):
         # 3 frames in a row (0.6 s): one-frame flashes (an insect at the night light, a
         # compression glitch) are not an event
         "minimum_motion_frames 3",
+        # places that change all the time (a flickering light, leaves, a screen) are learned
+        # and left out after a while
+        "smart_mask_speed 5",
         "noise_tune on",
         "despeckle_filter EedDl",
         # a light switching on/off IS an event we want, so don't filter it out
@@ -101,6 +129,7 @@ def gen_motion(g, cams, outdir):
             # only one connection per stream no matter how many viewers.
             f"netcam_url rtsp://127.0.0.1:8554/{c['id']}_sub",
             f"threshold {int(c['threshold'])}",
+            *([f"mask_file {mask_file(g, c, outdir)}"] if mask_file(g, c, outdir) else []),
             f"picture_filename {cctvrec.folder_names().get(c['id'], c['id'])}/%Y-%m-%d/m-%H-%M-%S",
             f"on_event_start /opt/cctv/bin/cctv-event start {n}",
             f"on_event_end /opt/cctv/bin/cctv-event end {n} {g['event_gap']}",

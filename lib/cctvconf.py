@@ -30,6 +30,7 @@ DEFAULTS = {
     "drive_bwlimit": "0",
     "motion_width": "640",
     "motion_height": "360",
+    "motion_ignore_top": "8",       # % at the top of the picture left out of motion (the camera's clock)
     "event_gap": "20",
     "pre_capture_sec": "3",
     "post_capture_sec": "5",
