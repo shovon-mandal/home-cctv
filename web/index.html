@@ -257,6 +257,7 @@
   .xrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0 4px; }
   .xrow input[type=time] { padding: 7px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; }
   .evc img, .evc .ph { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--panel); }
+  .evc .ph { display: grid; place-items: center; color: var(--faint); }
   .evc div { padding: 6px 8px; font-size: 12px; } .evc b { color: var(--motion); font-variant-numeric: tabular-nums; }
   .sect { display: flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 14px 2px 10px; }
   .muted { color: var(--muted); }
@@ -1649,6 +1650,26 @@ const fmtHour = h => `${h % 12 || 12} ${ampm(h)}`;
 const fmtTick = sec => sec % 3600 ? fmtClock(sec, false) : fmtHour(Math.floor(sec / 3600));
 const fmtDate = ymd => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || ""); return m ? `${m[3]} ${MON[+m[2] - 1]} ${m[1]}` : ymd; };
 const fmtStamp = d => `${pad(d.getDate())}-${pad(d.getMonth() + 1)}-${d.getFullYear()}  ${fmtClock(d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds())}`;
+/* event pictures: try each address in turn (motion snapshot, picture of that minute), then an icon */
+function nearThumb(segs, ts) {
+  let best = null, bd = 1801;
+  for (const x of segs) {
+    if (!x.thumb) continue;
+    const d = ts >= x.start && ts < x.end ? 0 : Math.abs(x.start - ts);
+    if (d < bd) { bd = d; best = x; }
+  }
+  return best ? best.thumb : null;
+}
+const evThumb = (cam, date, ts) => `/api/evthumb?cam=${encodeURIComponent(cam)}&date=${encodeURIComponent(date)}&t=${Math.floor(ts)}`;
+function imgChain(box, urls) {
+  urls = [...new Set(urls.filter(Boolean))];
+  const ph = () => { const d = document.createElement("div"); d.className = "ph"; d.innerHTML = ico("video"); return d; };
+  if (!urls.length) { box.prepend(ph()); return; }
+  const im = document.createElement("img"); im.loading = "lazy"; im.decoding = "async"; im.alt = "";
+  let i = 0; im.src = urls[0];
+  im.onerror = () => { i++; if (i < urls.length) im.src = urls[i]; else im.replaceWith(ph()); };
+  box.prepend(im);
+}
 const hms = (sec, s = true) => { sec = Math.max(0, Math.floor(sec)); return `${pad(Math.floor(sec / 3600))}:${pad(Math.floor(sec / 60) % 60)}${s ? ":" + pad(sec % 60) : ""}`; };
 let TL = null, cur = null, selHour = null;          // timeline data, playing segment, selected hour
 const pv = $("#pv");
@@ -1783,10 +1804,9 @@ function drawEvents() {
   for (const e of [...TL.events].reverse()) {
     const dur = Math.round((e.end ?? TL.now) - e.start);
     const b = document.createElement("button"); b.className = "evc";
-    const sg = e.pic ? null : [...TL.segments].reverse().find(x => x.thumb && x.start <= e.start + 1 && e.start - x.start < 600);
-    const img = e.pic || (sg && sg.thumb);
-    b.innerHTML = (img ? `<img loading="lazy" src="${img}" alt="">` : `<div class="ph"></div>`) +
+    b.innerHTML =
       `<div><b>${fmtClock(relSec(e.start))}</b> · ${e.live ? t("ongoing") : dur < 90 ? dur + " " + t("secs") : Math.round(dur / 60) + " " + t("mins")}</div>`;
+    imgChain(b, [e.pic, evThumb(TL.cam || $("#recCam").value, TL.date, e.start), nearThumb(TL.segments, e.start)]);
     b.onclick = () => { playAt(e.start - 3, true); $("#recs").scrollTo({ top: 0, behavior: "smooth" }); };
     box.appendChild(b);
   }
@@ -2633,8 +2653,7 @@ async function fetchAllEvents(date) {
     if (!r) continue;
     (r.d.dates || []).forEach(x => dates.add(x));
     const segs = (r.d.segments || []).filter(x => x.thumb);
-    const thumbAt = ts => { let best = null; for (const x of segs) { if (x.start <= ts + 1) best = x; else break; } return best && ts - best.start < 600 ? best.thumb : null; };
-    for (const e of r.d.events || []) list.push({ cam: r.c.id, name: r.c.name, date: r.d.date, ds: r.d.day_start, now: r.d.now, thumb: thumbAt(e.start), ...e });
+    for (const e of r.d.events || []) list.push({ cam: r.c.id, name: r.c.name, date: r.d.date, ds: r.d.day_start, now: r.d.now, thumb: nearThumb(segs, e.start), ...e });
   }
   list.sort((a, b) => b.start - a.start);
   return { list, dates: [...dates].sort().reverse() };
@@ -2642,12 +2661,10 @@ async function fetchAllEvents(date) {
 function durTxt(e) { const d = Math.round((e.end ?? e.now) - e.start); return e.live ? t("ongoing") : d < 90 ? d + " " + t("secs") : Math.round(d / 60) + " " + t("mins"); }
 function evCard(e, small) {
   const b = document.createElement("button"); b.className = "evcard" + (small ? " sm" : "") + (e.live ? " live" : "");
-  const img = small ? (e.thumb || e.pic) : (e.pic || e.thumb);         // strip: the small minute picture first
-  b.innerHTML = (img ? `<img loading="lazy" decoding="async" src="${esc(img)}" alt="">` : `<div class="ph">${ico("video")}</div>`) +
-    `<div class="evi"><b></b><span>${fmtClock(e.start - e.ds, !small)} · ${esc(durTxt(e))}</span></div>`;
+  b.innerHTML = `<div class="evi"><b></b><span>${fmtClock(e.start - e.ds, !small)} · ${esc(durTxt(e))}</span></div>`;
   b.querySelector("b").textContent = e.name;
-  const im = b.querySelector("img");
-  if (im) im.onerror = () => { const ph = document.createElement("div"); ph.className = "ph"; ph.innerHTML = ico("video"); im.replaceWith(ph); };
+  const auto = evThumb(e.cam, e.date, e.start);                     // small picture cut from the recording
+  imgChain(b, small ? [auto, e.pic, e.thumb] : [e.pic, auto, e.thumb]);
   b.onclick = () => openRec(e.cam, e.date, e.start);
   return b;
 }

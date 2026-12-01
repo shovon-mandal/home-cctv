@@ -72,7 +72,8 @@ SSD_DIR = os.environ.get("CCTV_SSD_DIR", "/mnt/cctv-ssd/CCTV")
 DRIVE_CACHE = os.environ.get("CCTV_DRIVE_CACHE", "/srv/cctv/drive-cache")
 DRIVE_CACHE_MAX = 2 * 1024 ** 3          # clips played from Drive are kept here (oldest removed)
 _drive_ls, _drive_lock = {}, threading.Lock()
-EXPORT_SEM = threading.Semaphore(1)      # one range download at a time (the board's disk is slow)
+EXPORT_SEM = threading.Semaphore(1)
+THUMB_SEM = threading.Semaphore(1)      # event pictures are made one at a time      # one range download at a time (the board's disk is slow)
 
 
 def local_sources():
@@ -519,6 +520,8 @@ class Handler(BaseHTTPRequestHandler):
                                                 if cctvrec.motion_active(root, c["id"])]})
             if p == "/api/timeline":
                 return self.timeline(q, user)
+            if p == "/api/evthumb":
+                return self.event_thumb(q, user)
             if p == "/api/status":
                 return self.status(user)
             if p == "/api/storage":
@@ -1028,11 +1031,102 @@ class Handler(BaseHTTPRequestHandler):
                 segs.append({"start": s_["start"], "end": s_["end"], "fstart": s_["fstart"], "size": s_["size"],
                              "done": s_["done"], "low": s_["low"], "url": base + s_["rel"] + qs,
                              "thumb": base + jpg + qs if has else None})
-        pq = qs if src != "drive" else f"?src={default_source()}"
-        evs = [{"start": a, "end": b, "live": b is None, "pic": base + pic + pq if pic else None}
+        # the motion snapshot can sit on the SD card buffer (not moved to the SSD yet) or be gone
+        # (cleaned): point at the folder that really has it, or send none (the page then shows
+        # the picture of that minute instead of a broken image)
+        roots = [(i, os.path.join(cctvrec.cam_dir(r, cam), date)) for i, r in local_sources()]
+        if src != "drive":
+            roots.sort(key=lambda x: x[0] != src)
+
+        def pic_url(pic):
+            if not pic or not SAFE_NAME.match(pic):
+                return None
+            for i, folder in roots:
+                fp = os.path.join(folder, pic)
+                if os.path.isfile(fp) and os.path.getsize(fp) > 0:
+                    return f"{base}{pic}?src={i}"
+            return None
+        evs = [{"start": a, "end": b, "live": b is None, "pic": pic_url(pic)}
                for a, b, pic in cctvrec.read_events(d, now)]
         self.send_json({"cam": cam, "date": date, "day_start": cctvrec.midnight(date), "src": src, "sources": sources,
                         "dates": days, "segments": segs, "events": evs, "now": now})
+
+    # ---------- event picture made from the recording (when Motion's snapshot is missing) ----------
+    def event_thumb(self, q, user):
+        """A small JPEG of the recording at time t (the moment motion started). Made once with
+        ffmpeg from the low-quality copy when there is one, then served from a cache in RUN."""
+        if not user.get("recordings"):
+            return self.send_error_json(403, "No permission for recordings")
+        cam = (q.get("cam") or [""])[0]
+        date = (q.get("date") or [""])[0]
+        try:
+            t = float((q.get("t") or ["0"])[0])
+        except ValueError:
+            return self.send_error_json(400, "bad time")
+        if not DATE_RE.match(date) or not cctvusers.can_see(user, cam) or cam not in {c["id"] for c in cameras()}:
+            return self.send_error_json(403, "No permission")
+        cache = os.path.join(RUN, "evthumbs", cam)
+        out = os.path.join(cache, f"{int(t)}.jpg")
+        if os.path.isfile(out) and os.path.getsize(out) > 0:
+            return self.serve_jpeg(out)
+        miss = out + ".miss"                                 # failed lately: don't run ffmpeg again for a minute
+        if os.path.exists(miss) and time.time() - os.path.getmtime(miss) < 60:
+            return self.send_error_json(404, "no picture")
+        now = time.time()
+        found = None
+        for _, root in local_sources():
+            d = os.path.join(cctvrec.cam_dir(root, cam), date)
+            for low in (True, False):                      # the small copy first: light on the CPU
+                for sg in cctvrec.segments(d, date, now, low=low):
+                    if sg["start"] <= t < sg["end"] and sg["size"] > 20000:
+                        found = (sg["path"], max(0.0, t - sg["start"] + 1))
+                        break
+                if found:
+                    break
+            if found:
+                break
+        if not found:
+            return self.send_error_json(404, "no recording")
+        if not THUMB_SEM.acquire(timeout=20):
+            return self.send_error_json(503, "busy")
+        try:
+            os.makedirs(cache, exist_ok=True)
+            tmp = out + ".tmp.jpg"
+            base = ["nice", "-n", "19", "ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-threads", "1"]
+            tail = ["-frames:v", "1", "-vf", "scale=320:-2", "-q:v", "6", tmp]
+            ok = False
+            for args in (["-ss", f"{found[1]:.1f}", "-i", found[0]], ["-skip_frame", "nokey", "-i", found[0]]):
+                try:
+                    subprocess.run(base + args + tail, timeout=20, check=False)
+                except (OSError, subprocess.SubprocessError):
+                    pass
+                if os.path.isfile(tmp) and os.path.getsize(tmp) > 0:
+                    os.replace(tmp, out)
+                    ok = True
+                    break
+            if not ok:
+                open(miss, "w").close()
+                return self.send_error_json(404, "no picture")
+            self._trim_thumb_cache()
+        finally:
+            THUMB_SEM.release()
+        return self.serve_jpeg(out)
+
+    def serve_jpeg(self, fp):
+        self.serve_file(fp, "image/jpeg")
+
+    @staticmethod
+    def _trim_thumb_cache(keep_days=3):
+        root = os.path.join(RUN, "evthumbs")
+        cut = time.time() - keep_days * 86400
+        try:
+            for cam in os.listdir(root):
+                for n in os.listdir(os.path.join(root, cam)):
+                    fp = os.path.join(root, cam, n)
+                    if os.path.getmtime(fp) < cut:
+                        os.remove(fp)
+        except OSError:
+            pass
 
     # ---------- live view: websocket proxy to go2rtc ----------
     def ws_proxy(self, q, user):
