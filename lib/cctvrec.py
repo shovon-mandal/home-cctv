@@ -126,16 +126,16 @@ def segments(daydir, date, now=None, low=False):
     return segs
 
 
-def merged_segments(daydir, date, now=None):
+def merged_segments(daydir, date, now=None, prefer_low=False):
     """What to play: full-quality segments, and the low copy wherever no full one exists.
     A low file that is only partly covered (joined files are long) is cut into pieces:
     "fstart" is the start time of the file itself, "start"/"end" the part to play."""
-    main = segments(daydir, date, now)
+    main = segments(daydir, date, now, low=prefer_low)     # prefer_low: SD playback (light on the network)
     for s in main:
         s["fstart"] = s["start"]
     cover = sorted((s["start"], s["end"]) for s in main)
     out = list(main)
-    for s in segments(daydir, date, now, low=True):
+    for s in segments(daydir, date, now, low=not prefer_low):
         a = s["start"]
         for c0, c1 in cover:
             if c1 <= a or c0 >= s["end"]:

@@ -615,7 +615,8 @@
     </div>
     <div class="tlctl">
       <span class="grp"><span class="muted" data-t="speed"></span>
-        <select id="pvRate"><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>8</option><option>16</option></select></span>
+        <select id="pvRate"><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>8</option><option>16</option></select>
+        <button class="navbtn" id="pvLite"></button></span>
       <span class="grp"><button class="navbtn" id="mPrev" data-t="prevMotion"></button><button class="navbtn" id="mNext" data-t="nextMotion"></button></span>
       <span class="grp"><button class="navbtn" id="zOut" title="Zoom out">−</button><b id="zLbl">24h</b><button class="navbtn" id="zIn" title="Zoom in">+</button>
         <button class="navbtn" id="zCur" title="Center">⌖</button></span>
@@ -969,6 +970,7 @@ const I18N = {
   noCamPerm: "You have not been given any camera.",
   motion: "● Motion",
   motionDet: "⚠ Motion detected",
+  liteHint: "HD: full quality. SD: small copy, plays smoothly on a slow connection (where there is one)",
   soundOn: "Sound on",
   ptzBtn: "Pan / tilt",
   free: "free",
@@ -1729,7 +1731,7 @@ async function loadTimeline(date, keepPos) {
   if (pend && pend.date) { date = pend.date; keepPos = false; }
   let data;
   const src = $("#recSrc").value || LS.get("cctv.recSrc", "");
-  try { data = await api(`/api/timeline?cam=${encodeURIComponent(cam)}&date=${encodeURIComponent(date || "")}&src=${encodeURIComponent(src)}`); }
+  try { data = await api(`/api/timeline?cam=${encodeURIComponent(cam)}&date=${encodeURIComponent(date || "")}&src=${encodeURIComponent(src)}${LITE ? "&lite=1" : ""}`); }
   catch (e) { $("#evs").innerHTML = `<p class="muted">${esc(e.message)}</p>`; return; }
   TL = data;
   const ss = $("#recSrc"); ss.innerHTML = "";
@@ -1751,6 +1753,15 @@ async function loadTimeline(date, keepPos) {
 const relSec = ts => ts - TL.day_start;
 /* ---- zoomable view: VIEW.start/span are seconds from midnight ---- */
 let VIEW = { start: 0, span: 86400 }, lastTouch = 0, RATE = +LS.get("cctv.rate", 1);
+// SD: play the small copy (smooth on a slow connection); HD: full quality
+let LITE = LS.get("cctv.lite", "0") === "1";
+function liteBtn() { const b = $("#pvLite"); b.textContent = LITE ? "SD" : "HD"; b.title = t("liteHint"); b.classList.toggle("on", LITE); }
+liteBtn();
+$("#pvLite").onclick = () => {
+  LITE = !LITE; LS.set("cctv.lite", LITE ? "1" : "0"); liteBtn();
+  const at = cur ? fileStart(cur) + (pv.currentTime || 0) : null;
+  loadTimeline(TL && TL.date, true).then(() => { if (at) playAt(at, true); });
+};
 const MIN_SPAN = 300;
 const xPct = rel => 100 * (rel - VIEW.start) / VIEW.span;
 function clampView() {

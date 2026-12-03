@@ -253,6 +253,7 @@ window.I18N_BN = {
   alertsHint: "🔔 Motion alert চালু: কোনো camera motion দেখলে শব্দ হবে (এই page খোলা থাকলে)।",
   motionAt: "🔴 Motion: {0}",
   motionDet: "⚠ Motion ধরা পড়েছে",
+  liteHint: "HD: full quality। SD: ছোট copy, ধীর internet-এও smooth চলে (যেখানে আছে)",
   keys: "Keyboard shortcut",
   events: "Event",
   evSub: "সব camera-র motion এক জায়গায়, নতুনটা আগে",

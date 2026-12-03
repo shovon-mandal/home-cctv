@@ -1163,9 +1163,14 @@ class Handler(BaseHTTPRequestHandler):
                              "url": f"/drive/{cam}/{date}/{x['Name']}",
                              "thumb": base + x["Name"][:-4] + ".jpg?src=" + default_source() if has else None})
         else:
-            for s_ in cctvrec.merged_segments(d, date, now):
+            lite = (q.get("lite") or [""])[0] == "1"     # SD: the small copy wherever there is one
+            for s_ in cctvrec.merged_segments(d, date, now, prefer_low=lite):
                 jpg = s_["rel"][:-4] + ".jpg"
                 has = os.path.exists(os.path.join(d, jpg)) and os.path.getsize(os.path.join(d, jpg)) > 0
+                if not has and jpg.startswith(cctvrec.LOW + "/"):      # SD copy: the picture of that minute
+                    j2 = jpg[len(cctvrec.LOW) + 1:]
+                    if os.path.exists(os.path.join(d, j2)) and os.path.getsize(os.path.join(d, j2)) > 0:
+                        jpg, has = j2, True
                 segs.append({"start": s_["start"], "end": s_["end"], "fstart": s_["fstart"], "size": s_["size"],
                              "done": s_["done"], "low": s_["low"],
                              "url": base + s_["rel"] + qs + ("&fast=1" if s_["done"] and s_["rel"].endswith(".mp4") else ""),
@@ -1465,6 +1470,25 @@ class Handler(BaseHTTPRequestHandler):
                                    capture_output=True, text=True, timeout=300)
                 if r.returncode != 0 or not os.path.isfile(tmp):
                     return self.send_error_json(502, "Could not get the clip from Google Drive")
+                try:                                       # older uploads have no index at the front
+                    with open(tmp, "rb") as f:
+                        frag = b"mvex" in f.read(4096)
+                except OSError:
+                    frag = False
+                if frag:
+                    t2 = fp + ".fix.mp4"
+                    try:
+                        r2 = subprocess.run(["nice", "-n", "5", "ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", tmp,
+                                             "-map", "0", "-c", "copy", "-movflags", "+faststart", t2],
+                                            capture_output=True, timeout=60)
+                        if r2.returncode == 0 and os.path.getsize(t2) > 0.8 * os.path.getsize(tmp):
+                            os.replace(t2, tmp)
+                    except (OSError, subprocess.TimeoutExpired):
+                        pass
+                    try:
+                        os.remove(t2)
+                    except OSError:
+                        pass
                 os.replace(tmp, fp)
                 self._prune_drive_cache()
         self.serve_file(fp, "video/mp4", ranged=True)

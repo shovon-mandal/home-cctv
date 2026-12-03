@@ -227,9 +227,21 @@ def main():
                     start = b - dur                          # the cut begins at the keyframe before 'a'
                     name = f"[{int(round(dur))}s] " + time.strftime("%H-%M-%S", time.localtime(start)) + ".mp4"
                     os.replace(tmp, os.path.join(ddir, name))
-            if name is None:                                 # whole minute
-                name = f"[{int(round(s1 - s0))}s] {fname}"
-                os.symlink(src, os.path.join(ddir, name))
+            if name is None:                                 # whole minute: re-packed (copy, no re-encoding)
+                name = f"[{int(round(s1 - s0))}s] {fname}"   # with the index at the front, so Google
+                tmp = os.path.join(ddir, ".whole.mp4")       # Drive's own player can open it too
+                r = subprocess.run(["nice", "-n", "15", "ffmpeg", "-nostdin", "-loglevel", "error", "-y",
+                                    "-i", src, "-map", "0", "-c", "copy", "-movflags", "+faststart",
+                                    *(["-tag:v", "hvc1"] if probe_codec(src) == "hevc" else []), tmp],
+                                   capture_output=True, timeout=120)
+                if r.returncode == 0 and os.path.exists(tmp) and probe_duration(tmp) > 0.5:
+                    os.replace(tmp, os.path.join(ddir, name))
+                else:
+                    try:
+                        os.remove(tmp)
+                    except OSError:
+                        pass
+                    os.symlink(src, os.path.join(ddir, name))
             try:
                 names[p] = (name, os.path.getsize(os.path.join(ddir, name)))
             except OSError:
