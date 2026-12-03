@@ -1868,15 +1868,16 @@ function playAt(ts, autoplay) {
   if (!s) { s = segs.find(x => x.start > ts) || segs[segs.length - 1]; ts = s.start; }
   playSeg(s, ts - s.start, autoplay);
 }
-let pvGuard = 0;
+let pvGuard = 0, pvRetry = 0;
 function playSeg(s, offset, autoplay = true, plain = false) {
+  if (cur !== s) pvRetry = 0;
   cur = s; selHour = Math.floor(relSec(s.start) / 3600);
   const url = plain ? s.url.replace("&fast=1", "") : s.url;
   pv.src = url; $("#pvDl").href = s.url.replace("&fast=1", "");
   // the quick-start copy was not ready in time, or the clip failed to open: open the file itself
   clearTimeout(pvGuard);
   if (!plain && url.includes("&fast=1")) {
-    pvGuard = setTimeout(() => { if (cur === s && pv.readyState < 1) playSeg(s, offset, autoplay, true); }, 5000);
+    pvGuard = setTimeout(() => { if (cur === s && pv.readyState < 1) playSeg(s, offset, autoplay, true); }, 12000);
     pv.onerror = () => { if (cur === s) { clearTimeout(pvGuard); playSeg(s, offset, autoplay, true); } };
   } else pv.onerror = null;
   $("#pvDl").style.display = ME && (ME.role === "admin" || ME.download) ? "" : "none";
@@ -1911,7 +1912,19 @@ pv.addEventListener("timeupdate", () => {
 pv.addEventListener("timeupdate", () => {            // a piece of a long file: stop at its end
   if (cur && fileStart(cur) + pv.currentTime >= cur.end - 0.2 && cur.end < fileStart(cur) + (pv.duration || 1e9) - 1) goNext();
 });
-pv.addEventListener("ended", goNext);
+// a finished minute that "ends" well before its length: the connection dropped part-way (the
+// browser then takes what it has as the whole clip). Carry on from that point instead of skipping
+// the rest of the minute; after two tries, move on.
+pv.addEventListener("ended", () => {
+  if (cur && cur.done && pvRetry < 2) {
+    const fs = fileStart(cur), pos = fs + (pv.currentTime || 0), full = isFinite(pv.duration) && pv.duration > 0;
+    if (pos < cur.end - 3 && !(full && pv.duration >= cur.end - fs - 3)) {
+      pvRetry++;
+      return playSeg(cur, Math.max(0, pos - cur.start - 1), true);
+    }
+  }
+  goNext();
+});
 function goNext() {                                  // continue with the next minute / piece
   if (!cur) return;
   const i = curIndex(), n = TL.segments[i + 1];

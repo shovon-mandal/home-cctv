@@ -191,6 +191,23 @@ def busy_info():
 PLAY_CACHE = os.path.join("/dev/shm" if os.path.isdir("/dev/shm") else tempfile.gettempdir(), "cctv-play")
 PLAY_CACHE_MAX = 250 * 1024 * 1024
 _play_locks, _play_lock = {}, threading.Lock()
+_watch_last = [0.0]
+
+
+def mark_watching():
+    """Someone has the app open / is playing a clip: cctv-upload then slows the Drive upload down,
+    so the video gets the internet upload speed (the file's time is read by cctv-upload)."""
+    now = time.time()
+    if now - _watch_last[0] < 10:
+        return
+    _watch_last[0] = now
+    try:
+        with open(os.path.join(RUN, "watching"), "w"):
+            pass
+    except OSError:
+        pass
+
+
 _play_skip = {}                         # key -> time: re-packing failed or the board was busy: serve the original
 REMUX_SEM = threading.Semaphore(1)      # one re-pack at a time
 
@@ -208,12 +225,12 @@ def fast_copy(fp):
         return None
     key = hashlib.sha1(f"{fp}|{st.st_size}|{st.st_mtime_ns}".encode()).hexdigest()[:20]
     out = os.path.join(PLAY_CACHE, key + ".mp4")
-    if time.time() - _play_skip.get(key, 0) < 900:    # same answer for this address for 15 min
+    if time.time() < _play_skip.get(key, 0):         # same answer for this address for a while
         return None
     with _play_lock:
         lk = _play_locks.setdefault(key, threading.Lock())
     with lk:
-        if time.time() - _play_skip.get(key, 0) < 900:
+        if time.time() < _play_skip.get(key, 0):
             return None
         if os.path.exists(out):
             try:
@@ -224,11 +241,11 @@ def fast_copy(fp):
         os.makedirs(PLAY_CACHE, exist_ok=True)
         tmp = out + ".part.mp4"
         try:
-            busy = os.getloadavg()[0] > 3.0
+            busy = os.getloadavg()[0] > 6.0
         except OSError:
             busy = False
-        if busy or not REMUX_SEM.acquire(timeout=3):      # board busy / another clip is being re-packed
-            _play_skip[key] = time.time()
+        if busy or not REMUX_SEM.acquire(timeout=8):      # board very busy / another clip is being re-packed
+            _play_skip[key] = time.time() + 60
             return None
         try:
             codec = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -238,11 +255,11 @@ def fast_copy(fp):
                                 "-map", "0", "-c", "copy", *(["-tag:v", "hvc1"] if codec == "hevc" else []),
                                 "-movflags", "+faststart", tmp], capture_output=True, timeout=60)
             if r.returncode != 0 or not os.path.exists(tmp) or os.path.getsize(tmp) < 0.8 * st.st_size:
-                _play_skip[key] = time.time()             # don't try again on every request
+                _play_skip[key] = time.time() + 900       # don't try again on every request
                 return None
             os.replace(tmp, out)
         except (OSError, subprocess.TimeoutExpired):
-            _play_skip[key] = time.time()
+            _play_skip[key] = time.time() + 900
             return None
         finally:
             REMUX_SEM.release()
@@ -668,6 +685,8 @@ class Handler(BaseHTTPRequestHandler):
                                        "eject": read_json(os.path.join(RUN, "eject.json"), {})})
             if p == "/api/recordings":
                 return self.recordings(q, user)
+            if p.startswith("/rec/") or p.startswith("/drive/"):
+                mark_watching()
             if p.startswith("/rec/"):
                 return self.serve_recording(unquote(p[5:]), user, (q.get("src") or [None])[0],
                                             fast=(q.get("fast") or [""])[0] == "1")
@@ -1307,6 +1326,7 @@ class Handler(BaseHTTPRequestHandler):
 
     # ---------- status ----------
     def status(self, user):
+        mark_watching()
         if not cctvusers.has_perm(user, "status"):         # plain viewers: no system details
             return self.send_json({"docker": DOCKER, "time": int(time.time()), "limited": True})
         storage = read_json(os.path.join(RUN, "storage.json"), {})

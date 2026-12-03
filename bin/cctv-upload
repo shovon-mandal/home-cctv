@@ -29,6 +29,31 @@ LOG = os.path.join(os.path.dirname(STATE), "upload-log.json")   # recent uploads
 INFO = {}                                                         # extra fields for the dashboard
 
 
+# while someone watches (app open or a clip playing), Drive gets at most this much of the
+# internet upload, so live view and playback stay smooth
+WATCH_LIMIT = "125k"           # bytes/s = 1 Mbit/s
+RC = {"addr": None}           # rclone's control address (a free port, read from its first line)
+
+
+def watching():
+    try:
+        return time.time() - os.path.getmtime(os.path.join(RUN, "watching")) < 45
+    except OSError:
+        return False
+
+
+def set_bwlimit(rate):
+    import urllib.request
+    if not RC["addr"]:
+        return
+    try:
+        req = urllib.request.Request(f"http://{RC['addr']}/core/bwlimit", data=json.dumps({"rate": rate or "off"}).encode(),
+                                     headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=3).read()
+    except Exception:
+        pass
+
+
 def probe_codec(path):
     try:
         return subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name",
@@ -265,14 +290,26 @@ def main():
         for cam in {p.split("/")[0] for p in batch}:      # Drive folder = camera name
             err_tail = []
             try:
+                slow = watching()
                 proc = subprocess.Popen(["nice", "-n", "15", "rclone", "copy", os.path.join(stage, cam) + "/",
                                          f"{remote}/{folder_of(cam)}", "--config", RCLONE_CONF,
                                          "--copy-links", "--no-traverse", "--transfers", "2",
-                                         "--bwlimit", g["drive_bwlimit"], "--retries", "2",
+                                         "--bwlimit", WATCH_LIMIT if slow else g["drive_bwlimit"], "--retries", "2",
+                                         "--rc", "--rc-addr", "127.0.0.1:0", "--rc-no-auth",
                                          "--stats", "5s", "--stats-one-line", "--stats-log-level", "NOTICE"],
                                         stderr=subprocess.PIPE, stdout=subprocess.DEVNULL, text=True)
                 start = time.time()
+                RC["addr"] = None
                 for line in proc.stderr:
+                    if "Serving remote control on" in line:
+                        mm = re.search(r"https?://([\d.]+:\d+)", line)
+                        RC["addr"] = mm.group(1) if mm else None
+                        continue
+                    if "Bandwidth limit" in line:
+                        continue
+                    if watching() != slow:                # app opened / closed: change the speed now
+                        slow = not slow
+                        set_bwlimit(WATCH_LIMIT if slow else g["drive_bwlimit"])
                     m = STAT_RE.search(line)
                     if m:
                         INFO.update(batch_pct=int(m.group(3)), speed=m.group(4), eta=m.group(5))
