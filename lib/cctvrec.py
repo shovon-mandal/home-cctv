@@ -13,6 +13,7 @@
 import json
 import os
 import re
+import subprocess
 import time
 from datetime import datetime, timedelta
 
@@ -227,3 +228,72 @@ def all_segments(rec, now=None):
                     s["cam"], s["date"] = cam, date
                     out.append(s)
     return out
+
+
+# ---------- broken timestamps ----------
+# Some cameras (seen on the Meari S1 Plus sub stream) send frame times 1 tick apart instead of
+# 1/fps apart: a 60-second file then says it is 0.01 s long, and players show one frame and "end".
+# The pictures are all there, so the times can be rebuilt (copy, no re-encoding).
+
+def probe_video_ts(path):
+    """(video packets, video duration in s, time base) or None."""
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets",
+                            "-show_entries", "stream=nb_read_packets,time_base,codec_name:format=duration",
+                            "-of", "json", path], capture_output=True, text=True, timeout=60)
+        j = json.loads(r.stdout or "{}")
+        st = (j.get("streams") or [{}])[0]
+        n = int(st.get("nb_read_packets") or 0)
+        num, den = (st.get("time_base") or "1/90000").split("/")
+        dur = float((j.get("format") or {}).get("duration") or 0)
+        return n, dur, int(num) / int(den), st.get("codec_name")
+    except (OSError, ValueError, subprocess.TimeoutExpired, ZeroDivisionError):
+        return None
+
+
+def ts_broken(info):
+    """True when the file has far more frames than its length allows (over 200 fps)."""
+    if not info:
+        return False
+    n, dur = info[0], info[1]
+    return n >= 20 and (dur <= 0 or n / dur > 200)
+
+
+def real_span(path):
+    """How long a 1-minute file really covers: up to the next file's start (else the usual length)."""
+    d, name = os.path.split(path)
+    m = SEG_RE.match(name)
+    if not m:
+        return SEGMENT_SECONDS
+    t0 = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3))
+    try:
+        later = sorted(n for n in os.listdir(d) if SEG_RE.match(n) and n > name)
+    except OSError:
+        later = []
+    if later:
+        m2 = SEG_RE.match(later[0])
+        gap = int(m2.group(1)) * 3600 + int(m2.group(2)) * 60 + int(m2.group(3)) - t0
+        if 5 <= gap <= SEGMENT_SECONDS + 5:
+            return gap
+    return SEGMENT_SECONDS
+
+
+def fix_timestamps(src, out, info=None, span=None):
+    """Write a copy of src with evenly spaced frame times over its real length. True when done."""
+    info = info or probe_video_ts(src)
+    if not info or info[0] < 2:
+        return False
+    n, _, tb, codec = info
+    span = span or real_span(src)
+    step = max(1, round(span / n / tb))
+    cmd = ["nice", "-n", "10", "ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", src, "-map", "0", "-c", "copy",
+           "-bsf:v", f"setts=pts=N*{step}:dts=N*{step}",
+           *(["-tag:v", "hvc1"] if codec in ("hevc", "h265") else []), "-movflags", "+faststart", "-f", "mp4", out]
+    try:
+        r = subprocess.run(cmd, capture_output=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    if r.returncode != 0 or not os.path.exists(out):
+        return False
+    chk = probe_video_ts(out)
+    return bool(chk) and chk[1] > 0.5 * span

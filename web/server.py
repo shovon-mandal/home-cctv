@@ -248,9 +248,14 @@ def fast_copy(fp):
             _play_skip[key] = time.time() + 60
             return None
         try:
-            codec = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                                    "stream=codec_name", "-of", "csv=p=0", fp],
-                                   capture_output=True, text=True, timeout=20).stdout.strip()
+            info = cctvrec.probe_video_ts(fp)
+            if cctvrec.ts_broken(info):                   # camera sent wrong frame times: rebuild them
+                if not cctvrec.fix_timestamps(fp, tmp, info):
+                    _play_skip[key] = time.time() + 900
+                    return None
+                os.replace(tmp, out)
+                return out
+            codec = (info or [None] * 4)[3] or ""
             r = subprocess.run(["nice", "-n", "5", "ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", fp,
                                 "-map", "0", "-c", "copy", *(["-tag:v", "hvc1"] if codec == "hevc" else []),
                                 "-movflags", "+faststart", tmp], capture_output=True, timeout=60)

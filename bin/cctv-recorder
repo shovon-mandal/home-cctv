@@ -22,6 +22,27 @@ GEN = os.environ.get("CCTV_GEN_DIR", "/etc/cctv/generated")
 RUN = os.environ.get("CCTV_RUN", "/run/cctv")
 REC = os.environ.get("CCTV_REC", "/srv/cctv/rec")
 CONF = os.path.join(GEN, "recorder.json")
+STATE = os.environ.get("CCTV_STATE", "/var/lib/cctv")
+TSFIX = os.path.join(STATE, "tsfix.json")     # streams whose own frame times are wrong (see below)
+
+
+def load_tsfix():
+    try:
+        with open(TSFIX) as f:
+            return set(json.load(f))
+    except (OSError, ValueError):
+        return set()
+
+
+def save_tsfix(keys):
+    try:
+        os.makedirs(STATE, exist_ok=True)
+        tmp = TSFIX + ".tmp"
+        with open(tmp, "w") as f:
+            json.dump(sorted(keys), f)
+        os.replace(tmp, TSFIX)
+    except OSError:
+        pass
 SEG = cctvrec.SEGMENT_SECONDS
 
 
@@ -52,6 +73,9 @@ class Cam:
         self.codec = None
         self.next_try = 0
         self.error = ""
+        self.key = self.id + (":low" if low else "")
+        self.wallclock = self.key in load_tsfix()   # stamp frames with the time they arrive
+        self.checked = None                          # newest file already checked
 
     def url(self):
         return self.cfg["low_src"] if self.low else self.cfg["src"]
@@ -64,8 +88,9 @@ class Cam:
                 self.fail("stream not reachable")
                 return
         pattern = os.path.join(cctvrec.cam_dir(REC, self.id), "%Y-%m-%d", *([cctvrec.LOW] if self.low else []), "%H-%M-%S.mp4")
-        src = ["-rtsp_transport", "tcp", "-timeout", "10000000", "-i", url] if url.startswith("rtsp://") \
-            else ["-re", "-stream_loop", "-1", "-i", url]
+        src = ["-rtsp_transport", "tcp", "-timeout", "10000000",
+               *(["-use_wallclock_as_timestamps", "1"] if self.wallclock else []), "-i", url] \
+            if url.startswith("rtsp://") else ["-re", "-stream_loop", "-1", "-i", url]
         cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", *src,
                "-map", "0:v:0"]
         if self.audio:
@@ -83,7 +108,8 @@ class Cam:
         self.logpath = os.path.join(RUN, f"rec-{self.id}.log")
         self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=open(self.logpath, "w"))
         self.started = time.time()
-        log(f"{self.id}{' low' if self.low else ''}: recording ({self.codec}{', audio' if self.audio else ''})")
+        log(f"{self.id}{' low' if self.low else ''}: recording ({self.codec}{', audio' if self.audio else ''}"
+            f"{', arrival times' if self.wallclock else ''})")
 
     def fail(self, msg):
         self.error = msg
@@ -123,6 +149,26 @@ class Cam:
             except subprocess.TimeoutExpired:
                 self.proc.kill()
         self.proc = None
+
+    def check_times(self):
+        """Look at the newest finished file once: if the camera's frame times are broken
+        (a minute that claims to be a split second long), record with arrival times instead."""
+        if self.wallclock or self.proc is None or time.time() - self.started < 150:
+            return
+        date = datetime.now().strftime("%Y-%m-%d")
+        d = os.path.join(cctvrec.cam_dir(REC, self.id), date)
+        segs = [x for x in cctvrec.segments(d, date, low=self.low) if x["done"] and x["start"] > self.started + 5]
+        if not segs or segs[-1]["path"] == self.checked:
+            return
+        self.checked = segs[-1]["path"]
+        if cctvrec.ts_broken(cctvrec.probe_video_ts(self.checked)):
+            self.wallclock = True
+            keys = load_tsfix()
+            keys.add(self.key)
+            save_tsfix(keys)
+            log(f"{self.key}: camera sends wrong frame times; recording with arrival times from now on")
+            self.stop()
+            self.next_try = 0
 
     def status(self):
         return {"recording": self.proc is not None and self.proc.poll() is None,
@@ -168,6 +214,42 @@ def make_thumbs(cam, limit=3, low=False):
     return made
 
 
+_repaired = set()
+
+
+def repair_old(cams, budget=3):
+    """Rebuild the frame times of files recorded before a broken stream was noticed
+    (today and yesterday, newest first, a few at a time)."""
+    keys = load_tsfix()
+    for c in cams.values():
+        if c.key not in keys:
+            continue
+        for date in cctvrec.dates_of(REC, c.id)[:2]:
+            d = os.path.join(cctvrec.cam_dir(REC, c.id), date)
+            for s in reversed(cctvrec.segments(d, date, low=c.low)):
+                p = s["path"]
+                if p in _repaired or not s["done"] or time.time() - s["mtime"] < 90:
+                    continue
+                _repaired.add(p)
+                info = cctvrec.probe_video_ts(p)
+                budget -= 1
+                if cctvrec.ts_broken(info):
+                    tmp = os.path.join(os.path.dirname(p), ".fix-" + os.path.basename(p))
+                    if cctvrec.fix_timestamps(p, tmp, info):
+                        try:
+                            st = os.stat(p)
+                            os.utime(tmp, ns=(st.st_atime_ns, st.st_mtime_ns))
+                            os.replace(tmp, p)
+                        except OSError:
+                            pass
+                    try:
+                        os.remove(tmp)
+                    except OSError:
+                        pass
+                if budget <= 0:
+                    return
+
+
 def load_conf():
     try:
         with open(CONF, encoding="utf-8") as f:
@@ -205,6 +287,15 @@ def main():
             c.poll()
         if time.time() - last_thumb > 20:
             last_thumb = time.time()
+            for c in cams.values():
+                try:
+                    c.check_times()
+                except Exception as e:  # noqa: BLE001
+                    log(f"{c.id}: time check error {e}")
+            try:
+                repair_old(cams)
+            except Exception as e:  # noqa: BLE001
+                log(f"repair error {e}")
             for c in cams.values():
                 try:
                     make_thumbs(c.id, low=c.low)
