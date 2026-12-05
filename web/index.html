@@ -1938,7 +1938,11 @@ pv.addEventListener("ended", () => {
     const fs = fileStart(cur), pos = fs + (pv.currentTime || 0), full = isFinite(pv.duration) && pv.duration > 0;
     if (pos < cur.end - 3 && !(full && pv.duration >= cur.end - fs - 3)) {
       pvRetry++;
-      return playSeg(cur, Math.max(0, pos - cur.start - 1), true);
+      // first try: the same address again; second (or when it "ended" right at the start): the
+      // recorded file itself instead of the quick-start copy
+      const plain = pvRetry >= 2 || (pv.currentTime || 0) < 1;
+      if (plain) pvRetry = 2;
+      return playSeg(cur, Math.max(0, pos - cur.start - 1), true, plain);
     }
   }
   goNext();
