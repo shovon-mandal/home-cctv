@@ -1815,7 +1815,25 @@ $("#zIn").onclick = () => zoomAround(VIEW.span / 2, curRel());
 $("#zOut").onclick = () => zoomAround(VIEW.span * 2, curRel());
 $("#zCur").onclick = () => { const r = curRel(); if (r !== null) { VIEW.start = r - VIEW.span / 2; clampView(); redrawBar(); } };
 $("#pvRate").value = String(RATE);
-$("#pvRate").onchange = () => { RATE = +$("#pvRate").value; LS.set("cctv.rate", RATE); pv.playbackRate = pv.defaultPlaybackRate = RATE; };
+$("#pvRate").onchange = () => { RATE = +$("#pvRate").value; LS.set("cctv.rate", RATE); applyRate(); };
+// Phones can't show 4×/8×/16× by decoding every frame (the picture freezes while the clock runs on
+// and the minute is "over" in seconds). Above 2×: play at 2× and jump ahead a little 4 times a
+// second, so the picture keeps moving at the chosen speed.
+let rateMuted = null;
+function applyRate() {
+  pv.playbackRate = pv.defaultPlaybackRate = Math.min(RATE, 2);
+  if (RATE > 2 && rateMuted === null) { rateMuted = pv.muted; pv.muted = true; }
+  else if (RATE <= 2 && rateMuted !== null) { pv.muted = rateMuted; rateMuted = null; }
+}
+setInterval(() => {
+  if (RATE <= 2 || !cur || pv.paused || pv.seeking || pv.readyState < 2) return;
+  let to = pv.currentTime + (RATE - 2) * 0.25;
+  const b = pv.buffered;
+  const have = b.length ? b.end(b.length - 1) : 0;       // only into what is already downloaded
+  if (isFinite(pv.duration) && pv.duration > 0 && to >= pv.duration - 0.3 && have >= pv.duration - 0.5) to = pv.duration - 0.05;
+  else if (to > have - 0.5) return;
+  pv.currentTime = to;
+}, 250);
 function jumpMotion(dir) {
   if (!TL) return; const now = cur ? fileStart(cur) + (pv.currentTime || 0) : TL.day_start;
   const evs = TL.events.filter(e => dir > 0 ? e.start > now + 4 : e.start < now - 6);
@@ -1884,7 +1902,7 @@ function playSeg(s, offset, autoplay = true, plain = false) {
   $("#xBox").style.display = $("#pvDl").style.display;
   $("#pvDel").style.display = ME && (ME.role === "admin" || ME.delete) && TL.src !== "drive" ? "" : "none";
   pv.onloadedmetadata = () => {
-    pv.playbackRate = pv.defaultPlaybackRate = RATE;
+    applyRate();
     const at = offset + (s.start - fileStart(s));
     if (at > 0.5) pv.currentTime = Math.min(at, (pv.duration || 60) - 0.5);
     if (autoplay) pv.play().catch(() => {});
