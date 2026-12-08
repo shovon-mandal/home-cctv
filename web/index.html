@@ -75,6 +75,7 @@
   #meName { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .langbtn { border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 6px 9px; font-size: 12.5px; font-weight: 650; min-width: 40px; }
   .langbtn:hover { border-color: var(--line2); }
+  #themeBtn { min-width: 36px; display: grid; place-items: center; }
   .role { font-size: 10.5px; padding: 1px 7px; border-radius: 99px; background: rgb(var(--blue-rgb) / 18%); color: var(--blue);
     font-weight: 600; text-transform: capitalize; align-self: flex-start; }
   .role.admin { background: rgb(var(--accent-rgb) / 18%); color: var(--accent); }
@@ -258,6 +259,35 @@
   .thumb span { display: block; font-size: 11.5px; padding: 3px 6px; color: var(--muted); text-align: left; font-variant-numeric: tabular-nums; }
   .thumb.m { border-color: var(--motion); } .thumb.m span { color: var(--motion); }
   .thumb.sel { box-shadow: 0 0 0 2px var(--blue); }
+  /* motion per hour: 24 bars, tap one to see that hour */
+  .evchart { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 10px 4px; margin-bottom: 8px; }
+  .evchart.on { display: block; }
+  .evchart .bars { display: grid; grid-template-columns: repeat(24, 1fr); gap: 3px; align-items: end; height: 64px; }
+  .evchart .bars button { border: 0; padding: 0; border-radius: 4px 4px 1px 1px; background: rgb(var(--motion-rgb) / 55%); min-height: 3px; }
+  .evchart .bars button.z { background: var(--line); }
+  .evchart .bars button.on { background: var(--motion); box-shadow: 0 0 0 2px rgb(var(--motion-rgb) / 35%); }
+  .evchart .bars button.now { outline: 1px dashed var(--blue); outline-offset: 1px; }
+  .evchart .ax { display: grid; grid-template-columns: repeat(4, 1fr); font-size: 10.5px; color: var(--faint); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  /* system health */
+  .hgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .hcell { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; }
+  .hcell small { display: block; color: var(--muted); font-size: 11.5px; }
+  .hcell b { font-size: 17px; font-variant-numeric: tabular-nums; }
+  .hcell.warn b { color: var(--warn); } .hcell.bad b { color: var(--bad); } .hcell.ok b { color: var(--accent); }
+  .hrec { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .hrec .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--accent); }
+  .hrec .dot.bad { background: var(--bad); }
+  .hrec small { color: var(--muted); margin-left: auto; text-align: right; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* saved moments (bookmarks) */
+  .bmbox:empty { display: none; }
+  .bmbox details { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 8px; }
+  .bmbox summary { cursor: pointer; padding: 10px 12px; font-weight: 650; list-style: none; display: flex; align-items: center; gap: 8px; }
+  .bmbox summary::-webkit-details-marker { display: none; }
+  .bmbox summary .cnt { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .bmrow { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--line); }
+  .bmrow .go { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 0; }
+  .bmrow .go b { display: block; } .bmrow .go small { color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bmrow .x { border: 1px solid var(--line); background: var(--panel2); border-radius: 8px; width: 34px; height: 34px; color: var(--bad); flex: none; }
   .hourpick { display: flex; gap: 4px; overflow-x: auto; padding: 2px 0 6px; }
   .hourpick button { flex: none; border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 4px 9px; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
   .hourpick button.has { color: var(--text); } .hourpick button.mot { border-color: var(--motion); }
@@ -485,6 +515,9 @@
   <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3 9 6M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
   <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></symbol>
   <symbol id="i-max" viewBox="0 0 24 24"><path d="M8 3H4v4M16 3h4v4M8 21H4v-4M16 21h4v-4"/></symbol>
@@ -531,6 +564,7 @@
   </div>
   <div class="sidefoot">
     <button class="me" id="meBtn"><span class="av" id="meAv"></span><span class="who"><span id="meName"></span><span class="role" id="meRole"></span></span></button>
+    <button class="langbtn" id="themeBtn"><svg class="i" style="width:16px;height:16px"><use href="#i-auto"/></svg></button>
     <button class="langbtn" id="langBtn"></button>
   </div>
 </header>
@@ -589,7 +623,9 @@
       <button class="iconbtn" id="evReload"><svg class="i"><use href="#i-refresh"/></svg></button>
     </div>
     <div class="evsum" id="evSum"></div>
+    <div class="evchart" id="evChart"></div>
     <div class="hourpick" id="evHours"></div>
+    <div class="bmbox" id="bmBox"></div>
     <div id="evList"></div>
   </section>
 
@@ -609,6 +645,7 @@
         <span><b id="pvTime">--:--:--</b> <span class="muted" id="pvInfo"></span></span>
         <span><button id="pvPrev"><svg class="i"><use href="#i-skipb"/></svg><span data-t="prevMin"></span></button><button id="pvNext"><span data-t="nextMin"></span><svg class="i"><use href="#i-skipf"/></svg></button>
           <button type="button" id="pvSnap"><svg class="i"><use href="#i-camera"/></svg><span data-t="snap"></span></button>
+          <button type="button" id="pvStar"><svg class="i"><use href="#i-star"/></svg><span data-t="bmSave"></span></button>
           <a id="pvDl" download><svg class="i"><use href="#i-dl"/></svg><span data-t="download"></span></a>
           <button type="button" class="linkbtn" id="pvDel" style="display:none;color:var(--bad)"><span data-t="delRec"></span></button></span>
       </div>
@@ -765,6 +802,12 @@
     </form>
     </div>
 
+    <div class="panel" id="hlPanel" style="display:none">
+    <div class="phead"><span class="pi"><svg class="i"><use href="#i-heart"/></svg></span><div><h3 data-t="hlTitle"></h3><small data-t="hlSub"></small></div></div>
+    <div class="hgrid" id="hlGrid"></div>
+    <div id="hlRec"></div>
+    </div>
+
     <div class="panel">
     <div class="phead"><span class="pi"><svg class="i"><use href="#i-server"/></svg></span><div><h3 data-t="system"></h3><small data-t="sysSub"></small></div></div>
     <form class="urow" id="siteForm" style="margin-bottom:8px;gap:8px;flex-wrap:wrap;align-items:flex-end">
@@ -877,6 +920,17 @@
       <button class="btn ghost" type="button" onclick="this.closest('dialog').close()" data-t="close"></button>
     </div>
     <div class="err" id="sensMsg"></div>
+  </form>
+</dialog>
+<dialog id="bmDlg">
+  <form class="card" id="bmForm" style="width:min(400px,92vw)">
+    <h2>⭐ <span data-t="bmSave"></span></h2>
+    <p class="muted" id="bmWhen" style="margin:6px 0 2px"></p>
+    <input type="text" id="bmNote" maxlength="120" style="width:100%">
+    <div class="btnrow">
+      <button class="btn" type="submit" data-t="save"></button>
+      <button class="btn ghost" type="button" onclick="this.closest('dialog').close()" data-t="close"></button>
+    </div>
   </form>
 </dialog>
 <dialog id="picDlg">
@@ -1206,8 +1260,25 @@ const I18N = {
   snapTip: "Save a picture of this moment",
   snapSaved: "📷 Snapshot saved: {0}",
   noPic: "No picture yet, wait for the video to start",
-  themeDark: "Dark theme",
-  themeLight: "Light theme",
+  themeIs: "Theme: {0}",
+  hlTitle: "System health",
+  hlSub: "How the board is doing right now",
+  hlTemp: "Temperature",
+  hlUp: "Running for",
+  hlDisk: "Storage",
+  hlLow: "small copy",
+  hlRecOk: "recording",
+  hlRecOff: "not recording",
+  bmSave: "Save",
+  bmTitle: "Saved moments",
+  bmNoteHint: "Note (optional), e.g. parcel delivered",
+  bmDone: "Saved — see it under Events",
+  bmNone: "Play a recording first",
+  bmNoNote: "No note",
+  bmDelQ: "Remove this saved moment?",
+  th_auto: "automatic (like the phone)",
+  th_dark: "dark",
+  th_light: "light",
   alertsOn: "Motion alerts: on",
   alertsOff: "Motion alerts: off",
   alertsHint: "🔔 Motion alerts on: a sound plays when a camera sees motion (while this page is open).",
@@ -1651,6 +1722,30 @@ async function pollMotion() {
   } catch {}
 }
 
+function drawHealth(s) {
+  const h = s.health, P = $("#hlPanel");
+  if (!h) { P.style.display = "none"; return; }
+  P.style.display = "";
+  const cell = (label, val, lv) => `<div class="hcell ${lv || ""}"><small>${esc(label)}</small><b>${esc(val)}</b></div>`;
+  const out = [];
+  if (s.temp != null) out.push(cell(t("hlTemp"), Math.round(s.temp) + " °C", s.temp < 70 ? "ok" : s.temp < 80 ? "warn" : "bad"));
+  if (s.load != null && s.cpus) { const p = Math.round(100 * s.load / s.cpus); out.push(cell("CPU", p + "%", p < 70 ? "ok" : p < 95 ? "warn" : "bad")); }
+  if (h.mem_total) { const p = Math.round(100 * h.mem_used / h.mem_total); out.push(cell("RAM", `${p}% · ${(h.mem_total / 1024 ** 3).toFixed(1)} GB`, p < 80 ? "ok" : p < 92 ? "warn" : "bad")); }
+  if (h.uptime != null) {
+    const d = Math.floor(h.uptime / 86400), hr = Math.floor(h.uptime % 86400 / 3600), mi = Math.floor(h.uptime % 3600 / 60);
+    out.push(cell(t("hlUp"), d ? `${d}d ${hr}h` : hr ? `${hr}h ${mi}m` : `${mi}m`, h.uptime < 600 ? "warn" : ""));
+  }
+  const st = s.storage || {};
+  if (st.total) out.push(cell(t("hlDisk"), gb(st.avail) + " " + t("free"), st.avail / st.total > .1 ? "ok" : "warn"));
+  $("#hlGrid").innerHTML = out.join("");
+  const camName = k => { const [id, low] = k.split(":"); const c = CAMS.find(x => x.id === id); return (c ? c.name : id) + (low ? " · " + t("hlLow") : ""); };
+  const stale = h.rec_time && s.time - h.rec_time > 60;
+  $("#hlRec").innerHTML = Object.keys(h.rec || {}).sort().map(k => {
+    const r = h.rec[k], ok = r.on && !stale;
+    return `<div class="hrec"><span class="dot ${ok ? "" : "bad"}"></span><span>${esc(camName(k))}</span><small>${esc(ok ? t("hlRecOk") : (r.err || t("hlRecOff")))}</small></div>`;
+  }).join("");
+}
+
 /* ============================== status ============================== */
 const gb = b => (b / 1024 ** 3).toFixed(b > 100 * 1024 ** 3 ? 0 : 1) + " GB";
 const PHONE = () => matchMedia("(max-width: 760px), (max-height: 500px)").matches;
@@ -1678,6 +1773,7 @@ async function refreshStatus() {
       setPill("#stLoad", ["ok", "warn", "bad"][lv], `CPU ${pct}%` + (tc != null ? ` · ${Math.round(tc)}°C` : ""), tc != null ? `${pct}%·${Math.round(tc)}°` : `${pct}%`);
       LAST_BUSY = { pct, busy: s.busy };
     }
+    drawHealth(s);
   } catch (e) { if (e.message !== "login") setPill("#stStorage", "bad", t("noServer")); }
 }
 
@@ -2586,7 +2682,7 @@ function rerenderAll() {
  * page header + clock, grid layout, camera tour, video wall, snapshots,
  * light/dark theme, motion alerts with sound, keyboard shortcuts */
 let COLS = +LS.get("cctv.cols", 0) || 0;
-let THEME = LS.get("cctv.theme", "dark");
+let THEME = LS.get("cctv.theme", "auto");     // auto = follow the phone / computer
 let ALERT = LS.get("cctv.alert", false);
 let TOUR = null;
 const PAGE = { events: ["events", "evSub"], live: ["live", "liveSub"], recs: ["recordings", "recSub"], users: ["settings", "setSub"] };
@@ -2666,13 +2762,25 @@ $("#pvSnap").onclick = () => {
 };
 
 /* theme */
+const SYS_LIGHT = window.matchMedia ? matchMedia("(prefers-color-scheme: light)") : null;
 function applyTheme() {
-  document.documentElement.dataset.theme = THEME;
-  document.querySelector('meta[name="theme-color"]').content = THEME === "light" ? "#ffffff" : "#0d121a";
-  $("#mThemeTxt").textContent = t(THEME === "light" ? "themeDark" : "themeLight");
-  $("#mTheme").querySelector("use").setAttribute("href", THEME === "light" ? "#i-moon" : "#i-sun");
+  const eff = THEME === "auto" ? (SYS_LIGHT && SYS_LIGHT.matches ? "light" : "dark") : THEME;
+  document.documentElement.dataset.theme = eff;
+  document.querySelector('meta[name="theme-color"]').content = eff === "light" ? "#ffffff" : "#0d121a";
+  const ic = { auto: "#i-auto", light: "#i-sun", dark: "#i-moon" }[THEME] || "#i-auto";
+  $("#mThemeTxt").textContent = t("themeIs", t("th_" + THEME));
+  $("#mTheme").querySelector("use").setAttribute("href", ic);
+  $("#themeBtn").querySelector("use").setAttribute("href", ic);
+  $("#themeBtn").title = t("themeIs", t("th_" + THEME));
+  try { window.CCTVApp && CCTVApp.setDark && CCTVApp.setDark(eff === "dark"); } catch {}
 }
-$("#mTheme").onclick = () => { THEME = THEME === "light" ? "dark" : "light"; LS.set("cctv.theme", THEME); applyTheme(); };
+function cycleTheme() {
+  THEME = { auto: "light", light: "dark", dark: "auto" }[THEME] || "auto";
+  LS.set("cctv.theme", THEME); applyTheme(); toast(t("themeIs", t("th_" + THEME)), 1800);
+}
+$("#mTheme").onclick = cycleTheme;
+$("#themeBtn").onclick = cycleTheme;
+if (SYS_LIGHT) (SYS_LIGHT.addEventListener ? SYS_LIGHT.addEventListener("change", applyTheme) : SYS_LIGHT.addListener(applyTheme));
 
 /* motion alerts: a short two-tone sound + a message when a camera starts seeing motion */
 let ACTX = null, LAST_ALERT = {};
@@ -2765,6 +2873,7 @@ function openRec(cam, date, ts) {
 }
 async function loadEvents() {
   if (EV_BUSY || !CAMS.length) return; EV_BUSY = true;
+  if (ME && ME.recordings) loadBookmarks();
   const date = EV_DATE || todayStr();
   $("#evList").innerHTML = `<p class="muted">${t("connecting")}</p>`;
   try {
@@ -2807,6 +2916,7 @@ function renderEvents(list) {
     Object.keys(counts).map(Number).sort((a, b) => a - b).forEach(h => mk(fmtHour(h), h, counts[h]));
     const on = hp.querySelector(".on"); if (on) hp.scrollLeft = on.offsetLeft - (hp.clientWidth - on.offsetWidth) / 2;
   }
+  drawEvChart(all, counts);
   const vis = EV_HOUR === null ? all : all.filter(e => hourOf(e) === EV_HOUR);
   const busiest = Object.entries(all.reduce((m, e) => (m[Math.floor((e.start - e.ds) / 3600)] = (m[Math.floor((e.start - e.ds) / 3600)] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1])[0];
   $("#evSum").innerHTML = all.length ? `<span><b>${all.length}</b> ${esc(t("evTotal"))}</span>` +
@@ -2823,6 +2933,65 @@ function renderEvents(list) {
     }
     grid.appendChild(evCard(e));
   }
+}
+function drawEvChart(all, counts) {
+  const box = $("#evChart");
+  box.classList.toggle("on", all.length > 0);
+  if (!all.length) { box.innerHTML = ""; return; }
+  const max = Math.max(1, ...Object.values(counts));
+  const today = (EV_DATE || todayStr()) === todayStr(), nowH = new Date().getHours();
+  let h = "";
+  for (let i = 0; i < 24; i++) {
+    const n = counts[i] || 0;
+    h += `<button class="${n ? "" : "z"}${EV_HOUR === i ? " on" : ""}${today && i === nowH ? " now" : ""}" data-h="${i}"` +
+      ` style="height:${n ? Math.max(10, Math.round(n / max * 100)) : 5}%" title="${fmtHour(i)}: ${n}"></button>`;
+  }
+  box.innerHTML = `<div class="bars">${h}</div><div class="ax"><span>${fmtHour(0)}</span><span>${fmtHour(6)}</span><span>${fmtHour(12)}</span><span>${fmtHour(18)}</span></div>`;
+  box.querySelectorAll("button").forEach(b => b.onclick = () => {
+    const i = +b.dataset.h; if (!counts[i]) return;
+    EV_HOUR = EV_HOUR === i ? null : i; renderEvents(EV_LAST);
+  });
+}
+/* saved moments: ⭐ in the player keeps a moment (with a note) to come back to */
+let BM = [];
+const bmTime = ts => { const d = new Date(ts * 1000); return fmtClock(d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()); };
+$("#pvStar").onclick = () => {
+  if (!TL || !cur) { toast(t("bmNone"), 3000); return; }
+  const ts = Math.round(fileStart(cur) + (pv.currentTime || 0));
+  $("#bmForm").dataset.ts = ts;
+  $("#bmWhen").textContent = `${($("#recCam").selectedOptions[0] || {}).text || ""} · ${fmtDate(TL.date)} · ${bmTime(ts)}`;
+  $("#bmNote").value = ""; $("#bmNote").placeholder = t("bmNoteHint");
+  $("#bmDlg").showModal();
+};
+$("#bmForm").onsubmit = async e => {
+  e.preventDefault();
+  try {
+    await api("/api/bookmarks/add", { cam: TL.cam, date: TL.date, ts: +$("#bmForm").dataset.ts, note: $("#bmNote").value.trim() });
+    $("#bmDlg").close(); toast("⭐ " + t("bmDone"), 2500);
+  } catch (err) { toast(err.message, 4000); }
+};
+async function loadBookmarks() {
+  try { BM = await api("/api/bookmarks"); } catch { BM = []; }
+  const box = $("#bmBox"); box.innerHTML = "";
+  if (!BM.length) return;
+  const open = LS.get("cctv.bmOpen", false);
+  const d = document.createElement("details"); if (open) d.open = true;
+  d.ontoggle = () => LS.set("cctv.bmOpen", d.open);
+  d.innerHTML = `<summary><svg class="i" style="color:var(--warn)"><use href="#i-star"/></svg><span>${esc(t("bmTitle"))}</span><span class="cnt">${BM.length}</span></summary>`;
+  const camName = id => (CAMS.find(c => c.id === id) || {}).name || id;
+  for (const b of [...BM].sort((x, y) => y.ts - x.ts)) {
+    const r = document.createElement("div"); r.className = "bmrow";
+    r.innerHTML = `<button class="go"><b></b><small></small></button><button class="x" title="✕">✕</button>`;
+    r.querySelector("b").textContent = `${camName(b.cam)} · ${fmtDate(b.date)} · ${bmTime(b.ts)}`;
+    r.querySelector("small").textContent = b.note || t("bmNoNote");
+    r.querySelector(".go").onclick = () => openRec(b.cam, b.date, b.ts);
+    r.querySelector(".x").onclick = async () => {
+      if (!confirm(t("bmDelQ"))) return;
+      try { await api("/api/bookmarks/delete", { id: b.id }); loadBookmarks(); } catch (err) { toast(err.message, 4000); }
+    };
+    d.appendChild(r);
+  }
+  box.appendChild(d);
 }
 $("#evDate").onchange = () => { EV_DATE = $("#evDate").value; EV_HOUR = null; loadEvents(); };
 $("#evReload").onclick = () => loadEvents();

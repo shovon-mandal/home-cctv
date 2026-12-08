@@ -11,6 +11,7 @@ import hashlib
 import mimetypes
 import os
 import re
+import secrets
 import socket
 import subprocess
 import sys
@@ -33,6 +34,44 @@ import cctvscan  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 GEN = os.environ.get("CCTV_GEN_DIR", "/etc/cctv/generated")
 RUN = os.environ.get("CCTV_RUN", "/run/cctv")
+BOOKMARKS = os.environ.get("CCTV_BOOKMARKS", "/var/lib/cctv/bookmarks.json")
+_bm_lock = threading.Lock()
+
+
+def bm_load():
+    data = read_json(BOOKMARKS, [])
+    return data if isinstance(data, list) else []
+
+
+def bm_save(items):
+    os.makedirs(os.path.dirname(BOOKMARKS), exist_ok=True)
+    tmp = BOOKMARKS + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(items, f, ensure_ascii=False)
+    os.replace(tmp, BOOKMARKS)
+
+
+def health_info():
+    """Small numbers for the System health card (all from /proc, no extra programs)."""
+    out = {}
+    try:
+        out["uptime"] = int(float(open("/proc/uptime").read().split()[0]))
+    except (OSError, ValueError, IndexError):
+        pass
+    try:
+        mem = {}
+        for line in open("/proc/meminfo"):
+            k, v = line.split(":", 1)
+            mem[k] = int(v.split()[0]) * 1024
+        out["mem_total"] = mem.get("MemTotal")
+        out["mem_used"] = mem.get("MemTotal", 0) - mem.get("MemAvailable", 0)
+    except (OSError, ValueError):
+        pass
+    rec = read_json(os.path.join(RUN, "recorder.json"), {})
+    out["rec"] = {k: {"on": bool(v.get("recording")), "err": (v.get("error") or "")[:120]}
+                  for k, v in rec.items() if isinstance(v, dict)}
+    out["rec_time"] = rec.get("_time")
+    return out
 REC = os.environ.get("CCTV_REC", "/srv/cctv/rec")
 GO2RTC = os.environ.get("GO2RTC_ADDR", "127.0.0.1:1984")
 
@@ -683,6 +722,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.event_thumb(q, user)
             if p == "/api/status":
                 return self.status(user)
+            if p == "/api/bookmarks":
+                if not user.get("recordings"):
+                    return self.send_error_json(403, "No permission")
+                seen = {c["id"] for c in self.my_cameras(user)}
+                return self.send_json([b for b in bm_load() if b.get("cam") in seen])
             if p == "/api/storage":
                 if not cctvusers.has_perm(user, "status"):
                     return self.send_error_json(403, "No permission")
@@ -787,6 +831,31 @@ class Handler(BaseHTTPRequestHandler):
                 if not who:
                     return
                 return self.ptz(body, who[1])
+            if p in ("/api/bookmarks/add", "/api/bookmarks/delete"):
+                who = self.require()
+                if not who:
+                    return
+                name, user = who
+                if not user.get("recordings"):
+                    return self.send_error_json(403, "No permission")
+                with _bm_lock:
+                    items = bm_load()
+                    if p.endswith("/add"):
+                        cam = str(body.get("cam", ""))
+                        if cam not in {c["id"] for c in self.my_cameras(user)}:
+                            return self.send_error_json(403, "No permission")
+                        date = str(body.get("date", ""))
+                        if not re.match(r"^\d{4}-\d{2}-\d{2}$", date):
+                            raise ValueError("bad date")
+                        item = {"id": secrets.token_hex(5), "cam": cam, "date": date, "ts": int(float(body.get("ts", 0))),
+                                "note": str(body.get("note", ""))[:120], "by": name, "made": int(time.time())}
+                        items.append(item)
+                        items = items[-500:]
+                    else:
+                        bid = str(body.get("id", ""))
+                        items = [b for b in items if b.get("id") != bid]
+                    bm_save(items)
+                return self.send_json({"ok": True})
             if p in ("/api/admin/picture", "/api/admin/cameras/motion", "/api/recordings/delete"):
                 who = self.require()                    # viewers may have been given these
                 if not who:
@@ -1349,6 +1418,7 @@ class Handler(BaseHTTPRequestHandler):
             "cpus": os.cpu_count(),
             "busy": busy_info() if load1 is not None and load1 > 0.6 * (os.cpu_count() or 1) else None,
             "docker": DOCKER,
+            "health": health_info() if cctvusers.has_perm(user, "status") else None,
             "time": int(time.time()),
         })
 
