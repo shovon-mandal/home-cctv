@@ -70,6 +70,7 @@ class Cam:
         self.started = 0
         self.fails = 0
         self.audio = cfg.get("audio", True)
+        self.audio_off = 0                            # when the sound was given up on (tried again later)
         self.codec = None
         self.next_try = 0
         self.error = ""
@@ -91,9 +92,17 @@ class Cam:
         src = ["-rtsp_transport", "tcp", "-timeout", "10000000",
                *(["-use_wallclock_as_timestamps", "1"] if self.wallclock else []), "-i", url] \
             if url.startswith("rtsp://") else ["-re", "-stream_loop", "-1", "-i", url]
+        # small copy: the camera's second stream usually has no sound, so the sound is taken from
+        # the main stream (sound only - its picture is not fetched)
+        snd = self.low and self.audio and self.cfg.get("src", "").startswith("rtsp://")
+        if snd:
+            src += ["-rtsp_transport", "tcp", "-timeout", "10000000", "-allowed_media_types", "audio",
+                    *(["-use_wallclock_as_timestamps", "1"] if self.wallclock else []), "-i", self.cfg["src"]]
         cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", *src,
                "-map", "0:v:0"]
-        if self.audio:
+        if snd:
+            cmd += ["-map", "1:a:0?", "-c:v", "copy", "-c:a", "aac", "-b:a", "24k", "-ac", "1"]
+        elif self.audio:
             # cameras send G.711 audio, which MP4 can't hold: re-encode only the sound (cheap)
             cmd += ["-map", "0:a:0?", "-c:v", "copy", "-c:a", "aac", "-b:a", "32k", "-ac", "1"]
         else:
@@ -116,6 +125,7 @@ class Cam:
         self.fails += 1
         if self.fails >= 3 and self.audio:
             self.audio = False                       # camera without (usable) audio
+            self.audio_off = time.time()
             self.codec = None
             self.fails = 0
             log(f"{self.id}: retrying without audio")
@@ -133,6 +143,14 @@ class Cam:
             if time.time() - self.started > 120:
                 self.fails = 0
                 self.error = ""
+            # sound was dropped after a bad spell (camera or network trouble): try it again
+            # every 2 hours instead of recording without sound until the next restart
+            if (not self.audio and self.audio_off and self.cfg.get("audio", True)
+                    and time.time() - self.audio_off > 7200 and time.time() - self.started > 120):
+                log(f"{self.id}{' low' if self.low else ''}: trying sound again")
+                self.audio, self.audio_off, self.codec = True, 0, None
+                self.stop()
+                self.next_try = 0
             return
         try:
             err = open(self.logpath, errors="replace").read().strip().splitlines()
