@@ -1,11 +1,14 @@
 package io.github.shovonmandal.homecctv;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.DownloadManager;
+import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -13,6 +16,8 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -28,6 +33,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+
+import org.json.JSONObject;
 
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -48,6 +55,7 @@ public class MainActivity extends Activity {
     private WebChromeClient.CustomViewCallback fullscreenCallback;
     private String baseUrl;
     private boolean showingError;
+    private String openAt = "";                 // "cam1,2026-01-31,1769800000.5": opened from a motion alert
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -129,10 +137,36 @@ public class MainActivity extends Activity {
             }
         });
 
+        openAt = alertOf(getIntent());
+        if (savedInstanceState != null) openAt = "";          // shown before; don't jump there again
+        AlertService.start(this);                             // if the alerts are on
         if (prefs().getString(KEY_HOME, "").isEmpty() && prefs().getString(KEY_REMOTE, "").isEmpty()) {
             startActivity(new Intent(this, SettingsActivity.class));
         } else {
             connect();
+        }
+    }
+
+    /** The motion a tapped alert is about, or "". Checked, because other apps can start this screen too. */
+    static String alertOf(Intent i) {
+        if (i == null) return "";
+        String cam = i.getStringExtra("cam"), date = i.getStringExtra("date");
+        double t = i.getDoubleExtra("t", 0);
+        if (cam == null || date == null || !cam.matches("cam\\d{1,6}") || !date.matches("\\d{4}-\\d{2}-\\d{2}") || !(t > 0 && t < 1e11)) return "";
+        return cam + "," + date + "," + String.format(java.util.Locale.US, "%.1f", t);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        String at = alertOf(intent);
+        if (at.isEmpty()) return;
+        String url = web.getUrl();
+        if (!showingError && baseUrl != null && !baseUrl.isEmpty() && url != null && url.startsWith(baseUrl)) {
+            web.evaluateJavascript("window.openAlert&&openAlert('" + at + "')", null);
+        } else {
+            openAt = at;                        // still connecting, or no connection: opened once there is one
+            if (showingError) connect();
         }
     }
 
@@ -162,7 +196,8 @@ public class MainActivity extends Activity {
                     showError(tx("The CCTV server can't be reached at the home or the outside address."));
                 } else {
                     baseUrl = chosen;
-                    web.loadUrl(chosen + "/");
+                    web.loadUrl(chosen + "/" + (openAt.isEmpty() ? "" : "#alert=" + openAt));
+                    openAt = "";
                 }
             });
         }).start();
@@ -267,6 +302,60 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void retry() {
             ui.post(MainActivity.this::connect);
+        }
+
+        /** State of the motion alerts for the dashboard's "Phone alerts" window (JSON). */
+        @JavascriptInterface
+        public String alertsInfo() {
+            SharedPreferences a = AlertService.prefs(MainActivity.this);
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            PowerManager pm = getSystemService(PowerManager.class);
+            try {
+                return new JSONObject().put("on", AlertService.enabled(MainActivity.this))
+                        .put("state", a.getString(AlertService.K_STATE, "off"))
+                        .put("lastOk", a.getLong(AlertService.K_LAST_OK, 0) / 1000)
+                        .put("user", a.getString(AlertService.K_USER, ""))
+                        .put("opts", new JSONObject(a.getString(AlertService.K_OPTS, "{}")))
+                        .put("allowed", nm.areNotificationsEnabled())
+                        .put("battery", pm.isIgnoringBatteryOptimizations(getPackageName()))
+                        .toString();
+            } catch (Exception e) {
+                return "{}";
+            }
+        }
+
+        @JavascriptInterface
+        public void alertsOn(String token, String user, String opts) {
+            ui.post(() -> {
+                AlertService.turnOn(MainActivity.this, token, user, opts);
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void alertsOff() {
+            ui.post(() -> AlertService.turnOff(MainActivity.this));
+        }
+
+        /** Android's own page: allow this app's notifications. */
+        @JavascriptInterface
+        public void allowNotifications() {
+            open(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+        }
+
+        /** Without this Android pauses the connection while the phone lies still for a while. */
+        @SuppressLint("BatteryLife")
+        @JavascriptInterface
+        public void allowBackground() {
+            open(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+        }
+
+        private void open(Intent i) {
+            ui.post(() -> {
+                try { startActivity(i); } catch (Exception ignored) { }
+            });
         }
     }
 }

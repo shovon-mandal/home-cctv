@@ -1,0 +1,6 @@
+<!-- Status bar icon: a camera, in one colour (Android tints it) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M4,6 H14 A2,2 0 0 1 16,8 V10.5 L21,7.2 V16.8 L16,13.5 V16 A2,2 0 0 1 14,18 H4 A2,2 0 0 1 2,16 V8 A2,2 0 0 1 4,6 Z" />
+</vector>
