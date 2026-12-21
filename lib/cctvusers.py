@@ -176,6 +176,8 @@ def check_token(token):
         if not hmac.compare_digest(sig, good):
             return None
         d = json.loads(_unb64(body))
+        if d.get("k"):                    # an alerts token is not a login
+            return None
         if d["exp"] < time.time():
             return None
         u = load()["users"].get(d["u"])
@@ -183,6 +185,30 @@ def check_token(token):
             return None
         return d["u"], u
     except (ValueError, KeyError, TypeError):
+        return None
+
+
+def make_alert_token(name, u):
+    """For the Android app's background alerts: works on the home and the outside address, does not
+    run out, but opens only /api/alerts. Changing the password (or deleting the user) ends it."""
+    body = _b64(json.dumps({"u": name, "v": u.get("ver", 0), "k": "alerts"}).encode())
+    sig = _b64(hmac.new(_secret(), body.encode(), hashlib.sha256).digest())
+    return f"{body}.{sig}"
+
+
+def check_alert_token(token):
+    """Returns (name, user) or None."""
+    try:
+        body, sig = token.split(".")
+        good = _b64(hmac.new(_secret(), body.encode(), hashlib.sha256).digest())
+        if not hmac.compare_digest(sig, good):
+            return None
+        d = json.loads(_unb64(body))
+        u = load()["users"].get(d["u"])
+        if d.get("k") != "alerts" or not u or u.get("ver", 0) != d["v"]:
+            return None
+        return d["u"], u
+    except (ValueError, KeyError, TypeError, AttributeError):
         return None
 
 

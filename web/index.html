@@ -606,6 +606,7 @@
     <div class="livebar">
       <div class="chips" id="chips"></div>
       <div class="ltools">
+        <button class="iconbtn" id="bellBtn" style="display:none"><svg class="i"><use href="#i-bell"/></svg></button>
         <button class="iconbtn" id="actBtn"><svg class="i"><use href="#i-bolt"/></svg></button>
         <div class="seg" id="laySeg"><button data-c="0" data-t="layAuto"></button><button data-c="1">1</button><button data-c="2">2×2</button><button data-c="3">3×3</button><button data-c="4">4×4</button></div>
         <button class="iconbtn" id="tourBtn"><svg class="i"><use href="#i-tour"/></svg></button>
@@ -906,6 +907,45 @@
       <a class="btn" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener" data-t="drvOpen"></a>
       <button class="btn ghost" type="button" onclick="this.closest('dialog').close()" data-t="close"></button>
     </div>
+  </div>
+</dialog>
+<dialog id="alDlg">
+  <style>#alHours input { width: 100%; box-sizing: border-box; padding: 9px 11px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }</style>
+  <div class="card" style="width:min(440px,92vw)">
+    <h2 data-t="paTitle"></h2>
+    <p class="muted" style="margin:6px 0 10px;font-size:13.5px" data-t="paSub"></p>
+    <div id="alOld" style="display:none">
+      <p style="font-size:14px" data-t="paOld"></p>
+      <div class="btnrow"><a class="btn" id="alGet" data-t="paGet"></a></div>
+    </div>
+    <div id="alMain">
+      <label class="urow" style="cursor:pointer"><span><b data-t="paOn"></b><small id="alState"></small></span>
+        <input type="checkbox" id="alOn" style="width:22px;height:22px;flex:none"></label>
+      <div class="urow" id="alPerm" style="display:none;margin-top:8px"><small style="color:var(--warn)" data-t="paPerm"></small>
+        <button class="btn" type="button" id="alPermBtn" data-t="paAllow"></button></div>
+      <div class="urow" id="alBat" style="display:none;margin-top:8px"><small style="color:var(--warn)" data-t="paBat"></small>
+        <button class="btn" type="button" id="alBatBtn" data-t="paAllow"></button></div>
+      <div id="alOpts">
+        <label class="f" data-t="cameras"></label>
+        <div class="checks" id="alCams"></div>
+        <label class="f" data-t="paGap"></label>
+        <select id="alGap" style="width:100%"></select>
+        <label class="f" data-t="paWhen"></label>
+        <select id="alWhen" style="width:100%"><option value="all" data-t="paAlways"></option><option value="part" data-t="paPart"></option></select>
+        <div class="grid2" id="alHours" style="display:none;margin-top:8px">
+          <input type="time" id="alFrom"><input type="time" id="alTo"></div>
+        <div class="checks" style="margin-top:14px">
+          <label><input type="checkbox" id="alVib"> <span data-t="paVib"></span></label>
+          <label><input type="checkbox" id="alSnd"> <span data-t="sound"></span></label>
+        </div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn" type="button" id="alTest" data-t="paTest"></button>
+      <button class="btn ghost" type="button" onclick="this.closest('dialog').close()" data-t="close"></button>
+    </div>
+    <div class="err" id="alMsg"></div>
+    <div id="alSent" style="font-size:13.5px;color:var(--accent)"></div>
   </div>
 </dialog>
 <dialog id="sensDlg">
@@ -1283,6 +1323,32 @@ const I18N = {
   alertsOff: "Motion alerts: off",
   alertsHint: "🔔 Motion alerts on: a sound plays when a camera sees motion (while this page is open).",
   motionAt: "🔴 Motion: {0}",
+  paTitle: "Phone alerts",
+  paSub: "A notification when a camera sees motion, also while the app is closed. It comes straight from your own CCTV server; no other app is needed.",
+  paOn: "Alerts on this phone",
+  paLblOn: "Phone alerts: on",
+  paLblOff: "Phone alerts: off",
+  paOld: "This version of the app can't show alerts yet. Download the new one and install it over this one; your addresses and login stay.",
+  paGet: "Download the new app",
+  paPerm: "Android is blocking this app's notifications.",
+  paBat: "Android may pause alerts while the phone lies still. Let the app run in the background.",
+  paAllow: "Allow",
+  paGap: "After an alert, wait before the next one from the same camera",
+  paGap0: "Don't wait: every motion",
+  paGapN: "{0} min",
+  paWhen: "When",
+  paAlways: "All day",
+  paPart: "Only between these times",
+  paVib: "Vibrate",
+  paTest: "Send a test",
+  paTestSent: "Sent. The alert should appear within a few seconds.",
+  paSt_off: "Off",
+  paSt_ok: "Connected to the CCTV server",
+  paSt_connecting: "Connecting…",
+  paSt_offline: "Can't reach the CCTV server, trying again",
+  paSt_login: "Login needed: turn it off and on again",
+  paSt_blocked: "Android stopped it: allow it below, then open the app again",
+  paSt_noserver: "No server address yet",
   keys: "Keyboard shortcuts",
   events: "Events",
   evSub: "Motion from every camera, newest first",
@@ -2169,7 +2235,7 @@ $("#loginForm").onsubmit = async e => {
 $("#meBtn").onclick = e => { e.stopPropagation(); const m = $("#menu"); m.style.display = m.style.display === "block" ? "none" : "block"; };
 document.addEventListener("click", () => $("#menu").style.display = "none");
 if (window.CCTVApp) { $("#mApp").style.display = ""; $("#mApp").onclick = () => window.CCTVApp.openSettings(); }
-$("#mLogout").onclick = async () => { try { await api("/api/logout", {}); } catch {} location.reload(); };
+$("#mLogout").onclick = async () => { try { if (phoneAlerts()) CCTVApp.alertsOff(); } catch {} try { await api("/api/logout", {}); } catch {} location.reload(); };
 $("#mPass").onclick = () => { $("#pwErr").textContent = ""; $("#pwForm").reset(); $("#pwDlg").showModal(); };
 $("#pwForm").onsubmit = async e => {
   e.preventDefault();
@@ -2803,14 +2869,110 @@ function motionAlert(id) {
   beep(); toast(t("motionAt", name), 6000);
   try { if (document.hidden && window.Notification && Notification.permission === "granted") new Notification(t("title"), { body: t("motionAt", name), tag: "cctv-" + id, icon: "/icon.svg" }); } catch {}
 }
-function alertLabel() { $("#mAlertTxt").textContent = t(ALERT ? "alertsOn" : "alertsOff"); $("#mAlert").style.color = ALERT ? "var(--accent)" : ""; }
+function alertLabel() {
+  if (window.CCTVApp) {
+    const on = !!(phoneAlerts() || {}).on;
+    $("#mAlertTxt").textContent = t(on ? "paLblOn" : "paLblOff"); $("#mAlert").style.color = on ? "var(--accent)" : "";
+    $("#bellBtn").style.display = ME ? "" : "none"; $("#bellBtn").classList.toggle("on", on); $("#bellBtn").title = t("paTitle");
+    return;
+  }
+  $("#mAlertTxt").textContent = t(ALERT ? "alertsOn" : "alertsOff"); $("#mAlert").style.color = ALERT ? "var(--accent)" : ""; }
 $("#mAlert").onclick = () => {
+  if (window.CCTVApp) return openPhoneAlerts();           // in the Android app: real notifications
   ALERT = !ALERT; LS.set("cctv.alert", ALERT); MOT_PREV = null; alertLabel();
   if (ALERT) { beep(); toast(t("alertsHint"), 6000); try { if (window.Notification && Notification.permission === "default") Notification.requestPermission(); } catch {} }
 };
 
 /* keyboard shortcuts */
 const KEYS = [["1 2 3 4", "k_tabs"], ["F", "k_wall"], ["T", "k_tour"], ["Esc", "k_esc"], ["Space", "k_play"], ["← →", "k_seek"], [", .", "k_motion"], ["S", "k_snap"], ["?", "k_help"]];
+/* Phone alerts (Android app only): the app listens to this server in the background and shows the
+ * notifications itself. The choices are kept on the phone. */
+function phoneAlerts() {                             // state from the app, or null (browser / old app)
+  try { return window.CCTVApp && CCTVApp.alertsInfo ? JSON.parse(CCTVApp.alertsInfo()) : null; } catch { return null; }
+}
+const hm = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const unhm = v => { const [h, m] = (v || "0:0").split(":").map(Number); return h * 60 + m; };
+let AL_TIMER = null;
+function alOpts() {
+  const part = $("#alWhen").value === "part";
+  const boxes = [...$("#alCams").querySelectorAll("input")], had = ((phoneAlerts() || {}).opts || {}).off || [];
+  return { off: [...boxes.filter(i => !i.checked).map(i => i.value), ...had.filter(id => !boxes.some(i => i.value === id))], gap: +$("#alGap").value,
+           from: part ? unhm($("#alFrom").value) : 0, to: part ? unhm($("#alTo").value) : 0,
+           vibrate: $("#alVib").checked, sound: $("#alSnd").checked, lang: LANG };
+}
+function alState() {
+  const a = phoneAlerts(); if (!a) return;
+  $("#alOn").checked = !!a.on;
+  $("#alState").textContent = t("paSt_" + (a.on ? a.state || "connecting" : "off"));
+  $("#alState").style.color = !a.on || a.state === "connecting" ? "" : a.state === "ok" ? "var(--accent)" : "var(--warn)";
+  $("#alPerm").style.display = a.on && !a.allowed ? "" : "none";
+  $("#alBat").style.display = a.on && !a.battery ? "" : "none";
+  $("#alOpts").style.display = $("#alTest").style.display = a.on ? "" : "none";
+  alertLabel();
+}
+async function openPhoneAlerts() {
+  const a = phoneAlerts(), d = $("#alDlg");
+  if (!ME || d.open) return;
+  $("#alMsg").textContent = $("#alSent").textContent = "";
+  $("#alOld").style.display = a ? "none" : ""; $("#alMain").style.display = a ? "" : "none";
+  if (!a) { $("#alTest").style.display = "none"; $("#alGet").href = ME.app_url || "#"; d.showModal(); return; }
+  const o = Object.assign({ off: [], gap: 5, from: 0, to: 0, vibrate: true, sound: false }, a.opts);
+  let cams = CAMS;
+  if (!cams.length) try { cams = await api("/api/cameras"); } catch {}
+  if (d.open) return;
+  const box = $("#alCams"); box.innerHTML = "";
+  for (const c of cams) {
+    const l = document.createElement("label"); l.innerHTML = `<input type="checkbox"> <span></span>`;
+    l.firstChild.value = c.id; l.firstChild.checked = !o.off.includes(c.id); l.lastChild.textContent = c.name; box.appendChild(l);
+  }
+  const g = $("#alGap"); g.innerHTML = "";
+  for (const n of [0, 1, 2, 5, 10, 15, 30, 60]) g.add(new Option(n ? t("paGapN", n) : t("paGap0"), n));
+  g.value = String(o.gap); if (!g.value) g.value = "5";
+  const part = o.from !== o.to;
+  $("#alWhen").value = part ? "part" : "all"; $("#alHours").style.display = part ? "" : "none";
+  $("#alFrom").value = hm(part ? o.from : 22 * 60); $("#alTo").value = hm(part ? o.to : 6 * 60);
+  $("#alVib").checked = o.vibrate; $("#alSnd").checked = o.sound;
+  alState(); d.showModal();
+  clearInterval(AL_TIMER); AL_TIMER = setInterval(() => d.open ? alState() : clearInterval(AL_TIMER), 1500);
+}
+async function pushAlerts() {
+  const { token } = await api("/api/alerts/token", {});
+  CCTVApp.alertsOn(token, ME.name, JSON.stringify(alOpts()));
+  ALERT = false; LS.set("cctv.alert", false);          // the page's own beep would come on top
+  setTimeout(alState, 400);
+}
+$("#bellBtn").onclick = openPhoneAlerts;
+$("#alOn").onchange = async () => {
+  $("#alMsg").textContent = "";
+  try { if ($("#alOn").checked) await pushAlerts(); else { CCTVApp.alertsOff(); setTimeout(alState, 400); } }
+  catch (e) { $("#alMsg").textContent = e.message; alState(); }
+};
+$("#alOpts").addEventListener("change", () => {
+  $("#alHours").style.display = $("#alWhen").value === "part" ? "" : "none";
+  pushAlerts().catch(e => { $("#alMsg").textContent = e.message; });
+});
+$("#alPermBtn").onclick = () => CCTVApp.allowNotifications();
+$("#alBatBtn").onclick = () => CCTVApp.allowBackground();
+$("#alTest").onclick = async () => {
+  $("#alMsg").textContent = $("#alSent").textContent = "";
+  try { await api("/api/alerts/test", {}); $("#alSent").textContent = t("paTestSent"); } catch (e) { $("#alMsg").textContent = e.message; }
+};
+/* after a login: a changed password or another user needs a new key for the background alerts */
+async function renewAlerts() {
+  const a = phoneAlerts();
+  if (!a || !a.on || (a.user === ME.name && a.state !== "login")) return;
+  try { const { token } = await api("/api/alerts/token", {}); CCTVApp.alertsOn(token, ME.name, JSON.stringify(a.opts || {})); } catch {}
+}
+/* a tapped alert ("cam1,2026-01-31,1769800000.5"): just now = live view of that camera, else its recording */
+function openAlert(at) {
+  const m = /^(cam\d+),(\d{4}-\d{2}-\d{2}),(\d+(?:\.\d+)?)$/.exec(at || "");
+  if (!m || !ME || !CAMS.some(c => c.id === m[1])) return;
+  document.querySelectorAll("dialog[open]").forEach(d => d.close());
+  if (ME.recordings && Date.now() / 1000 - m[3] > 120) { if (focused) setFocus(null, true); openRec(m[1], m[2], +m[3]); return; }
+  if (curTab !== "live") showTab("live");
+  if (!enabled[m[1]]) { enabled[m[1]] = true; saveEnabled(); renderChips(); renderGrid(); }
+  setFocus(m[1]);
+}
 function showKeys() {
   $("#keyList").innerHTML = KEYS.map(([k, d]) => `<span>${k.split(" ").map(x => `<kbd>${esc(x)}</kbd>`).join(" ")}</span><span>${esc(t(d))}</span>`).join("");
   $("#keyDlg").showModal();
@@ -3064,6 +3226,11 @@ extrasLang();
   refreshStatus(); setInterval(refreshStatus, 15000);
   loadActivity();
   pollMotion(); setInterval(pollMotion, 3000);
+  alertLabel(); renewAlerts();
+  if (location.hash.startsWith("#alert=")) {
+    const at = decodeURIComponent(location.hash.slice(7));
+    history.replaceState(history.state, "", location.pathname); openAlert(at);
+  }
 })();
 </script>
 </body>

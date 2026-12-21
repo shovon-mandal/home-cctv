@@ -30,6 +30,7 @@ import cctvusers  # noqa: E402
 import onvif  # noqa: E402
 import cctvrec  # noqa: E402
 import cctvscan  # noqa: E402
+import cctvalerts  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 GEN = os.environ.get("CCTV_GEN_DIR", "/etc/cctv/generated")
@@ -702,6 +703,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.serve_file(os.path.join(HERE, "manifest.webmanifest"), "application/manifest+json")
             if p == "/api/me":
                 return self.me()
+            if p in ("/api/alerts", "/api/alerts/pic"):          # the app's background alerts (own token)
+                return self.alerts(p, q)
             who = self.require()
             if not who:
                 return
@@ -826,6 +829,14 @@ class Handler(BaseHTTPRequestHandler):
                 cctvusers.set_lang(data, who[0], str(body.get("lang", "en")))
                 cctvusers.save(data)
                 return self.send_json({"ok": True})
+            if p in ("/api/alerts/token", "/api/alerts/test"):   # turned on / tried from the app
+                who = self.require()
+                if not who:
+                    return
+                if p.endswith("/test"):
+                    cctvalerts.send_test(who[0])
+                    return self.send_json({"ok": True})
+                return self.send_json({"token": cctvusers.make_alert_token(*who)})
             if p == "/api/ptz":
                 who = self.require()
                 if not who:
@@ -957,7 +968,7 @@ class Handler(BaseHTTPRequestHandler):
         if not who:
             return self.send_json({"error": "Please log in", "needs_setup": not data["users"],
                                    "site_name": site_name()}, 401)
-        return self.send_json(dict(cctvusers.public_view(*who), site_name=site_name(), docker=DOCKER))
+        return self.send_json(dict(cctvusers.public_view(*who), site_name=site_name(), docker=DOCKER, app_url=APP_URL))
 
     def first_admin(self, body):
         """First start: create the first admin account from the dashboard (only while there is none)."""
@@ -1287,6 +1298,35 @@ class Handler(BaseHTTPRequestHandler):
                for a, b, pic in cctvrec.read_events(d, now)]
         self.send_json({"cam": cam, "date": date, "day_start": cctvrec.midnight(date), "src": src, "sources": sources,
                         "dates": days, "segments": segs, "events": evs, "now": now})
+
+    # ---------- motion alerts for the Android app (see lib/cctvalerts.py) ----------
+    def alerts(self, path, q):
+        kind, _, token = self.headers.get("Authorization", "").partition(" ")
+        who = cctvusers.check_alert_token(token.strip()) if kind == "Bearer" else None
+        if not who:
+            return self.send_error_json(401, "Please log in")
+        name, user = who
+        try:
+            if path.endswith("/pic"):
+                cam, t = (q.get("cam") or [""])[0], float((q.get("t") or ["0"])[0])
+                if not user.get("recordings") or cam not in {c["id"] for c in self.my_cameras(user)}:
+                    return self.send_error_json(403, "No permission")
+                date = time.strftime("%Y-%m-%d", time.localtime(t))
+                roots = [self.rec_root()] + [r for _, r in local_sources()]
+                fp = cctvalerts.picture([os.path.join(cctvrec.cam_dir(r, cam), date) for r in roots], t)
+                return self.serve_jpeg(fp) if fp else self.send_error_json(404, "no picture")
+            seconds = min(110.0, max(0.0, float((q.get("wait") or ["0"])[0])))
+        except (ValueError, OverflowError, OSError):
+            return self.send_error_json(400, "bad request")
+        events, nxt = cctvalerts.wait(self.rec_root, lambda: self.my_cameras(user), (q.get("since") or [""])[0],
+                                      name, seconds)
+        # a password change or a removed camera counts at once, also for a request that was already waiting
+        again = cctvusers.check_alert_token(token.strip())
+        if not again:
+            return self.send_error_json(401, "Please log in")
+        events = [e for e in events if e.get("test") or cctvusers.can_see(again[1], e["cam"])]
+        self.send_json({"events": events, "next": nxt, "now": round(time.time(), 1), "site": site_name(),
+                        "pics": bool(again[1].get("recordings"))})
 
     # ---------- event picture made from the recording (when Motion's snapshot is missing) ----------
     def event_thumb(self, q, user):

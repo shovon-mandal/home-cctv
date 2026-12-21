@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths: ["android/**", ".github/workflows/android.yml"]
+  pull_request:                 # only checks that it builds; phones get the build from main
+    paths: ["android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +33,7 @@ jobs:
         run: cp android/app/build/outputs/apk/release/app-release.apk HomeCCTV.apk
 
       - name: Publish to the "app-latest" release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: app-latest

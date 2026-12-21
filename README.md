@@ -63,7 +63,9 @@ Built on [go2rtc](https://github.com/AlexxIT/go2rtc), [FFmpeg](https://ffmpeg.or
   (switches every 10 s). Grid layout picker (Auto, 1, 2×2, 3×3, 4×4).
 - **Snapshots**: save the current picture of any live camera or recording as a PNG, with the
   camera name and time stamped on it.
-- **Motion alerts**: optional sound (and a browser notification when allowed) when a camera starts
+- **Phone alerts** in the Android app: a notification with a picture when a camera sees motion, also
+  while the app is closed. Straight from your own server, no push service or extra app.
+- **Motion alerts in the browser**: optional sound (and a browser notification when allowed) when a camera starts
   seeing motion while the dashboard is open.
 - **Keyboard shortcuts** on PC (press `?` to see them).
 - **Events page**: motion from every camera in one list with pictures, grouped by hour, filter by
@@ -203,7 +205,15 @@ Never forward port 8085 on your router directly to the internet.
 Download **[HomeCCTV.apk](https://github.com/shovon-mandal/home-cctv/releases/download/app-latest/HomeCCTV.apk)**
 and install it. Enter the home address (`192.168.x.x`) and, optionally, the outside address
 (the `https://…` link). The app uses whichever works. GitHub Actions builds a new APK on every
-change. (In a fork, set `app_url` in `cctv.conf` to your own release link.)
+change on `main`. (In a fork, set `app_url` in `cctv.conf` to your own release link.)
+
+**Alerts on the phone:** tap the bell on the live page and turn on *Alerts on this phone*, then allow
+notifications and background use. Choose the cameras, the hours, the pause between two alerts of one
+camera (5 minutes at first), vibration and sound. *Send a test* checks the whole way. The app keeps one
+connection to your server open (home address first, else the outside one), so it needs no Google, ntfy or
+other service. After being offline it shows one quiet line per camera with what was missed. Tapping an
+alert opens that camera live, or its recording when it is older than two minutes. Logging out, or
+changing the password, ends the alerts until you log in again.
 
 ## Users
 

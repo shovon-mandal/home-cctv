@@ -49,6 +49,26 @@ final class Bn {
               "Server ঠিকানা দেওয়া হয়নি");
         T.put("Can't connect to the server.",
               "Server-এর সাথে যোগাযোগ হচ্ছে না।");
+        T.put("Watching your cameras",
+              "Camera-য় নজর রাখা হচ্ছে");
+        T.put("You get an alert when a camera sees motion",
+              "কোনো camera motion দেখলে alert আসবে");
+        T.put("Motion alerts",
+              "Motion alert");
+        T.put("Motion detected",
+              "Motion ধরা পড়েছে");
+        T.put("Missed while offline",
+              "Phone offline থাকার সময়ের motion");
+        T.put("Motion while the phone was offline: ",
+              "Phone offline থাকার সময় motion: ");
+        T.put("Test alert",
+              "Test alert");
+        T.put("Alerts work. This is how motion will show up.",
+              "Alert ঠিকমতো কাজ করছে। Motion হলে এভাবেই দেখাবে।");
+        T.put("Camera alerts have stopped",
+              "Camera-র alert বন্ধ হয়ে গেছে");
+        T.put("Open the app and log in again.",
+              "App খুলে আবার login করুন।");
     }
 
     private Bn() { }
