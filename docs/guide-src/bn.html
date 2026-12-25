@@ -1,0 +1,493 @@
+<page id="cover" title="Home CCTV">
+<h1>Home CCTV</h1>
+<p class="sub">নিজের camera, নিজের server, দেখুন নিজের phone-এ</p>
+<div class="side" style="--w:62mm"><div>
+<p><b>Home CCTV</b> যেকোনো brand-এর camera এক screen-এ নিয়ে আসে। Recording থাকে আপনার বাসাতেই, নিজের ছোট computer-এ। মাসে মাসে কোনো টাকা লাগে না।</p>
+<ul><li>সব camera live, শব্দসহ</li><li>দিনরাত recording, আর প্রতিটা motion-এর তালিকা</li><li>Camera-র সামনে কিছু নড়লে phone-এ alert</li><li>Motion-এর clip Google Drive-এ copy</li><li>পরিবারের সবার আলাদা login, যে camera আপনি ঠিক করবেন শুধু সেগুলো</li></ul>
+<p>গাইডের প্রথম অংশ সবার জন্য, যারা শুধু দেখেন। <b>“Admin-এর জন্য”</b> লেখা page থেকে শুরু হয়েছে যিনি system-টা দেখাশোনা করেন তাঁর অংশ।</p>
+<p>গাইডের সময়: {date}</p>
+</div><shot img="live" cap=""></div>
+<div class="get">{qr}<div><h2>Android app নিন</h2>
+<p>Phone-এর camera দিয়ে QR code scan করুন, অথবা button-এ চাপুন। এই link-এ সবসময় নতুন version-টাই download হয়।</p>
+<a class="btn" href="{apk}">APK download</a><br><a href="{apk}">{apk}</a></div></div>
+</page>
+
+<page id="index" title="যা দরকার খুঁজে নিন">
+<h2>কী করতে চান? (চাপলে সেই page-এ যাবে)</h2>
+<div class="tiles">
+<a href="#events">আজ কী কী হলো দেখব</a><a href="#play">পুরোনো recording দেখব</a><a href="#alerts">Phone-এ alert চাই</a>
+<a href="#save">Video save বা download করব</a><a href="#internet">বাইরে থেকে দেখব</a><a href="#add-camera">Camera যোগ করব</a>
+<a href="#users">পরিবারের কাউকে login দেব</a><a href="#sens">Alert বেশি বা কম আসছে</a><a href="#problems">কিছু একটা কাজ করছে না</a>
+</div>
+<h2>সূচিপত্র</h2>
+<div class="toc">
+<toc title="শুরু" ids="basics,install,login"><toc title="Live দেখা" ids="live,one,layout">
+<toc title="আগের ঘটনা দেখা" ids="events,play,timeline,save"><toc title="Alert আর account" ids="alerts,alert-help,account">
+<toc title="Admin-এর জন্য: camera" ids="add-camera,camera-pass,recording,sens,picture"><toc title="Admin-এর জন্য: storage আর user" ids="storage,drive,users,share,internet">
+<toc title="Admin-এর জন্য: system" ids="system,server"><toc title="সমস্যা হলে" ids="problems">
+</div>
+<h2>গাইডটা কীভাবে পড়বেন</h2>
+<p>সূচিপত্রের যেকোনো লাইনে চাপলে সেই page-এ চলে যাবেন। Page-এর উপরের <b>☰ সূচিপত্র</b> বা নিচের <b>← সূচিপত্র</b>-তে চাপলে আবার এখানে ফিরবেন।</p>
+<p>ছবির লাল নম্বর আর লেখার নম্বর একই: {1} মানে ছবিতে 1 লেখা জায়গাটা। <b>কোথায়</b> লেখা থাকলে বুঝবেন কোন page খুলতে হবে।</p>
+<div class="tip">Camera-র ছবিগুলো হাতে আঁকা নমুনা, আর সব নাম, ঠিকানা ও নম্বরও নমুনা। App বাংলা আর English দুটোতেই চলে: উপরের ছোট <b>বাং / EN</b> button দিয়ে বদলান। এই গাইডের ছবি বাংলা app-এর।</div>
+</page>
+
+<page id="basics" title="এটা কীভাবে কাজ করে">
+<p>মোট তিনটা অংশ। সবকিছু আপনার বাসাতেই থাকে, phone দিয়ে শুধু দেখা হয়।</p>
+<div class="flow"><div><b>Camera</b>RTSP বা ONVIF আছে এমন যেকোনো brand</div>→<div><b>CCTV server</b>সবসময় চালু থাকা একটা ছোট computer। এটাই record করে আর motion ধরে</div>→<div><b>Phone বা PC</b>Android app, অথবা যেকোনো browser</div></div>
+<p>Camera-র নিজের app-ও আগের মতোই চলবে।</p>
+<h2>দুই ধরনের login</h2>
+<table><tr><th>ধরন</th><th>কী কী পারে</th></tr>
+<tr><td>Admin</td><td>সবকিছু: সব camera, সব recording, সব setting, আর অন্যদের login।</td></tr>
+<tr><td>Viewer</td><td>Admin যে camera-গুলোয় টিক দিয়েছেন সেগুলোর live আর recording দেখতে পারে। <b>Settings</b> tab দেখা যায় না। Admin চাইলে download বা camera ঘোরানোর মতো বাড়তি অনুমতি দিতে পারেন ({p:users})।</td></tr></table>
+<p>গাইডে আছে কিন্তু আপনার phone-এ নেই, এমন button হলে বুঝবেন আপনার login-এ সেই অনুমতি নেই। Admin-কে বলুন।</p>
+<h2>গাইডে ব্যবহার করা কিছু শব্দ</h2>
+<table><tr><th>শব্দ</th><th>মানে</th></tr>
+<tr><td>Event / Motion</td><td>Camera-র সামনে কিছু নড়েছে। System সময়টা লিখে রাখে আর একটা ছবি তোলে।</td></tr>
+<tr><td>SD আর MAX</td><td>Live-এ SD হলো হালকা ছবি, ধীর internet-এর জন্য। MAX হলো camera-র পুরো quality।</td></tr>
+<tr><td>SSD</td><td>Server-এ লাগানো USB disk, যেখানে recording থাকে।</td></tr>
+<tr><td>SD card</td><td>Server-এর নিজের memory card। SSD লাগানো না থাকলে এখানে record হয়।</td></tr>
+<tr><td>PTZ</td><td>যে camera ডানে-বামে, উপরে-নিচে ঘোরানো যায়।</td></tr>
+<tr><td>বাসার ঠিকানা</td><td>শুধু বাসার Wi-Fi-তে চলে, যেমন <code>192.168.0.10</code>।</td></tr>
+<tr><td>বাইরের ঠিকানা</td><td>যেকোনো জায়গা থেকে চলে এমন link, যেমন <code>https://cctv.example.ts.net:8443</code>।</td></tr></table>
+</page>
+
+<page id="install" title="Android app install">
+<div class="side"><div>
+<h2>Install করুন</h2>
+<ol><li><a href="#cover">প্রথম page</a>-এর QR code scan করুন, অথবা <a href="{apk}">APK download</a>-এ চাপুন।</li><li>Download হওয়া <b>HomeCCTV.apk</b> file-টা খুলুন।</li><li>Phone অনুমতি না দিলে <b>Settings</b>-এ চাপুন, <b>Allow from this source</b> চালু করে ফিরে আসুন। App-টা Play Store-এ নেই বলে phone এটা জিজ্ঞেস করে।</li><li><b>Install</b>, তারপর <b>Open</b> চাপুন।</li></ol>
+<h2>Server-এর ঠিকানা দিন</h2>
+<p>প্রথমবার এই page নিজেই খোলে। ঠিকানা দুটো admin আপনাকে পাঠাতে পারবেন ({p:share})।</p>
+<ol><li>{1} এই page-এর ভাষা বদলায়।</li><li>{2} <b>বাসার ঠিকানা</b> লিখুন। শুধু নম্বরটা দিলেই হবে।</li><li>{3} <b>বাইরের ঠিকানা</b> থাকলে লিখুন। না দিলে app শুধু বাসায় চলবে।</li><li>{4} <b>Save</b> চাপুন। App ঠিকানা পরীক্ষা করে খুলে যাবে।</li></ol>
+<p>এরপর app নিজেই বেছে নেয়: নিজের Wi-Fi-তে বাসার ঠিকানা, বাইরে গেলে অন্যটা।</p>
+<h2>পরে ঠিকানা বদলাতে</h2>
+<p>উপরে আপনার নামের অক্ষরে চাপুন → <b>Server ঠিকানা (app)</b>।</p>
+</div><shot img="address" cap="App-এর প্রথম page"></div>
+<h2>App update</h2>
+<p>একই link থেকে APK আবার download করে আগেরটার উপরেই install করুন। ঠিকানা আর login থেকে যাবে। বেশিরভাগ নতুন জিনিস server থেকেই আসে, তার জন্য নতুন APK লাগে না।</p>
+<h2>iPhone বা computer</h2>
+<p>কোনো app লাগবে না। Browser-এ বাসার ঠিকানার শেষে <code>:8085</code> দিয়ে খুলুন (যেমন <code>http://192.168.0.10:8085</code>), অথবা বাইরের ঠিকানাটা খুলুন। App বন্ধ থাকা অবস্থায় alert শুধু Android app-এই আসে।</p>
+<div class="warn">APK শুধু এই গাইডের link বা QR code থেকে নিন, কারো পাঠানো file থেকে নয়।</div>
+</page>
+
+<page id="login" title="Login আর প্রথম দেখা">
+<div class="cols"><div>
+<h2>Login করুন</h2>
+<ol><li>{1} Username লিখুন।</li><li>{2} Password লিখুন।</li><li>{3} <b>Login</b> চাপুন।</li></ol>
+<p>{4} দিয়ে বাংলা আর English বদলানো যায়।</p>
+<p>Phone আপনাকে ৩০ দিন মনে রাখে। ৫ বার ভুল password দিলে ১০ মিনিট অপেক্ষা করতে হয়।</p>
+<div class="tip">নতুন server-এ একদম প্রথমবার এই page <b>admin</b> account বানাতে বলবে। কমপক্ষে ৮ অক্ষরের password দিন।</div>
+<shot img="login" cap="Login page">
+</div><div>
+<h2>মূল screen</h2>
+<ul><li>{1} <b>Live</b>: camera এখন যা দেখছে।</li><li>{2} <b>Event</b>: প্রতিটা motion, ছবিসহ।</li><li>{3} <b>Recording</b>: আগের সময়ে ফিরে দেখা।</li><li>{4} <b>Settings</b>: শুধু admin-এর জন্য।</li><li>{5} আপনার account: গাইড, password, logout।</li><li>{6} Camera দেখানো বা লুকানো।</li><li>{7} Storage-এর অবস্থা। পাশে Google Drive, আর server কতটা ব্যস্ত। সবুজ মানে ঠিক আছে।</li></ul>
+<div style="width:62mm;margin:0 auto"><shot img="live" cap="Phone-এ মূল screen"></div>
+</div></div>
+</page>
+
+<page id="live" title="Live দেখা">
+<p class="where">কোথায়: Live tab</p>
+<h2>Camera-র উপরের button-গুলো</h2>
+<div class="mid"><shot img="live-bar" cap="Live page-এর উপরের অংশ"></div>
+<table><tr><th>Button</th><th>কাজ</th></tr>
+<tr><td>{1} ঘণ্টা</td><td>এই phone-এর alert। শুধু Android app-এ থাকে ({p:alerts})।</td></tr>
+<tr><td>{2} বিদ্যুৎ চিহ্ন</td><td><b>সাম্প্রতিক</b> motion-এর সারিটা দেখায় বা লুকায়।</td></tr>
+<tr><td>{3} Auto, 1, 2×2</td><td>পাশাপাশি কয়টা camera থাকবে। <b>Auto</b> দিলে নিজে ঠিক করে নেয়।</td></tr>
+<tr><td>{4} Tour</td><td>একটা একটা করে camera বড় দেখায়, প্রতি ১০ সেকেন্ডে বদলায়। আবার চাপলে থামে।</td></tr>
+<tr><td>{5} Wall</td><td>সব camera একসাথে full screen-এ।</td></tr></table>
+<h2>শুধু কয়েকটা camera দেখতে</h2>
+<p>এই সারির উপরের নামগুলো switch-এর মতো। কোনোটা বন্ধ করলে সেটা এখানে আর দেখাবে না, internet-ও কম খরচ হবে। তবে সেটার <b>recording চলতেই থাকবে</b>। এই পছন্দ শুধু আপনার phone-এর জন্য।</p>
+<h2>Camera-র উপর যা দেখা যায়</h2>
+<ul><li><b>সবুজ বিন্দু</b> আর <b>LIVE</b>: camera চলছে। হলুদ: connect হচ্ছে। লাল: সমস্যা।</li><li>কিছু নড়লে তখন <b>Motion</b> লেখা দেখায়।</li><li>নিচে ডান পাশে তারিখ আর সময় থাকে।</li></ul>
+<h2>সাম্প্রতিক</h2>
+<p>আজকের সব camera-র শেষ motion-গুলো, নতুনটা আগে। ছবিতে চাপলে সেই মুহূর্তের video চলবে। শেষের <b>সব দেখুন</b> চাপলে Event page খুলবে।</p>
+<div class="tip">অন্য page-এ গেলে বা phone lock করলে live থেমে যায়, তাই পেছনে data খরচ হয় না। Server-এ recording কিন্তু চলতেই থাকে।</div>
+</page>
+
+<page id="one" title="একটা camera বড় করে দেখা">
+<p>Camera-য় একবার চাপলে সেটা বড় হয়। আবার চাপলে বা phone-এর Back চাপলে সব camera ফিরে আসে। পরপর দুবার চাপলে full screen।</p>
+<div class="mid" style="--w:104mm"><shot img="one" cap="একটা camera আর তার সব button"></div>
+<table style="--c:26%"><tr><th>Button</th><th>কাজ</th></tr>
+<tr><td>{1} শব্দ</td><td>Camera-র শব্দ শোনা। শুরুতে বন্ধ থাকে।</td></tr>
+<tr><td>{2} Camera ঘোরান</td><td>যে camera ঘোরে শুধু সেগুলোতে থাকে।</td></tr>
+<tr><td>{3} Motion sensitivity</td><td>কতটুকু নড়াচড়া ধরবে ({p:sens})।</td></tr>
+<tr><td>{4} ছবির quality</td><td>উজ্জ্বলতা, রঙ, resolution ({p:picture})।</td></tr>
+<tr><td>{5} Recording</td><td>এই camera-র recording খোলে।</td></tr>
+<tr><td>{6} Snapshot</td><td>এই মুহূর্তের ছবি নাম আর সময়সহ save করে ({p:save})।</td></tr>
+<tr><td>{7} SD / MAX</td><td>SD হালকা আর দ্রুত। চাপলে camera-র পুরো quality আসে।</td></tr>
+<tr><td>{8} আড়াআড়ি</td><td>ছবি কাত করে দেখায়, খাড়া phone-এর পুরোটা জুড়ে।</td></tr>
+<tr><td>{9} Full screen</td><td>পুরো screen-এ শুধু এই camera।</td></tr></table>
+<div class="side" style="--w:70mm"><div>
+<h2>Camera ঘোরানো (PTZ)</h2>
+<ol><li>চার তীরের button-এ চাপুন।</li><li>যেদিকে ঘোরাবেন সেই তীর {1} চেপে ধরে রাখুন। ছেড়ে দিলে থামবে।</li><li>তীরগুলো লুকাতে চার তীরের button আবার চাপুন।</li></ol>
+<h2>Zoom</h2>
+<p>ছবির উপর দুই আঙুল ছড়ান, বা mouse-এর চাকা ঘোরান। টেনে এদিক-ওদিক দেখুন। ছোট <b>2.0× ✕</b> লেখায় চাপলে আগের মতো হবে।</p>
+</div><shot img="ptz" cap="ঘোরানোর তীর"></div>
+</page>
+
+<page id="layout" title="Computer বা TV-তে দেখা">
+<p>একই ঠিকানা browser-এ খুলুন। সবকিছু একই, শুধু জায়গা বেশি।</p>
+<div class="mid" style="--w:166mm"><shot img="pc" cap="Computer-এ Live page"></div>
+<ul><li>{1} চারটা page।</li><li>{2} System-এর অবস্থা: storage, Google Drive, processor আর তাপমাত্রা।</li><li>{3} Camera দেখানো বা লুকানো।</li><li>{4} সাম্প্রতিক motion।</li><li>{5} সাজানো, tour আর wall। Computer-এ 3×3 আর 4×4-ও আছে।</li><li>{6} Camera-র button। এখানে বড় না করলেও দেখা যায়।</li></ul>
+<h2>Keyboard shortcut</h2>
+<div class="cols"><table><tr><th>Key</th><th>Live</th></tr><tr><td>1 2 3 4</td><td>Live, Event, Recording, Settings</td></tr><tr><td>F</td><td>সব camera full screen</td></tr><tr><td>T</td><td>Camera tour চালু বা বন্ধ</td></tr><tr><td>Esc</td><td>সব camera-য় ফেরত</td></tr><tr><td>S</td><td>বড় করা camera-র snapshot</td></tr></table>
+<table><tr><th>Key</th><th>Recording</th></tr><tr><td>Space</td><td>চালানো বা থামানো</td></tr><tr><td>← →</td><td>১০ সেকেন্ড পেছনে বা সামনে</td></tr><tr><td>, .</td><td>আগের বা পরের motion</td></tr><tr><td>S</td><td>Snapshot</td></tr><tr><td>?</td><td>এই তালিকা দেখায়</td></tr></table></div>
+<h2>Motion হলে শব্দ</h2>
+<p>Browser-এ: নিচে বাম পাশে আপনার নাম → <b>Motion alert</b>। এই page খোলা থাকলে কোনো camera motion দেখলেই শব্দ হবে।</p>
+<div class="tip">TV বা বাড়তি tablet-এর জন্য: page খুলে F চাপুন আর চালু রেখে দিন। Screen ছোট হলে tour ব্যবহার করুন।</div>
+</page>
+
+<page id="events" title="Event: আজ কী কী হলো">
+<p class="where">কোথায়: Event tab</p>
+<div class="side"><div>
+<p>সব camera-র প্রতিটা motion এখানে ছবিসহ থাকে, নতুনটা আগে। বাইরে থাকার সময় কী হয়েছে তা জানার সবচেয়ে সহজ উপায় এটা।</p>
+<ol><li>{1} কোন কোন camera দেখাবে বাছুন। ছোট সংখ্যাটা হলো সেই camera-র কয়টা event।</li><li>{2} দিন বাছুন। পাশের button তালিকাটা আবার আনে।</li><li>{3} কোন ঘণ্টায় কয়টা event হয়েছে তার chart। কোনো দাগে চাপলে শুধু সেই ঘণ্টা দেখাবে। আবার চাপলে সারাদিন।</li><li>{4} ঘণ্টা এখান থেকেও বাছা যায়। <b>সব সময়</b> চাপলে সব দেখাবে।</li><li>{5} <b>Save করা মুহূর্ত</b>: যেগুলোতে তারা দিয়ে রেখেছেন ({p:save})। চাপলে তালিকা খোলে।</li><li>{6} ছবিতে চাপলে সেই মুহূর্তের video চলবে।</li></ol>
+<p>প্রতিটা ছবির নিচে শুরুর সময় আর কতক্ষণ চলেছে লেখা থাকে। ছবিতে <b>LIVE</b> থাকলে motion এখনো চলছে।</p>
+<h2>জেনে রাখুন</h2>
+<ul><li>আজকের তালিকা প্রতি মিনিটে নিজে থেকেই নতুন হয়।</li><li><b>সবচেয়ে বেশি</b> লেখাটা দেখায় কোন ঘণ্টায় নড়াচড়া বেশি ছিল।</li><li>পাতা, পোকা বা ছায়ায় তালিকা ভরে গেলে সেই camera-র sensitivity কমান ({p:sens})।</li></ul>
+<div class="tip">দুপুরে কেউ এসেছিল, আপনি টের পাননি? দিনটা বাছুন, 12 PM-এর দাগে চাপুন, আর গেটের camera-র ছবিগুলো দেখুন।</div>
+</div><shot img="events" cap="Event page"></div>
+</page>
+
+<page id="play" title="Recording চালানো">
+<p class="where">কোথায়: Recording tab</p>
+<div class="side" style="--w:74mm"><div>
+<ol><li>{1} Camera বাছুন।</li><li>{2} দিন বাছুন। তীর দিয়ে এক দিন আগে বা পরে যাওয়া যায়।</li><li>Video-তে ▶ চাপুন।</li></ol>
+<p>Page খুললে সেই দিনের শেষ motion-এ থাকে। এক মিনিট শেষ হলে পরেরটা নিজেই শুরু হয়।</p>
+<ul><li>{3} Full screen।</li><li>{4} {5} আগের মিনিট, পরের মিনিট।</li><li>Video-র নিচের বড় সময়টা হলো ছবির আসল সময়, video কত লম্বা তা নয়।</li></ul>
+<h2>Video কোথা থেকে আসছে</h2>
+<p>একের বেশি জায়গায় recording থাকলে {6} দেখা যায়:</p>
+<ul><li><b>SSD</b>: server-এ লাগানো disk।</li><li><b>SD</b>: server-এর memory card, SSD না থাকলে যেখানে record হয়েছে।</li><li><b>Drive</b>: Google Drive-এ রাখা motion clip। শুরু হতে একটু বেশি সময় লাগে।</li></ul>
+<p>এক জায়গায় কোনো দিন না পেলে অন্য জায়গায় দেখুন।</p>
+</div><shot img="play" cap="Video চালানোর জায়গা"></div>
+<h2>কত দিন আগের পাওয়া যাবে?</h2>
+<p>Storage ভরা পর্যন্ত। ভরে গেলে আগে মুছে যায় সবচেয়ে পুরোনো, motion <b>ছাড়া</b> মিনিটগুলো। তাই motion বেশি দিন থাকে। যে যে দিন এখনো আছে সব তারিখের তালিকায় দেখাবে।</p>
+<h2>Recording-এ zoom</h2>
+<p>Video-র উপর দুই আঙুল ছড়ান, বা mouse-এর চাকা ঘোরান। Full screen-এও চলে। মুখ বা গাড়ির নম্বর দেখতে কাজে লাগে।</p>
+</page>
+
+<page id="timeline" title="ঠিক মুহূর্তটা খুঁজে বের করা">
+<p class="where">কোথায়: Recording tab, video-র নিচে</p>
+<div class="side" style="--w:78mm"><div>
+<ol><li>{1} <b>Speed</b>: 0.5 থেকে 16 গুণ পর্যন্ত।</li><li>{2} <b>HD / SD</b>: HD মানে পুরো quality। SD একটা ছোট copy চালায়, ধীর internet-এও আটকায় না।</li><li>{3} <b>Motion</b>: আগের motion-এ যায়। পাশেরটা পরেরটায়।</li><li>{4} <b>+</b> আর <b>−</b> দিয়ে সময়ের দাগটা বড়-ছোট হয়। <b>⌖</b> চাপলে যেটা চলছে সেটা মাঝখানে আসে।</li><li>{5} সময় লিখলে সোজা সেখানে যাবে।</li><li>{6} <b>সময়ের দাগ</b>: রাত ১২টা থেকে পরের রাত ১২টা। যেখানে চাপবেন সেখান থেকে চলবে। টেনে সরান, দুই আঙুলে বড় করুন।</li><li>{7} ঘণ্টা বাছুন।</li><li>{8} সেই ঘণ্টার প্রতি মিনিটের একটা ছবি। চাপলে চলবে। লাল দাগ থাকলে motion ছিল।</li></ol>
+</div><shot img="timeline" cap="সময়ের দাগ, ঘণ্টা আর মিনিট"></div>
+<h2>সময়ের দাগে রঙের মানে</h2>
+<table><tr><th>রঙ</th><th>মানে</th></tr>
+<tr><td>ধূসর</td><td>Recording আছে, ছোট size-এ।</td></tr><tr><td>সবুজ</td><td>Full quality-তে recording আছে।</td></tr><tr><td>লাল</td><td>Motion।</td></tr><tr><td>নীল দাগ</td><td>এখন যেটা চলছে।</td></tr><tr><td>ফাঁকা</td><td>Recording নেই: camera বা server বন্ধ ছিল।</td></tr></table>
+<h2>সারাদিনের সব motion</h2>
+<p>মিনিটের ছবিগুলোর নিচে (computer-এ ডান পাশে) এই camera-র <b>Motion event</b> তালিকা আছে। একটায় চাপলে শুরুর ৩ সেকেন্ড আগে থেকে চলবে।</p>
+<div class="tip">পুরো রাতটা তাড়াতাড়ি দেখতে <b>Motion ⏭</b> বারবার চাপুন। শুধু যখন কিছু নড়েছে সেই মুহূর্তগুলোই দেখাবে।</div>
+</page>
+
+<page id="save" title="Save, download, পাঠানো">
+<p class="where">কোথায়: Recording tab, video-র নিচে</p>
+<div class="mid" style="--w:108mm"><shot img="rec-tools" cap="Video-র নিচের button"></div>
+<table style="--c:24%"><tr><th>Button</th><th>কাজ</th></tr>
+<tr><td>{1} Snapshot</td><td>এখন যে ছবি দেখছেন সেটা camera-র নাম আর সময়সহ save করে। Browser-এ চলে। Android app-এ এখনো ছবি save হয় না, সেখানে phone-এর সাধারণ screenshot নিন।</td></tr>
+<tr><td>{2} Save</td><td>মুহূর্তটায় তারা দিয়ে রাখে, যাতে পরে খুঁজে পান। আলাদা copy হয় না।</td></tr>
+<tr><td>{3} Download</td><td>যে অংশ চলছে সেটা download করে। Phone-এ <b>Downloads</b>-এ পাবেন, নামের শুরুতে CCTV থাকে।</td></tr>
+<tr><td>{4} মুছুন</td><td>এই অংশ একেবারে মুছে দেয়। আগে একবার জিজ্ঞেস করে।</td></tr></table>
+<div class="cols"><div>
+<h2>লম্বা সময় এক video-তে</h2>
+<ol><li><b>একটা সময়ের range এক video-তে download</b>-এ চাপুন।</li><li>{1} {2} শুরু আর শেষের সময় দিন।</li><li>{3} Quality বাছুন। সাধারণত <b>যেটা সবচেয়ে ভালো আছে</b> দিলেই হয়।</li><li>{4} <b>Download</b> চাপুন। লম্বা সময় হলে শুরু হতে একটু দেরি হয়।</li></ol>
+<shot img="range" cap="সময়ের range">
+</div><div>
+<h2>মুহূর্তে তারা দেওয়া</h2>
+<ol><li>ঠিক জায়গায় থামিয়ে <b>Save</b> চাপুন।</li><li>{1} চাইলে একটা note লিখুন।</li><li>{2} <b>Save</b> চাপুন।</li></ol>
+<p>পরে <b>Event → Save করা মুহূর্ত</b>-তে পাবেন। চাপলে চলবে, ✕ চাপলে তারা উঠে যাবে।</p>
+<shot img="star" cap="Save করা মুহূর্তের note">
+</div></div>
+<div class="warn">তারা দিলেও video আটকে থাকে না। Storage ভরলে পুরোনো recording মুছে যায়, তারা দেওয়াগুলোও। যেটা রাখতেই হবে (যেমন পুলিশকে দিতে) সেটা <b>Download</b> করে রাখুন। Admin অনুমতি দিলে তবেই viewer Download আর মুছুন button দেখেন।</div>
+</page>
+
+<page id="alerts" title="Phone-এ alert">
+<p class="where">কোথায়: Live tab → ঘণ্টা। শুধু Android app-এ</p>
+<div class="side" style="--w:72mm"><div>
+<h2>চালু করুন</h2>
+<ol><li>Camera-র উপরের <b>ঘণ্টা</b>-য় চাপুন।</li><li>{1} <b>এই phone-এ alert</b> চালু করুন।</li><li>Android notification-এর অনুমতি চাইলে <b>Allow</b> দিন।</li><li>Background নিয়ে হলুদ লেখা এলে সেখানেও <b>Allow</b> দিন।</li><li>{6} <b>Test পাঠান</b> চাপুন। কয়েক সেকেন্ডের মধ্যে একটা alert আসার কথা।</li></ol>
+<p>Switch-এর নিচে <b>CCTV server-এর সাথে যুক্ত</b> লেখা থাকবে।</p>
+<h2>নিজের মতো ঠিক করুন</h2>
+<ul><li>{2} কোন কোন camera alert দেবে।</li><li>{3} একই camera-র পরের alert কতক্ষণ পরে আসবে। শুরুতে ৫ মিনিট।</li><li>{4} সারাদিন, না শুধু দুই সময়ের মাঝে, যেমন রাতে।</li><li>{5} Vibration আর শব্দ।</li></ul>
+<p>এগুলো শুধু এই phone-এর জন্য। পরিবারের সবাই নিজের মতো ঠিক করতে পারেন।</p>
+</div><shot img="alerts" cap="Phone-এ alert"></div>
+<h2>Alert এলে</h2>
+<p>Camera-র নাম আর একটা ছবি দেখাবে। চাপলে app সেই camera live খুলবে। Alert দুই মিনিটের বেশি পুরোনো হলে তার recording খুলবে।</p>
+<p>Phone-এ কিছুক্ষণ internet না থাকলে পরে প্রতি camera-র জন্য একটা শব্দহীন লাইন আসবে, কয়টা motion বাদ পড়েছে তা জানিয়ে।</p>
+<h2>যে notification-টা সবসময় থাকে</h2>
+<p>Alert চালু থাকলে <b>Camera-য় নজর রাখা হচ্ছে</b> লেখাটা notification-এ থেকে যায়। App server-এর সাথে যুক্ত থাকে বলে Android এটা দেখাতে বাধ্য করে। এতে কোনো শব্দ হয় না।</p>
+<div class="tip">Alert সোজা আপনার নিজের server থেকে আসে। Google বা অন্য কোনো company দেখতে পায় না। বাইরে থেকেও alert পেতে app-এ বাইরের ঠিকানাটাও দিতে হবে ({p:install})।</div>
+</page>
+
+<page id="alert-help" title="Alert না এলে">
+<p>আগে ঘণ্টায় চাপুন, আর <b>এই phone-এ alert</b>-এর নিচের লেখাটা পড়ুন।</p>
+<table style="--c:42%"><tr><th>যা লেখা আছে</th><th>যা করবেন</th></tr>
+<tr><td>CCTV server-এর সাথে যুক্ত</td><td>সংযোগ ঠিক আছে। <b>Test পাঠান</b> চাপুন। Test আসে কিন্তু motion-এর alert আসে না? তাহলে টিক দেওয়া camera, সময় আর অপেক্ষার মিনিট দেখুন।</td></tr>
+<tr><td>CCTV server পাওয়া যাচ্ছে না, আবার চেষ্টা চলছে</td><td>Phone-এ internet নেই, অথবা server বন্ধ। বাইরে থাকলে দেখুন বাইরের ঠিকানা দেওয়া আছে কিনা।</td></tr>
+<tr><td>Login দরকার: একবার বন্ধ করে আবার চালু করুন</td><td>Logout করলে বা password বদলালে এমন হয়। Switch বন্ধ করে আবার চালু করুন।</td></tr>
+<tr><td>Android থামিয়ে দিয়েছে: নিচে Allow দিয়ে app আবার খুলুন</td><td>হলুদ লেখার পাশে <b>Allow</b> চাপুন, app বন্ধ করে আবার খুলুন।</td></tr>
+<tr><td>Server ঠিকানা দেওয়া হয়নি</td><td>ঠিকানা দিন: উপরে আপনার অক্ষর → <b>Server ঠিকানা (app)</b>।</td></tr>
+<tr><td>App-এর এই version-এ alert আসে না</td><td><b>নতুন app download</b> চাপুন, আগেরটার উপরেই install করুন।</td></tr></table>
+<h2>যেসব phone battery বাঁচাতে app বন্ধ করে দেয়</h2>
+<p>অনেক phone (Xiaomi, Redmi, Oppo, Realme, Vivo, Infinix, Tecno, Samsung ইত্যাদি) পেছনের app থামিয়ে দেয়। Phone-এর নিজের settings-এ <b>Home CCTV</b> app-এর জন্য:</p>
+<ol><li>Battery: <b>Unrestricted</b> বা <b>No restrictions</b> দিন।</li><li><b>Autostart</b> থাকলে চালু করুন।</li><li>Recent apps-এর তালিকায় app-টা lock করা গেলে করুন, যাতে “clear all” দিলেও বন্ধ না হয়।</li></ol>
+<p>একেক phone-এ নামগুলো একটু আলাদা হয়।</p>
+<h2>Alert বেশি এলে</h2>
+<ul><li>অপেক্ষার সময় বাড়ান, যেমন ১৫ বা ৩০ মিনিট।</li><li>ব্যস্ত রাস্তার দিকের camera-র টিক তুলে দিন।</li><li>Admin-কে সেই camera-র sensitivity কমাতে বলুন ({p:sens})।</li></ul>
+<h2>Alert বন্ধ করতে</h2>
+<p>ঘণ্টা → <b>এই phone-এ alert</b> বন্ধ করুন। Logout করলেও বন্ধ হয়ে যায়।</p>
+</page>
+
+<page id="account" title="আপনার account, ভাষা আর এই গাইড">
+<p class="where">কোথায়: উপরে ডান পাশে আপনার নামের অক্ষর (computer-এ নিচে বাম পাশে আপনার নাম)</p>
+<div class="side"><div>
+<ul><li>{1} <b>ব্যবহার গাইড</b>: এই গাইড, বাংলা বা English।</li><li>{2} <b>Server ঠিকানা (app)</b>: ঠিকানা বদলানো। শুধু Android app-এ।</li><li>{3} <b>এখনই Update</b>: server-এর নতুন version। শুধু admin-এর জন্য।</li><li>{4} <b>Theme</b>: phone-এর মতো auto, light বা dark।</li><li>{5} <b>Phone alert</b>: ঘণ্টার মতোই।</li><li>{6} <b>Password বদলান</b>: পুরোনোটা লিখুন, তারপর কমপক্ষে ৮ অক্ষরের নতুনটা।</li><li>{7} <b>Logout</b>। এই phone-এর alert-ও থেমে যায়।</li></ul>
+<p>আপনার অক্ষরের পাশের দুটো button দিয়ে theme আর ভাষা সাথে সাথে বদলানো যায়।</p>
+<div class="tip">Phone হারিয়েছে? অন্য device থেকে password বদলে ফেলুন। তাহলে হারানো phone থেকে logout হয়ে যাবে।</div>
+</div><shot img="menu" cap="Account-এর menu"></div>
+<h2>App-এর ভেতরে গাইড পড়া</h2>
+<div class="side"><div>
+<p>Admin এটা <b>Settings</b>-এর একদম উপরেও পাবেন। খোলার সময় কত % এসেছে তা দেখায়।</p>
+<ul><li>{1} সূচিপত্রে যান।</li><li>{2} {3} ছোট বা বড় করুন।</li><li>{4} PDF phone-এ download করুন।</li><li>{5} বন্ধ করুন। Phone-এর Back চাপলেও হয়।</li></ul>
+<p>সূচিপত্রের লাইন আর লেখার ভেতরের সব link-এ চাপা যায়। App সবসময় internet থেকে নতুন গাইডটাই খোলে। Internet না থাকলে server-এ রাখা copy দেখায়।</p>
+</div><shot img="guide" cap="গাইড খুলছে"></div>
+</page>
+
+<page id="add-camera" title="Admin-এর জন্য: camera যোগ করা">
+<p class="where">কোথায়: Settings → Cameras</p>
+<div class="side" style="--w:54mm"><div>
+<h2>শুরুর আগে</h2>
+<ul><li>Camera-র নিজের app দিয়ে সেটাকে বাসার Wi-Fi-তে যুক্ত করুন।</li><li>Router-এ camera-র IP ঠিকানা fixed করে দিন, যাতে বদলে না যায়।</li><li>Password হাতের কাছে রাখুন। অনেক সময় এটা camera-র app-এর password <b>নয়</b> ({p:camera-pass})।</li></ul>
+<h2>যোগ করুন</h2>
+<ol><li>{1} একটা নাম দিন, যেমন Front gate।</li><li>{2} <b>Network-এ camera খুঁজুন</b>, তারপর <b>খুঁজুন</b> চাপুন, আর আপনার camera বাছুন। অথবা {4}-এ IP লিখুন।</li><li>{3} Brand বাছুন। Port, username আর path নিজে বসে যাবে। কোন password লাগবে তা হলুদ লেখায় দেখাবে।</li><li>{5} Password লিখুন।</li><li>{6} Brand তালিকায় না থাকলে বা test না হলে তবেই <b>ONVIF থেকে stream path খুঁজুন</b> চাপুন।</li><li>{7} কীভাবে record হবে বাছুন ({p:recording})।</li><li>{8} Mic থাকলে <b>শব্দ</b>, ঘুরলে <b>ঘোরানো যায়</b>-তে টিক দিন।</li><li>{9} <b>Test</b> চাপুন। সবুজ ✅ লেখা আসার অপেক্ষা করুন।</li><li>{10} <b>Save</b> চাপুন। কয়েক সেকেন্ডেই camera চলে আসবে।</li></ol>
+<h2>Camera বদলানো বা বাদ দেওয়া</h2>
+<p>Camera-র পাশের <b>Edit</b> {1} চাপুন, বদলে <b>Save</b> দিন। Password ফাঁকা রাখলে আগেরটাই থাকে। <b>Delete</b> দিলে camera বাদ যায়, recording থেকে যায়।</p>
+<div class="mid" style="--w:54mm"><shot img="cam-list" cap="আপনার camera। “recording” লেখা মানে সব ঠিক আছে"></div>
+<div class="tip">কিছুদিনের জন্য বন্ধ রাখতে চাইলে মুছবেন না, শুধু <b>চালু</b>-র টিক তুলে দিন।</div>
+</div><shot img="cam-form" cap="Camera-র form"></div>
+</page>
+
+<page id="camera-pass" title="Admin-এর জন্য: কোন brand-এ কোন password">
+<p>বেশিরভাগ camera-য় RTSP বা ONVIF-এর জন্য আলাদা password লাগে। কোথায় পাবেন দেখুন।</p>
+<table style="--c:27%"><tr><th>Brand</th><th>Password আর কী চালু করতে হবে</th></tr>
+<tr><td>Hikvision, HiWatch, Annke</td><td>Camera প্রথমবার চালু (activate) করার সময় যে password দিয়েছিলেন।</td></tr>
+<tr><td>EZVIZ</td><td>Sticker-এর ৬ অক্ষরের verification code। EZVIZ app-এ RTSP চালু করুন (LAN Live View / Local Service Settings), আর Image Encryption বন্ধ করুন।</td></tr>
+<tr><td>Dahua, Amcrest, Lorex</td><td>Camera-র web page বা app-এর login।</td></tr>
+<tr><td>Imou</td><td>Sticker-এর Safety Code। Imou app-এ Video Encryption বন্ধ করুন।</td></tr>
+<tr><td>Reolink</td><td>App-এ RTSP চালু করুন: Network → Advanced → Server/Port settings। Battery-র model-এ RTSP নেই।</td></tr>
+<tr><td>TP-Link Tapo</td><td>Tapo app-এ Camera Account বানান: Settings → Advanced Settings → Camera Account। সেই login দিন।</td></tr>
+<tr><td>Meari, CloudEdge</td><td>App-এ ONVIF চালু করুন (Settings → Onvif Settings), password দিন। তারপর ONVIF থেকে stream path খুঁজুন।</td></tr>
+<tr><td>V380</td><td>App-এ ONVIF চালু করুন। Device-এর password-ই লাগবে।</td></tr>
+<tr><td>Yoosee</td><td>App-এ RTSP / NVR password ঠিক করুন।</td></tr>
+<tr><td>ICSee, XMEye</td><td>শুরুতে user admin, password ফাঁকা। App-এ একটা password দিয়ে নিন।</td></tr>
+<tr><td>অন্য যেকোনো brand</td><td><b>Any ONVIF camera</b> বাছুন, IP, user আর password দিয়ে ONVIF থেকে stream path খুঁজুন।</td></tr></table>
+<p>আরও brand আর বিস্তারিত: <a href="https://github.com/shovon-mandal/home-cctv/blob/main/docs/CAMERAS.md">GitHub-এ camera guide</a> (English)।</p>
+<h2>Test না হলে</h2>
+<table style="--c:42%"><tr><th>যা লেখা আসে</th><th>যা করবেন</th></tr>
+<tr><td>Username/password ভুল</td><td>উপরের তালিকার password দিন, camera-র app-এরটা নয়।</td></tr>
+<tr><td>Path ভুল</td><td>Brand আবার বাছুন, অথবা ONVIF থেকে stream path খুঁজুন।</td></tr>
+<tr><td>Port বন্ধ</td><td>Camera-র app-এ RTSP বন্ধ, অথবা port আলাদা।</td></tr>
+<tr><td>Camera answers but the video can't be read</td><td>Camera-র app-এ video বা image encryption বন্ধ করুন।</td></tr>
+<tr><td>Camera পাওয়া যাচ্ছে না</td><td>IP ভুল, অথবা camera অন্য network-এ, যেমন guest Wi-Fi।</td></tr></table>
+<div class="warn">Ring, Arlo, Nest, Blink, বেশিরভাগ Xiaomi আর battery-র camera শুধু নিজের cloud-এ চলে। এগুলো সরাসরি যোগ করা যায় না।</div>
+</page>
+
+<page id="recording" title="Admin-এর জন্য: কীভাবে record হবে">
+<p class="where">কোথায়: Settings → Cameras → Edit → Recording</p>
+<table style="--c:36%"><tr><th>পছন্দ</th><th>কী record হয়</th></tr>
+<tr><td>Smart (recommended)</td><td>দিনরাত ছোট size-এ, আর motion-এর প্রতিটা মিনিট full quality-তে। জায়গা অনেক বাঁচে, কিছু বাদও পড়ে না।</td></tr>
+<tr><td>২৪ ঘণ্টা full quality</td><td>সবকিছু full quality-তে। জায়গা সবচেয়ে বেশি লাগে।</td></tr>
+<tr><td>শুধু motion হলে</td><td>শুধু motion-এর মিনিটগুলো, full quality-তে। জায়গা সবচেয়ে কম লাগে।</td></tr>
+<tr><td>বন্ধ (শুধু live)</td><td>কিছুই না। শুধু live দেখা যাবে।</td></tr></table>
+<p><b>Recording quality</b> ঠিক করে কোন ছবিটাকে full ধরা হবে: <b>Full (main)</b>, অথবা জায়গা বাঁচাতে <b>Low (sub)</b>।</p>
+<h2>কোন camera-য় কোনটা?</h2>
+<ul><li>গেট, দরজা, garage: <b>Smart</b>।</li><li>দোকানের counter, যেখানে প্রতিটা মুহূর্ত দরকার: <b>২৪ ঘণ্টা full quality</b>, সাথে SSD।</li><li>যে ঘরে তেমন কিছু হয় না: <b>শুধু motion হলে</b>।</li><li>বাচ্চা বা পোষা প্রাণী, শুধু দেখলেই চলে: <b>বন্ধ</b>।</li></ul>
+<h2>সত্যিই record হচ্ছে তো?</h2>
+<p><b>Settings → Cameras</b>-এ প্রতিটা camera-র পাশে <b>● recording</b> লেখা থাকে। <b>System health</b> card-এও প্রতিটার অবস্থা আর server কেমন আছে দেখা যায়।</p>
+<div class="mid" style="--w:74mm"><shot img="health" cap="Settings-এর System health"></div>
+<div class="tip">Recording ১ মিনিটের টুকরো করে রাখা হয়। বিদ্যুৎ গেলে বড়জোর শেষ মিনিটটা হারাবে।</div>
+</page>
+
+<page id="sens" title="Admin-এর জন্য: motion sensitivity">
+<p class="where">কোথায়: Live → camera বড় করুন → গোল target button</p>
+<div class="side" style="--w:80mm"><div>
+<p>কতটুকু নড়লে event ধরা হবে তা এখানে ঠিক হয়। কোন alert আসবে আর Google Drive-এ কী যাবে, সেটাও এর উপর নির্ভর করে।</p>
+<ol><li>{1} Slider সরান। বামে: শুধু বড় নড়াচড়া। ডানে: ছোট নড়াচড়াও।</li><li>{2} <b>Save</b> চাপুন। কয়েক সেকেন্ডে চালু হয়।</li></ol>
+<p><b>8</b> দিয়ে শুরু করুন, এতে দূরের মানুষও ধরা পড়ে।</p>
+</div><shot img="sens" cap="একটা camera-র sensitivity"></div>
+<table style="--c:44%"><tr><th>যা দেখছেন</th><th>যা করবেন</th></tr>
+<tr><td>পাতা, পোকা, বৃষ্টি বা ছায়ায় অনেক event</td><td>এক-দুই ধাপ বামে সরান। এক দিন পর আবার দেখুন।</td></tr>
+<tr><td>মানুষ ধরা পড়ছে না</td><td>এক ধাপ ডানে সরান।</td></tr>
+<tr><td>Light জ্বললে ধরা পড়ছে না</td><td>ডানে সরান।</td></tr>
+<tr><td>রাস্তার জন্য শত শত event</td><td>বামে সরান, অথবা camera একটু ঘুরিয়ে দিন যাতে রাস্তা কম দেখা যায়।</td></tr></table>
+<h2>যেগুলো নিজে থেকেই হয়</h2>
+<ul><li>ছবির উপরে camera-র নিজের ঘড়ি বদলালে সেটা ধরা হয় না।</li><li>যে জায়গা সবসময়ই নড়ে সেটা চিনে নেয়, আর কম গোনে।</li><li>এক সেকেন্ডের কম নড়াচড়া গোনা হয় না।</li></ul>
+<h2>Camera নিয়ে কিছু কথা</h2>
+<ul><li>রাতের light-এ মাকড়সা আর পোকা আসে। Lens মুছুন, জাল পরিষ্কার করুন।</li><li>সূর্য, পতাকা বা একদম সামনের গাছের দিকে camera রাখবেন না।</li><li>Viewer-কে <b>Picture আর motion sensitivity বদলাতে পারবে</b> অনুমতি দিলে তবেই তিনি এটা বদলাতে পারেন।</li></ul>
+</page>
+
+<page id="picture" title="Admin-এর জন্য: ছবির quality">
+<p class="where">কোথায়: Live → camera বড় করুন → সূর্য button</p>
+<div class="side" style="--w:74mm"><div>
+<p>এগুলো camera-র নিজের ভেতরে save হয়। সব camera-য় সবগুলো থাকে না। যেটা নেই সেটা দেখাবে না।</p>
+<ul><li>{1} <b>HDR / WDR</b>: আকাশ বেশি উজ্জ্বল বা ছায়া বেশি অন্ধকার হলে চালু করুন।</li><li>{2} <b>উজ্জ্বলতা</b>।</li><li>{3} <b>রঙ</b>: কমালে ফ্যাকাশে, বাড়ালে গাঢ়।</li><li>{4} <b>Resolution</b>: পুরো ছবির size।</li><li>{5} <b>Bitrate</b>, kbps-এ: বেশি দিলে ছবি বেশি পরিষ্কার, তবে জায়গাও বেশি লাগে। Camera সর্বোচ্চ কত পারে তা নিচের লেখায় আছে।</li><li>{6} <b>Save</b> চাপুন। Live কয়েক সেকেন্ড থামতে পারে।</li></ul>
+<h2>বদলানো যাবে না লেখা এলে</h2>
+<ul><li><b>এই camera H.265 পাঠায়</b>: resolution আর bitrate camera-র নিজের app-এ বদলান।</li><li><b>এই camera ONVIF দিয়ে HDR / উজ্জ্বলতা বদলাতে দেয় না</b>: camera-র নিজের app ব্যবহার করুন।</li></ul>
+</div><shot img="picture" cap="ছবির quality"></div>
+<h2>Browser-এ MAX চলছে না</h2>
+<p>কিছু camera পুরো quality-র ছবি H.265-এ পাঠায়। Computer-এর অনেক browser সেটা চালাতে পারে না, তাই page SD দেখায় আর একবার জানিয়ে দেয়। Recording কিন্তু full quality-তেই হয়। সব জায়গায় MAX দেখতে camera-র নিজের app-এ <b>H.264</b> দিন।</p>
+<div class="tip">রাতে ছবি ঝাপসা? আগে lens মুছুন, আর দেখুন কাছের কোনো দেয়াল বা পাতায় camera-র light লেগে ফিরে আসছে কিনা।</div>
+</page>
+
+<page id="storage" title="Admin-এর জন্য: storage আর SSD">
+<div class="side" style="--w:70mm"><div>
+<h2>কত জায়গা খালি আছে</h2><p class="where">কোথায়: page-এর উপরে disk চিহ্নে চাপুন</p>
+<p>এখন কোথায় recording হচ্ছে আর কত জায়গা লেগেছে দেখাবে।</p>
+<h2>USB SSD লাগানো</h2>
+<ol><li>Server-এ SSD লাগান।</li><li>এক মিনিটের মধ্যে তাতে <b>CCTV</b> নামে folder হবে আর recording সেখানে যাবে।</li></ol>
+<p>কিছু format হয় না, SSD-র অন্য file-ও যেমন আছে তেমনই থাকে।</p>
+<h2>নিরাপদে খোলা</h2>
+<ol><li>Disk চিহ্ন, তারপর {1} <b>SSD eject করুন</b> চাপুন।</li><li>“এখন খুলে নিতে পারেন” লেখা আসার অপেক্ষা করুন।</li></ol>
+<p>Recording তখন SD card-এ চলতে থাকে। SSD না খুললে <b>আবার SSD ব্যবহার করুন</b> চেপে ফিরিয়ে আনা যায়।</p>
+<div class="warn">Eject না করে SSD টেনে খুলবেন না। শেষের recording নষ্ট হতে পারে।</div>
+</div><shot img="storage" cap="Storage"></div>
+<div class="side" style="--w:70mm"><div>
+<h2>সীমা ঠিক করা</h2><p class="where">কোথায়: Settings → Storage-এর সীমা</p>
+<ul><li>{1} SD card-এ কতটা জায়গা নেবে, যখন SSD নেই। এতে কত ঘণ্টার recording হবে তা নিচে লেখা থাকে।</li><li>{2} SSD-র CCTV folder সর্বোচ্চ কত বড় হবে।</li><li>{3} Google Drive-এ সর্বোচ্চ কতটা।</li><li>{4} Google Drive-এ clip কত দিন থাকবে।</li><li>{5} <b>Save</b> চাপুন।</li></ul>
+<p>সীমায় পৌঁছালে পুরোনো recording নিজে থেকেই মুছে যায়: আগে motion ছাড়াগুলো, তারপর সবচেয়ে পুরোনোগুলো।</p>
+<p>Computer-এ Docker দিয়ে চালালে SSD-র অংশ থাকে না। Install-এর সময় যে folder দিয়েছেন recording সেখানেই যায়।</p>
+</div><shot img="limits" cap="Storage-এর সীমা"></div>
+</page>
+
+<page id="drive" title="Admin-এর জন্য: Google Drive backup">
+<p>Motion-এর প্রতিটা মিনিট আপনার Google Drive-এ copy হয়। কেউ server নিয়ে গেলেও clip থেকে যাবে।</p>
+<div class="side" style="--w:74mm"><div>
+<h2>একবারই connect করতে হয়</h2><p class="where">কোথায়: Settings → Google Drive</p>
+<ol><li>{1} <b>Google দিয়ে connect</b> চাপুন।</li><li>{2} <b>Google দিয়ে login</b> চাপুন, account বেছে <b>Allow</b> দিন।</li><li>এরপর একটা page আসবে যেটা <b>খোলে না</b>। এটাই স্বাভাবিক।</li><li>সেই page-এর address bar থেকে <b>পুরো link</b> copy করুন।</li><li>{3} ফিরে এসে এখানে paste করুন।</li><li>{4} <b>Connect শেষ করুন</b> চাপুন।</li></ol>
+<p>System শুধু নিজের বানানো file দেখতে পারে, আপনার Drive-এর বাকি কিছু নয়। কাজটা computer-এ করা সবচেয়ে সহজ।</p>
+</div><shot img="drive-set" cap="Google Drive connect"></div>
+<div class="side" style="--w:74mm"><div>
+<h2>Drive-এ কী আছে দেখা</h2><p class="where">কোথায়: উপরে cloud চিহ্নে চাপুন</p>
+<ul><li>এখন কী করছে, আর কয়টা clip বাকি।</li><li>কতটা জায়গা লেগেছে, কোন camera-র কয়টা clip।</li><li>শেষে কোন clip-গুলো copy হয়েছে।</li></ul>
+<p>Google Drive-এ clip থাকে <b>CCTV</b> folder-এ, প্রতি camera আর দিনের আলাদা folder। এই app-এও চালানো যায়: Recording → <b>Drive</b> বাছুন।</p>
+<h2>জেনে রাখুন</h2>
+<ul><li>Free Google account-এ ১৫ GB থাকে, Gmail আর Photos-ও তার মধ্যেই। শুরুতে সীমা ১২ GB আর ৫ দিন ({p:storage})।</li><li>কেউ app-এ দেখার সময় copy ধীরে চলে, যাতে video না আটকায়।</li><li><b>Disconnect</b> দিলে copy থেমে যায়। Drive-এ থাকা clip মোছে না।</li></ul>
+</div><shot img="drive" cap="Google Drive-এ যা আছে"></div>
+</page>
+
+<page id="users" title="Admin-এর জন্য: পরিবারের login">
+<p class="where">কোথায়: Settings → Users</p>
+<div class="side" style="--w:66mm"><div>
+<p>সবাইকে আলাদা login দিন। তাহলে একজনেরটা বন্ধ করলে অন্যদের কিছু বদলাতে হবে না।</p>
+<ol><li>{1} Username: ছোট হাতের English অক্ষর বা সংখ্যা, মাঝে ফাঁকা নয়।</li><li>{2} Password: কমপক্ষে ৮ অক্ষর।</li><li>{3} <b>Viewer</b> শুধু দেখে। <b>Admin</b> সব বদলাতে পারে।</li><li>{4} যে camera দেখতে পারবে সেগুলোয় টিক দিন।</li><li>{5} Recording দেখতে পারবে? নিচেরটা: camera ঘোরাতে পারবে?</li><li>{6} দরকার হলে বাড়তি অনুমতি।</li><li>{7} <b>Save</b> চাপুন। তারপর তাঁকে তথ্য পাঠান ({p:share})।</li></ol>
+<table style="--c:46%"><tr><th>বাড়তি অনুমতি</th><th>কী পারবে</th></tr>
+<tr><td>Storage, Drive আর CPU-র অবস্থা</td><td>উপরের তিনটা চিহ্ন। শুধু দেখা।</td></tr>
+<tr><td>Picture আর motion sensitivity</td><td>নিজের camera-গুলোর জন্য বদলানো।</td></tr>
+<tr><td>Recording download</td><td>নিজের device-এ video রাখা।</td></tr>
+<tr><td>Recording মোছা</td><td>পুরোপুরি বিশ্বাস করেন এমন কাউকেই দিন।</td></tr></table>
+</div><shot img="user-form" cap="নতুন login"></div>
+<div class="side" style="--w:66mm"><div>
+<h2>Login বদলানো বা বাদ দেওয়া</h2>
+<ul><li>{1} <b>Edit</b>: camera বা অনুমতি বদলান। Password ফাঁকা রাখলে আগেরটাই থাকে।</li><li>{2} <b>Delete</b>: তিনি আর login করতে পারবেন না।</li></ul>
+<p>কেউ password ভুলে গেছেন? Edit চেপে নতুন একটা লিখে Save দিন। তাঁর সব device-এ আবার login করতে হবে।</p>
+</div><shot img="user-list" cap="সব login"></div>
+</page>
+
+<page id="share" title="Admin-এর জন্য: কাউকে access পাঠানো">
+<p class="where">কোথায়: Settings → Access পাঠান</p>
+<div class="side" style="--w:80mm"><div>
+<ol><li>{1} কাকে পাঠাবেন বাছুন।</li><li>{2} <b>Copy করুন</b> চাপুন।</li><li>WhatsApp বা SMS খুলে paste করে পাঠান।</li></ol>
+<p>লেখাটায় username, camera-র নাম, বাসার ঠিকানা, বাইরের ঠিকানা আর Android app-এর link থাকে।</p>
+<p><b>Password কখনো লেখায় থাকে না</b>। নতুন login বানানোর ঠিক পরে লেখার নিচে একবার দেখায়। Phone-এ বলুন বা আলাদা message-এ পাঠান।</p>
+<h2>যিনি পাবেন তিনি যা করবেন</h2>
+<ol><li>Link থেকে app install।</li><li>ঠিকানা দুটো লেখা।</li><li>Login।</li><li>চাইলে alert চালু করা ({p:alerts})।</li></ol>
+</div><shot img="share" cap="যে লেখাটা পাঠাবেন"></div>
+<h2>পাঠানোর আগে দেখে নিন</h2>
+<ul><li>লেখায় “যেকোনো জায়গা থেকে” ঠিকানা আছে তো? না থাকলে তিনি শুধু আপনার Wi-Fi-তে দেখতে পারবেন। পরের page দেখুন।</li><li>শুধু দরকারি camera-তেই টিক দিয়েছেন তো? ঘরের ভেতরের camera-র কথা ভাবুন।</li><li>Admin নয়, viewer দিয়েছেন তো?</li></ul>
+<div class="warn">নিজের admin login কাউকে দেবেন না। যার কাছে থাকবে তিনি recording মুছতে আর password বদলাতে পারবেন।</div>
+</page>
+
+<page id="internet" title="Admin-এর জন্য: বাইরে থেকে দেখা">
+<p>এর জন্য <b>Tailscale</b> লাগে, নিজের ব্যবহারে free। Real IP লাগে না, router-এ কোনো port-ও খুলতে হয় না।</p>
+<h2>Linux বা ছোট board-এর server</h2>
+<ol><li>Server-এ Tailscale install করে login করুন:
+<pre>curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up</pre></li>
+<li>বাইরের link চালু করুন:
+<pre>sudo cctv-funnel</pre></li>
+<li>একটা link দেখাবে, যেমন <code>https://cctv.example.ts.net:8443</code>। প্রথমবার Tailscale Funnel-এর অনুমতি চাইতে পারে: যে page দেখায় সেটা খুলে রাজি হোন।</li>
+<li>App-এ এই link-টা বাইরের ঠিকানা হিসেবে দিন ({p:install})। <b>Settings → System</b>-এ আর access পাঠানোর লেখাতেও এটা থাকবে।</li></ol>
+<p>আবার বন্ধ করতে: <code>sudo cctv-funnel off</code></p>
+<h2>Docker-এর server</h2>
+<ol><li>Computer-টাতেই Tailscale install করুন।</li><li>এটা চালান:
+<pre>tailscale funnel --bg --https=8443 http://127.0.0.1:8085</pre></li>
+<li>Link-টা <code>data/config/public_url</code> file-এ লিখে রাখুন, যাতে app সেটা দেখাতে আর পাঠাতে পারে।</li></ol>
+<h2>নিরাপদ রাখুন</h2>
+<ul><li>Link যার কাছে আছে সে login page দেখতে পায়, তাই লম্বা password দিন।</li><li>বাইরে থেকে ১০ বার ভুল password দিলে সেই login ১৫ মিনিট internet থেকে বন্ধ থাকে। বাসায় তখনো চলে।</li><li>Link-টা সবার সামনে post করবেন না।</li></ul>
+<div class="warn">Router-এ port 8085 কখনো internet-এর জন্য খুলবেন না। সেই সংযোগ encrypted হবে না।</div>
+</page>
+
+<page id="system" title="Admin-এর জন্য: নাম, update, health">
+<div class="side" style="--w:74mm"><div>
+<p class="where">কোথায়: Settings → System</p>
+<ul><li>{1} উপরে যে নাম দেখায়, যেমন বাসা বা দোকান। <b>Save</b> চাপুন।</li><li>{2} <b>Update দেখুন</b>: নতুন version থাকলে install করে। Page নিজেই আবার খোলে।</li><li>{3} <b>Auto update</b>: server প্রতি ১০ মিনিটে দেখে আর নিজেই update হয়। চালু রাখাই ভালো।</li><li>{4} বাইরের ঠিকানা, যদি চালু করা থাকে।</li></ul>
+<p>Update ঠিকমতো না হলে server নিজেই আগের version-এ ফিরে যায়। Setting আর recording-এ হাত পড়ে না।</p>
+<p>Docker হলে computer-এ এটা চালান:</p>
+<pre>git pull
+docker compose up -d --build</pre>
+</div><shot img="system" cap="System"></div>
+<h2>Page-এর উপরের তিনটা চিহ্ন</h2>
+<table style="--c:20%"><tr><th>চিহ্ন</th><th>মানে</th></tr>
+<tr><td>Disk</td><td>খালি জায়গা। হলুদ: প্রায় ভরা, অথবা SD card-এ record হচ্ছে। লাল: storage নেই।</td></tr>
+<tr><td>Cloud</td><td>Google Drive। সবুজ: সব copy হয়েছে। হলুদ: এখন copy হচ্ছে। লাল: সমস্যা, চেপে পড়ুন।</td></tr>
+<tr><td>Chip</td><td>Server কতটা ব্যস্ত আর কতটা গরম। কী নিয়ে ব্যস্ত তা জানতে চাপুন।</td></tr></table>
+<h2>কতটা স্বাভাবিক?</h2>
+<table style="--c:20%"><tr><th></th><th>ঠিক আছে</th></tr>
+<tr><td>Temperature</td><td>৭০ °C-এর নিচে। ৮০ °C হলে server-এ বাতাস বা fan দরকার।</td></tr>
+<tr><td>CPU</td><td>৭০%-এর নিচে। Clip তৈরির সময় অল্পক্ষণ বেশি হতে পারে।</td></tr>
+<tr><td>RAM</td><td>৮০%-এর নিচে।</td></tr></table>
+<div class="tip">Server নিজেকে নিজে ঠিক করে: কোনো অংশ থেমে গেলে আবার চালু হয়, camera আটকে গেলে আবার connect হয়।</div>
+</page>
+
+<page id="server" title="Admin-এর জন্য: নতুন server বসানো">
+<p>এটা একবারই করতে হয়। Server সবসময় চালু থাকবে, আর camera-র সাথে একই network-এ থাকবে।</p>
+<h2>ক. Raspberry Pi বা অন্য ছোট Linux board (recommended)</h2>
+<ol><li>Board-এ Debian, Ubuntu, Raspberry Pi OS বা Armbian install করুন।</li><li>এই লাইনগুলো চালান:
+<pre>sudo apt update && sudo apt install -y git
+sudo git clone https://github.com/shovon-mandal/home-cctv /opt/cctv-src
+sudo /opt/cctv-src/install.sh</pre></li>
+<li>প্রশ্নের উত্তর দিন: time zone, আর admin-এর নাম ও password।</li><li>শেষে ঠিকানা দেখাবে, যেমন <code>http://192.168.0.10:8085</code>।</li></ol>
+<h2>খ. Windows, Mac বা Docker আছে এমন computer</h2>
+<ol><li><b>Docker Desktop</b> install করে চালু করুন।</li><li>Project-টা নামিয়ে setting-এর file বানান:
+<pre>git clone https://github.com/shovon-mandal/home-cctv
+cd home-cctv
+cp .env.example .env</pre></li>
+<li><code>.env</code> খুলে time zone দিন, যেমন <code>TZ=Asia/Dhaka</code>। Recording কোন folder-এ যাবে তাও দেওয়া যায়।</li><li>চালু করুন:
+<pre>docker compose up -d --build</pre></li>
+<li><code>http://localhost:8085</code> খুলে admin account বানান।</li></ol>
+<h2>তারপর এই ক্রমে</h2>
+<ol><li>Router-এ server-এর IP fixed করুন।</li><li>Camera যোগ করুন ({p:add-camera})।</li><li>SSD লাগান ({p:storage})।</li><li>Google Drive connect করুন ({p:drive})।</li><li>বাইরে থেকে দেখার ব্যবস্থা করুন ({p:internet})।</li><li>পরিবারের login বানান ({p:users})।</li></ol>
+<div class="tip">Server আর Wi-Fi router একটা ছোট UPS-এ রাখুন। তাহলে বিদ্যুৎ গেলেও কিছুক্ষণ recording চলবে।</div>
+</page>
+
+<page id="problems" title="কিছু একটা কাজ করছে না">
+<table style="--c:36%"><tr><th>সমস্যা</th><th>যা করে দেখবেন</th></tr>
+<tr><td>App বলছে CCTV server পাওয়া যাচ্ছে না</td><td>বাসায়: নিজের Wi-Fi-তে আছেন তো, server চালু তো? বাইরে: internet আছে তো, বাইরের ঠিকানা দেওয়া আছে তো ({p:install})?</td></tr>
+<tr><td>বাসায় চলে, বাইরে চলে না</td><td>বাইরের ঠিকানা নেই বা ভুল, অথবা server-এর Tailscale বন্ধ ({p:internet})।</td></tr>
+<tr><td>একটা camera-য় “Camera পাওয়া যাচ্ছে না”</td><td>Camera-র নিজের app-এ বিদ্যুৎ আর Wi-Fi দেখুন। IP বদলে গেলে Settings-এ ঠিক করুন ({p:add-camera})।</td></tr>
+<tr><td>সব camera-য় “connect হচ্ছে…”</td><td>Internet ধীর, অথবা router এইমাত্র চালু হয়েছে। এক মিনিট অপেক্ষা করুন। Camera SD-তে রাখুন।</td></tr>
+<tr><td>Live থেমে থেমে চলছে</td><td>SD দিন। যেগুলো লাগছে না সেই camera লুকান। Camera router-এর কাছে আনুন।</td></tr>
+<tr><td>Recording আটকে আটকে চলে</td><td>Video-র নিচে <b>HD</b> বদলে <b>SD</b> করুন ({p:timeline})।</td></tr>
+<tr><td>শব্দ নেই</td><td>Camera-র speaker চিহ্নে চাপুন। Camera-য় mic থাকতে হবে, আর তার setting-এ শব্দে টিক থাকতে হবে।</td></tr>
+<tr><td>“record হচ্ছে না” দেখাচ্ছে</td><td>Storage দেখুন: জায়গা আছে তো, SSD লাগানো তো? তারপর Settings-এ camera-টা Test করুন।</td></tr>
+<tr><td>পুরোনো একটা দিন নেই</td><td>Storage ভরে গিয়েছিল। <b>Drive</b>-এ দেখুন, অথবা বড় SSD দিন আর সীমা বাড়ান ({p:storage})।</td></tr>
+<tr><td>Alert আসছে না</td><td>{p:alert-help} দেখুন।</td></tr>
+<tr><td>Password ভুলে গেছি</td><td>Admin নতুন একটা দেবেন ({p:users})। Admin-এর password ভুলে গেলে server-এ: <code>sudo cctv-user passwd admin</code></td></tr>
+<tr><td>“অনেকবার ভুল হয়েছে”</td><td>১০ মিনিট পর আবার চেষ্টা করুন।</td></tr>
+<tr><td>Recording-এর সময় ভুল</td><td>Server-এর time zone ভুল। Linux: <code>sudo timedatectl set-timezone Asia/Dhaka</code>। Docker: <code>.env</code>-এর <code>TZ</code>।</td></tr></table>
+<h2>Server-এ পুরো পরীক্ষা</h2>
+<p>এটা সবকিছু (service, network, camera, storage, Drive) দেখে কোথায় সমস্যা তা জানায়:</p>
+<pre>sudo cctv-status                             # Linux
+docker compose exec cctv cctv-status         # Docker</pre>
+<h2>কিছুতেই কাজ না হলে</h2>
+<p>Server বন্ধ করে আবার চালু করুন, তিন মিনিট অপেক্ষা করে app খুলুন। Recording থেকে যায়।</p>
+</page>

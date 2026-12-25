@@ -1,0 +1,493 @@
+<page id="cover" title="Home CCTV">
+<h1>Home CCTV</h1>
+<p class="sub">Your own cameras, on your own server, on your phone</p>
+<div class="side" style="--w:62mm"><div>
+<p><b>Home CCTV</b> brings cameras of any brand together on one screen. The recordings stay in your home, on your own small computer. There is no monthly fee.</p>
+<ul><li>Live view of every camera, with sound</li><li>Recording day and night, and a list of every motion</li><li>An alert on your phone when a camera sees motion</li><li>Motion clips copied to Google Drive</li><li>A login for each family member, with only the cameras you choose</li></ul>
+<p>The first part of this guide is for everyone who watches. The pages from <b>“For the admin”</b> on are for the person who looks after the system.</p>
+<p>Guide of {date}</p>
+</div><shot img="live" cap=""></div>
+<div class="get">{qr}<div><h2>Get the Android app</h2>
+<p>Scan the QR code with your phone camera, or tap the button. This link always downloads the newest version.</p>
+<a class="btn" href="{apk}">Download APK</a><br><a href="{apk}">{apk}</a></div></div>
+</page>
+
+<page id="index" title="Find what you need">
+<h2>What do you want to do? (tap to go to the page)</h2>
+<div class="tiles">
+<a href="#events">See what happened today</a><a href="#play">Watch an old recording</a><a href="#alerts">Get alerts on my phone</a>
+<a href="#save">Save or download a video</a><a href="#internet">Watch from outside home</a><a href="#add-camera">Add a camera</a>
+<a href="#users">Give a family member a login</a><a href="#sens">Too many or too few alerts</a><a href="#problems">Something is not working</a>
+</div>
+<h2>Index</h2>
+<div class="toc">
+<toc title="Getting started" ids="basics,install,login"><toc title="Watching live" ids="live,one,layout">
+<toc title="Looking back" ids="events,play,timeline,save"><toc title="Alerts and account" ids="alerts,alert-help,account">
+<toc title="For the admin: cameras" ids="add-camera,camera-pass,recording,sens,picture"><toc title="For the admin: storage and people" ids="storage,drive,users,share,internet">
+<toc title="For the admin: the system" ids="system,server"><toc title="Help" ids="problems">
+</div>
+<h2>How to read this guide</h2>
+<p>Tap any line in the index to go to that page. Tap <b>☰ Index</b> at the top of a page, or <b>← Index</b> at the bottom, to come back here.</p>
+<p>A red number on a picture is the same number as in the text: {1} means the place marked 1 in the picture. <b>Where</b> tells you which screen to open.</p>
+<div class="tip">The camera pictures are drawings, and all names, addresses and numbers are samples. The app speaks English and Bangla: the small <b>বাং / EN</b> button at the top switches it.</div>
+</page>
+
+<page id="basics" title="How it works">
+<p>There are three parts. All of them stay in your home, and the phone only watches.</p>
+<div class="flow"><div><b>Cameras</b>Any brand with RTSP or ONVIF</div>→<div><b>CCTV server</b>A small computer that is always on. It records and finds motion</div>→<div><b>Phone or PC</b>The Android app, or any browser</div></div>
+<p>The cameras' own apps keep working beside this one.</p>
+<h2>Two kinds of login</h2>
+<table><tr><th>Role</th><th>What they can do</th></tr>
+<tr><td>Admin</td><td>Everything: all cameras, all recordings, all settings, and other people's logins.</td></tr>
+<tr><td>Viewer</td><td>Watch live view and recordings of the cameras the admin ticked. The <b>Settings</b> tab is not shown. The admin can allow more, such as downloading or moving a camera ({p:users}).</td></tr></table>
+<p>If a button in this guide is missing on your phone, your login probably has no permission for it. Ask the admin.</p>
+<h2>Words used in this guide</h2>
+<table><tr><th>Word</th><th>Meaning</th></tr>
+<tr><td>Event / Motion</td><td>Something moved in front of a camera. The system notes the time and takes a picture.</td></tr>
+<tr><td>SD and MAX</td><td>In live view: SD is a light picture for slow internet, MAX is the camera's full quality.</td></tr>
+<tr><td>SSD</td><td>A USB disk plugged into the server, where recordings are kept.</td></tr>
+<tr><td>SD card</td><td>The server's own memory card. Used for recording when no SSD is plugged in.</td></tr>
+<tr><td>PTZ</td><td>A camera that can turn left, right, up and down.</td></tr>
+<tr><td>Home address</td><td>Works only on your home Wi-Fi, for example <code>192.168.0.10</code>.</td></tr>
+<tr><td>Outside address</td><td>A link that works anywhere, for example <code>https://cctv.example.ts.net:8443</code>.</td></tr></table>
+</page>
+
+<page id="install" title="Install the Android app">
+<div class="side"><div>
+<h2>Install</h2>
+<ol><li>Scan the QR code on the <a href="#cover">first page</a>, or tap <a href="{apk}">Download APK</a>.</li><li>Open the downloaded file <b>HomeCCTV.apk</b>.</li><li>If the phone does not allow it, tap <b>Settings</b>, turn on <b>Allow from this source</b> and go back. The phone asks because the app is not on the Play Store.</li><li>Tap <b>Install</b>, then <b>Open</b>.</li></ol>
+<h2>Enter the server address</h2>
+<p>This screen opens by itself the first time. The admin can send you both addresses ({p:share}).</p>
+<ol><li>{1} changes the language of this screen.</li><li>{2} Type the <b>home address</b>. The number alone is enough.</li><li>{3} Type the <b>outside address</b>, if you have one. Without it the app works only at home.</li><li>{4} Tap <b>Save</b>. The app checks the addresses and opens.</li></ol>
+<p>After that the app chooses by itself: the home address on your Wi-Fi, the other one outside.</p>
+<h2>Change the address later</h2>
+<p>Tap your letter at the top → <b>Server address (app)</b>.</p>
+</div><shot img="address" cap="The first screen of the app"></div>
+<h2>Update the app</h2>
+<p>Download the APK again from the same link and install it over the old one. Your addresses and login stay. Most new features come from the server and need no new APK.</p>
+<h2>iPhone or computer</h2>
+<p>No app is needed. Open the home address with <code>:8085</code> at the end (for example <code>http://192.168.0.10:8085</code>), or the outside address, in a browser. Alerts while the app is closed work only in the Android app.</p>
+<div class="warn">Download the APK only from the link or QR code in this guide, not from a file someone sends you.</div>
+</page>
+
+<page id="login" title="Log in and look around">
+<div class="cols"><div>
+<h2>Log in</h2>
+<ol><li>{1} Type your username.</li><li>{2} Type your password.</li><li>{3} Tap <b>Log in</b>.</li></ol>
+<p>{4} switches between English and Bangla.</p>
+<p>The phone remembers you for 30 days. After 5 wrong tries you have to wait 10 minutes.</p>
+<div class="tip">The very first time, on a new server, this page asks you to create the <b>admin</b> account. Choose a password of at least 8 characters.</div>
+<shot img="login" cap="Login page">
+</div><div>
+<h2>The main screen</h2>
+<ul><li>{1} <b>Live</b>: the cameras now.</li><li>{2} <b>Events</b>: every motion, as pictures.</li><li>{3} <b>Recordings</b>: go back in time.</li><li>{4} <b>Settings</b>: only for the admin.</li><li>{5} Your account: guide, password, log out.</li><li>{6} Show or hide a camera.</li><li>{7} Status of the storage. Beside it: Google Drive, and how busy the server is. Green is good.</li></ul>
+<div style="width:62mm;margin:0 auto"><shot img="live" cap="Main screen on a phone"></div>
+</div></div>
+</page>
+
+<page id="live" title="Live view">
+<p class="where">Where: Live tab</p>
+<h2>The row of buttons above the cameras</h2>
+<div class="mid"><shot img="live-bar" cap="Top of the Live page"></div>
+<table><tr><th>Button</th><th>What it does</th></tr>
+<tr><td>{1} Bell</td><td>Alerts on this phone. Only in the Android app ({p:alerts}).</td></tr>
+<tr><td>{2} Lightning</td><td>Shows or hides <b>Recent activity</b>, the strip with the latest motion.</td></tr>
+<tr><td>{3} Auto, 1, 2×2</td><td>How many cameras side by side. <b>Auto</b> chooses for you.</td></tr>
+<tr><td>{4} Tour</td><td>Shows each camera large in turn, changing every 10 seconds. Tap again to stop.</td></tr>
+<tr><td>{5} Wall</td><td>All cameras in full screen.</td></tr></table>
+<h2>Show only some cameras</h2>
+<p>The names above this row are switches. Turn a camera off to hide it here and save internet. It <b>keeps recording</b>. This choice is only for your phone.</p>
+<h2>What you see on a camera</h2>
+<ul><li>A <b>green dot</b> and <b>LIVE</b>: the camera is working. Yellow: connecting. Red: a problem.</li><li>A <b>Motion</b> mark appears while the camera sees movement.</li><li>The date and time are at the bottom right.</li></ul>
+<h2>Recent activity</h2>
+<p>The latest motion of all cameras today, newest first. Tap a picture to play that moment. <b>See all</b> at the end opens the Events page.</p>
+<div class="tip">Live view stops when you leave the page or lock the phone, so it does not use data in the background. Recording on the server goes on.</div>
+</page>
+
+<page id="one" title="One camera, large">
+<p>Tap a camera to make it large. Tap again, or use the phone's Back button, to see all cameras again. Tap twice quickly for full screen.</p>
+<div class="mid" style="--w:104mm"><shot img="one" cap="One camera with all its buttons"></div>
+<table style="--c:26%"><tr><th>Button</th><th>What it does</th></tr>
+<tr><td>{1} Sound</td><td>Listen to the camera. It starts silent.</td></tr>
+<tr><td>{2} Pan / tilt</td><td>Turn the camera. Only on cameras that can turn.</td></tr>
+<tr><td>{3} Motion sensitivity</td><td>How small a movement counts ({p:sens}).</td></tr>
+<tr><td>{4} Picture quality</td><td>Brightness, color, resolution ({p:picture}).</td></tr>
+<tr><td>{5} Recordings</td><td>Opens the recordings of this camera.</td></tr>
+<tr><td>{6} Snapshot</td><td>Saves this picture, with name and time on it ({p:save}).</td></tr>
+<tr><td>{7} SD / MAX</td><td>SD is light and quick. Tap for the camera's full quality.</td></tr>
+<tr><td>{8} Turn</td><td>Shows the picture sideways, to fill an upright phone.</td></tr>
+<tr><td>{9} Full screen</td><td>Only this camera on the whole screen.</td></tr></table>
+<div class="side" style="--w:70mm"><div>
+<h2>Turn the camera (PTZ)</h2>
+<ol><li>Tap the four-arrow button.</li><li>Hold one of the arrows {1}. The camera turns until you let go.</li><li>Tap the four-arrow button again to hide the arrows.</li></ol>
+<h2>Zoom</h2>
+<p>Spread two fingers on the picture, or turn the mouse wheel. Drag to move around. Tap the small <b>2.0× ✕</b> mark to go back.</p>
+</div><shot img="ptz" cap="Arrows for turning"></div>
+</page>
+
+<page id="layout" title="On a computer or TV">
+<p>Open the same address in a browser. Everything is the same, with more room.</p>
+<div class="mid" style="--w:166mm"><shot img="pc" cap="Live page on a computer"></div>
+<ul><li>{1} The four pages.</li><li>{2} System status: storage, Google Drive, processor and temperature.</li><li>{3} Show or hide a camera.</li><li>{4} Recent activity.</li><li>{5} Layout, tour and wall. A computer also offers 3×3 and 4×4.</li><li>{6} The camera's buttons. Here they show without making it large.</li></ul>
+<h2>Keyboard shortcuts</h2>
+<div class="cols"><table><tr><th>Key</th><th>Live</th></tr><tr><td>1 2 3 4</td><td>Live, Events, Recordings, Settings</td></tr><tr><td>F</td><td>All cameras in full screen</td></tr><tr><td>T</td><td>Camera tour on or off</td></tr><tr><td>Esc</td><td>Back to all cameras</td></tr><tr><td>S</td><td>Snapshot of the large camera</td></tr></table>
+<table><tr><th>Key</th><th>Recordings</th></tr><tr><td>Space</td><td>Play or pause</td></tr><tr><td>← →</td><td>10 seconds back or forward</td></tr><tr><td>, .</td><td>Previous or next motion</td></tr><tr><td>S</td><td>Snapshot</td></tr><tr><td>?</td><td>Show this list</td></tr></table></div>
+<h2>Sound when there is motion</h2>
+<p>In a browser: your name at the bottom left → <b>Motion alerts</b>. A sound plays when a camera sees motion, while this page is open.</p>
+<div class="tip">For a TV or a spare tablet: open the page, press F, and leave it on. Use the tour if the screen is small.</div>
+</page>
+
+<page id="events" title="Events: what happened today">
+<p class="where">Where: Events tab</p>
+<div class="side"><div>
+<p>Every motion from every camera is here with a picture, newest first. This is the quickest way to see what happened while you were away.</p>
+<ol><li>{1} Choose which cameras to include. The small number is how many events that camera had.</li><li>{2} Choose the day. The button beside it loads the list again.</li><li>{3} The chart shows how many events each hour had. Tap a bar to see only that hour. Tap it again for the whole day.</li><li>{4} Or choose the hour here. <b>All hours</b> shows everything.</li><li>{5} <b>Saved moments</b>: the moments you marked with a star ({p:save}). Tap to open the list.</li><li>{6} Tap a picture to play that moment.</li></ol>
+<p>Under each picture is the time it started and how long it lasted. <b>LIVE</b> on a picture means the motion is still going on.</p>
+<h2>Useful to know</h2>
+<ul><li>The list for today refreshes by itself every minute.</li><li><b>Busiest hour</b> tells you when there was the most movement.</li><li>If leaves, insects or shadows fill the list, lower the sensitivity of that camera ({p:sens}).</li></ul>
+<div class="tip">Someone rang at noon and you missed it? Choose the day, tap the bar at 12 PM, and look at the pictures of the gate camera.</div>
+</div><shot img="events" cap="Events page"></div>
+</page>
+
+<page id="play" title="Play a recording">
+<p class="where">Where: Recordings tab</p>
+<div class="side" style="--w:74mm"><div>
+<ol><li>{1} Choose the camera.</li><li>{2} Choose the day. The arrows go one day back or forward.</li><li>Tap ▶ on the video.</li></ol>
+<p>The page opens at the last motion of that day. When one minute ends, the next one starts by itself.</p>
+<ul><li>{3} Full screen.</li><li>{4} {5} The minute before, the minute after.</li><li>The large time under the video is the real time of the picture, not the length of the video.</li></ul>
+<h2>Where the video comes from</h2>
+<p>{6} appears when recordings are in more than one place:</p>
+<ul><li><b>SSD</b>: the disk on the server.</li><li><b>SD</b>: the server's memory card, used when no SSD was plugged in.</li><li><b>Drive</b>: motion clips in Google Drive. They start a little more slowly.</li></ul>
+<p>If a day is missing in one place, look in another.</p>
+</div><shot img="play" cap="The player"></div>
+<h2>How far back can I go?</h2>
+<p>Until the storage is full. Then the oldest minutes <b>without</b> motion are deleted first, so motion stays longer. The day list shows every day that still exists.</p>
+<h2>Zoom into a recording</h2>
+<p>Spread two fingers on the video, or use the mouse wheel. This also works in full screen, and helps to see a face or a number plate.</p>
+</page>
+
+<page id="timeline" title="Find the right moment">
+<p class="where">Where: Recordings tab, under the video</p>
+<div class="side" style="--w:78mm"><div>
+<ol><li>{1} <b>Speed</b>: from 0.5 to 16 times.</li><li>{2} <b>HD / SD</b>: HD is full quality. SD plays a small copy that runs smoothly on slow internet.</li><li>{3} <b>Motion</b>: jump to the previous motion. The button beside it goes to the next.</li><li>{4} <b>+</b> and <b>−</b> zoom the time bar in and out. <b>⌖</b> brings the playing moment to the middle.</li><li>{5} Type a time to go straight there.</li><li>{6} <b>The time bar</b>: the whole day from midnight to midnight. Tap anywhere to play from there. Drag to move it, spread two fingers to zoom.</li><li>{7} Choose an hour.</li><li>{8} One picture for each minute of that hour. Tap to play. A red frame means there was motion.</li></ol>
+</div><shot img="timeline" cap="Time bar, hours and minutes"></div>
+<h2>Colors on the time bar</h2>
+<table><tr><th>Color</th><th>Meaning</th></tr>
+<tr><td>Grey</td><td>Recorded, in the small size.</td></tr><tr><td>Green</td><td>Recorded in full quality.</td></tr><tr><td>Red</td><td>Motion.</td></tr><tr><td>Blue line</td><td>What is playing now.</td></tr><tr><td>Empty</td><td>No recording: the camera or the server was off.</td></tr></table>
+<h2>All motion of the day</h2>
+<p>Below the minutes, or on the right on a computer, is the list <b>Motion events</b> for this camera. Tap one to play it from 3 seconds before it started.</p>
+<div class="tip">To check a whole night quickly: tap <b>Motion ⏭</b> again and again. You see only the moments when something moved.</div>
+</page>
+
+<page id="save" title="Save, download, share">
+<p class="where">Where: Recordings tab, under the video</p>
+<div class="mid" style="--w:108mm"><shot img="rec-tools" cap="Buttons under the player"></div>
+<table style="--c:24%"><tr><th>Button</th><th>What it does</th></tr>
+<tr><td>{1} Snapshot</td><td>Saves the picture you see now, with the camera's name and time. Works in a browser. In the Android app the picture is not saved yet, so take a normal screenshot of the phone instead.</td></tr>
+<tr><td>{2} Save</td><td>Marks this moment with a star, so you can find it again. It does not make a copy.</td></tr>
+<tr><td>{3} Download</td><td>Downloads the piece that is playing. On the phone it is in <b>Downloads</b>, with a name that starts with CCTV.</td></tr>
+<tr><td>{4} Delete</td><td>Deletes this piece for good. It asks first.</td></tr></table>
+<div class="cols"><div>
+<h2>Download a longer part as one video</h2>
+<ol><li>Tap <b>Download a time range as one video</b>.</li><li>{1} {2} Choose the start and end.</li><li>{3} Choose the quality. <b>Best available</b> suits most cases.</li><li>{4} Tap <b>Download</b>. A long part takes a while to begin.</li></ol>
+<shot img="range" cap="Time range">
+</div><div>
+<h2>Mark a moment with a star</h2>
+<ol><li>Stop at the moment and tap <b>Save</b>.</li><li>{1} Write a note if you like.</li><li>{2} Tap <b>Save</b>.</li></ol>
+<p>Find it under <b>Events → Saved moments</b>. Tap to play, ✕ to remove the mark.</p>
+<shot img="star" cap="Note for a saved moment">
+</div></div>
+<div class="warn">A star does not protect the video. When the storage is full, old recordings are deleted, starred ones too. <b>Download</b> what you must keep, for example for the police. A viewer sees Download and Delete only if the admin allowed it.</div>
+</page>
+
+<page id="alerts" title="Alerts on your phone">
+<p class="where">Where: Live tab → bell. Only in the Android app</p>
+<div class="side" style="--w:72mm"><div>
+<h2>Turn them on</h2>
+<ol><li>Tap the <b>bell</b> above the cameras.</li><li>{1} Turn on <b>Alerts on this phone</b>.</li><li>When Android asks, tap <b>Allow</b> for notifications.</li><li>If a yellow line about the background appears, tap <b>Allow</b> there too.</li><li>{6} Tap <b>Send a test</b>. An alert should come within a few seconds.</li></ol>
+<p>Under the switch it should say <b>Connected to the CCTV server</b>.</p>
+<h2>Choose what you want</h2>
+<ul><li>{2} Which cameras may alert you.</li><li>{3} How long to wait before the next alert of the same camera. 5 minutes at first.</li><li>{4} All day, or only between two times, for example at night.</li><li>{5} Vibration and sound.</li></ul>
+<p>These choices are only for this phone. Everyone in the family can choose their own.</p>
+</div><shot img="alerts" cap="Phone alerts"></div>
+<h2>When an alert comes</h2>
+<p>You see the camera's name and a picture. Tap it: the app opens that camera live, or its recording if the alert is older than two minutes.</p>
+<p>If the phone had no internet for a while, you get one quiet line per camera afterwards, saying how many motions you missed.</p>
+<h2>The quiet notification that stays</h2>
+<p><b>Watching your cameras</b> stays in the notification list while alerts are on. Android requires it, because the app keeps a connection to your server. It makes no sound.</p>
+<div class="tip">Alerts come straight from your own server. No Google service or other company sees them. To get them outside home, the app needs the outside address too ({p:install}).</div>
+</page>
+
+<page id="alert-help" title="If alerts do not come">
+<p>Open the bell first and read the line under <b>Alerts on this phone</b>.</p>
+<table style="--c:42%"><tr><th>It says</th><th>What to do</th></tr>
+<tr><td>Connected to the CCTV server</td><td>The connection is good. Tap <b>Send a test</b>. If the test comes but motion does not, check the ticked cameras, the hours and the waiting time.</td></tr>
+<tr><td>Can't reach the CCTV server, trying again</td><td>The phone has no internet, or the server is off. Outside home, check that the outside address is entered.</td></tr>
+<tr><td>Login needed: turn it off and on again</td><td>This happens after you log out or change the password. Turn the switch off and on.</td></tr>
+<tr><td>Android stopped it: allow it below, then open the app again</td><td>Tap <b>Allow</b> beside the yellow line, close the app and open it again.</td></tr>
+<tr><td>No server address yet</td><td>Enter the address: your letter at the top → <b>Server address (app)</b>.</td></tr>
+<tr><td>This version of the app can't show alerts yet</td><td>Tap <b>Download the new app</b> and install it over the old one.</td></tr></table>
+<h2>Phones that close apps to save battery</h2>
+<p>Many phones (Xiaomi, Redmi, Oppo, Realme, Vivo, Infinix, Tecno, Samsung and others) stop apps in the background. In the phone's own settings, for the app <b>Home CCTV</b>:</p>
+<ol><li>Battery: choose <b>Unrestricted</b> or <b>No restrictions</b>.</li><li>Turn on <b>Autostart</b>, if your phone has it.</li><li>In the list of recent apps, lock the app if you can, so “clear all” does not close it.</li></ol>
+<p>The names differ a little from phone to phone.</p>
+<h2>Too many alerts</h2>
+<ul><li>Make the waiting time longer, for example 15 or 30 minutes.</li><li>Untick cameras that face a busy street.</li><li>Ask the admin to lower the sensitivity of that camera ({p:sens}).</li></ul>
+<h2>Turn alerts off</h2>
+<p>Bell → turn off <b>Alerts on this phone</b>. Logging out turns them off too.</p>
+</page>
+
+<page id="account" title="Your account, language and this guide">
+<p class="where">Where: tap your letter at the top right (on a computer: your name at the bottom left)</p>
+<div class="side"><div>
+<ul><li>{1} <b>User guide</b>: this guide, in Bangla or English.</li><li>{2} <b>Server address (app)</b>: change the addresses. Only in the Android app.</li><li>{3} <b>Update now</b>: a new version for the server. Only for the admin.</li><li>{4} <b>Theme</b>: automatic like the phone, light or dark.</li><li>{5} <b>Phone alerts</b>: the same as the bell.</li><li>{6} <b>Change password</b>: type the old one, then a new one with at least 8 characters.</li><li>{7} <b>Log out</b>. Alerts on this phone stop too.</li></ul>
+<p>The buttons beside your letter change the theme and the language at once.</p>
+<div class="tip">Lost your phone? Change your password from another device. The lost phone is then logged out.</div>
+</div><shot img="menu" cap="The account menu"></div>
+<h2>Read this guide in the app</h2>
+<div class="side"><div>
+<p>The admin also finds it at the very top of <b>Settings</b>. While it opens, a percentage shows how much is loaded.</p>
+<ul><li>{1} Go to the index.</li><li>{2} {3} Smaller or bigger.</li><li>{4} Download the PDF to your phone.</li><li>{5} Close. The phone's Back button does the same.</li></ul>
+<p>Lines in the index and all links in the text can be tapped. The app always opens the newest guide from the internet. Without internet it shows the copy on your server.</p>
+</div><shot img="guide" cap="The guide is opening"></div>
+</page>
+
+<page id="add-camera" title="For the admin: add a camera">
+<p class="where">Where: Settings → Cameras</p>
+<div class="side" style="--w:54mm"><div>
+<h2>Before you start</h2>
+<ul><li>Connect the camera to your home Wi-Fi with its own app.</li><li>Give the camera a fixed IP address in your router, so it does not change.</li><li>Have its password ready. It is often <b>not</b> the password of the camera's app ({p:camera-pass}).</li></ul>
+<h2>Add it</h2>
+<ol><li>{1} Give it a name, for example Front gate.</li><li>{2} Tap <b>Scan my network for cameras</b>, then <b>Scan</b>, and choose your camera. Or type its address in {4}.</li><li>{3} Choose the brand. The port, username and paths are filled in. A yellow line tells you which password is needed.</li><li>{5} Type the password.</li><li>{6} Only if the brand is not in the list, or the test fails: tap <b>Find stream paths via ONVIF</b>.</li><li>{7} Choose how to record ({p:recording}).</li><li>{8} Tick <b>Sound</b> if it has a microphone, and <b>Pan/tilt</b> if it can turn.</li><li>{9} Tap <b>Test</b>. Wait for the green ✅ lines.</li><li>{10} Tap <b>Save</b>. The camera appears within seconds.</li></ol>
+<h2>Change or remove a camera</h2>
+<p>Tap <b>Edit</b> {1} beside the camera, change it and tap <b>Save</b>. Leave the password empty to keep the old one. <b>Delete</b> removes the camera, but its recordings stay.</p>
+<div class="mid" style="--w:54mm"><shot img="cam-list" cap="Your cameras. “recording” means all is well"></div>
+<div class="tip">To stop a camera for a while, untick <b>Enabled</b> instead of deleting it.</div>
+</div><shot img="cam-form" cap="The form for a camera"></div>
+</page>
+
+<page id="camera-pass" title="For the admin: which password for which brand">
+<p>Most cameras need a separate password for RTSP or ONVIF. This is where to find it.</p>
+<table style="--c:27%"><tr><th>Brand</th><th>Password and what to turn on</th></tr>
+<tr><td>Hikvision, HiWatch, Annke</td><td>The password set when the camera was first activated.</td></tr>
+<tr><td>EZVIZ</td><td>The 6-letter verification code on the sticker. In the EZVIZ app turn RTSP on (LAN Live View / Local Service Settings) and Image Encryption off.</td></tr>
+<tr><td>Dahua, Amcrest, Lorex</td><td>The login of the camera's web page or app.</td></tr>
+<tr><td>Imou</td><td>The Safety Code on the sticker. In the Imou app turn Video Encryption off.</td></tr>
+<tr><td>Reolink</td><td>Turn RTSP on in the app: Network → Advanced → Server/Port settings. Battery models have no RTSP.</td></tr>
+<tr><td>TP-Link Tapo</td><td>In the Tapo app make a Camera Account: Settings → Advanced Settings → Camera Account. Use that login.</td></tr>
+<tr><td>Meari, CloudEdge</td><td>In the app turn ONVIF on (Settings → Onvif Settings) and set its password. Then use Find stream paths via ONVIF.</td></tr>
+<tr><td>V380</td><td>Turn ONVIF on in the app. The password is the device password.</td></tr>
+<tr><td>Yoosee</td><td>Set the RTSP / NVR password in the app.</td></tr>
+<tr><td>ICSee, XMEye</td><td>User admin with an empty password at first. Set one in the app.</td></tr>
+<tr><td>Any other brand</td><td>Choose <b>Any ONVIF camera</b>, type address, user and password, and tap Find stream paths via ONVIF.</td></tr></table>
+<p>More brands and details: <a href="https://github.com/shovon-mandal/home-cctv/blob/main/docs/CAMERAS.md">camera guide on GitHub</a>.</p>
+<h2>If the test fails</h2>
+<table style="--c:42%"><tr><th>The test says</th><th>What to do</th></tr>
+<tr><td>Wrong username/password</td><td>Use the password from the table above, not the one of the camera's app.</td></tr>
+<tr><td>Wrong path</td><td>Choose the brand again, or use Find stream paths via ONVIF.</td></tr>
+<tr><td>Port closed</td><td>RTSP is off in the camera's app, or the camera uses another port.</td></tr>
+<tr><td>Camera answers but the video can't be read</td><td>Turn off video or image encryption in the camera's app.</td></tr>
+<tr><td>Camera not reachable</td><td>The address is wrong, or the camera is on another network, such as a guest Wi-Fi.</td></tr></table>
+<div class="warn">Ring, Arlo, Nest, Blink, most Xiaomi and most battery cameras work only with their own cloud. They cannot be added directly.</div>
+</page>
+
+<page id="recording" title="For the admin: how to record">
+<p class="where">Where: Settings → Cameras → Edit → Recording</p>
+<table style="--c:36%"><tr><th>Choice</th><th>What is recorded</th></tr>
+<tr><td>Smart (recommended)</td><td>Day and night in a small size, plus full quality for every minute with motion. Saves much space, and nothing is missed.</td></tr>
+<tr><td>24/7 full quality</td><td>Everything in full quality. Uses the most space.</td></tr>
+<tr><td>Only when motion</td><td>Full quality, only minutes with motion. Uses the least space.</td></tr>
+<tr><td>Off (live only)</td><td>Nothing. You can only watch live.</td></tr></table>
+<p><b>Recording quality</b> chooses which picture counts as full: <b>Full (main)</b>, or <b>Low (sub)</b> to save space.</p>
+<h2>Which one for which camera?</h2>
+<ul><li>Gate, door, garage: <b>Smart</b>.</li><li>A shop counter where every moment matters: <b>24/7 full quality</b>, with an SSD.</li><li>A room where little happens: <b>Only when motion</b>.</li><li>A baby or a pet you only want to look at: <b>Off</b>.</li></ul>
+<h2>Is it really recording?</h2>
+<p>In <b>Settings → Cameras</b> each camera shows <b>● recording</b>. The card <b>System health</b> shows the same for every stream, with the state of the server.</p>
+<div class="mid" style="--w:74mm"><shot img="health" cap="System health in Settings"></div>
+<div class="tip">Recording is cut into 1-minute files. If the power goes, you lose at most the last minute.</div>
+</page>
+
+<page id="sens" title="For the admin: motion sensitivity">
+<p class="where">Where: Live → make the camera large → target button</p>
+<div class="side" style="--w:80mm"><div>
+<p>This decides what counts as an event, and so also which alerts come and what goes to Google Drive.</p>
+<ol><li>{1} Move the slider. Left: only big movements. Right: small ones too.</li><li>{2} Tap <b>Save</b>. It works within a few seconds.</li></ol>
+<p>Start with <b>8</b>, which also notices people far away.</p>
+</div><shot img="sens" cap="Sensitivity of one camera"></div>
+<table style="--c:44%"><tr><th>What you see</th><th>What to do</th></tr>
+<tr><td>Many events from leaves, insects, rain or shadows</td><td>Move it left by one or two steps. Wait a day and look again.</td></tr>
+<tr><td>People are missed</td><td>Move it right by one step.</td></tr>
+<tr><td>A light going on is missed</td><td>Move it right.</td></tr>
+<tr><td>Hundreds of events from a street</td><td>Move it left, or turn the camera a little so that less of the street is visible.</td></tr></table>
+<h2>What it already does by itself</h2>
+<ul><li>It leaves out the camera's own clock at the top of the picture.</li><li>It learns places that always change, and counts them less.</li><li>Movements shorter than one second are not counted.</li></ul>
+<h2>Tips for the camera itself</h2>
+<ul><li>Spiders and insects like the night light. Clean the lens and remove webs.</li><li>Do not point it at the sun, a flag or a tree right in front.</li><li>A viewer can change this only if the admin allowed <b>Change picture and motion sensitivity</b>.</li></ul>
+</page>
+
+<page id="picture" title="For the admin: picture quality">
+<p class="where">Where: Live → make the camera large → sun button</p>
+<div class="side" style="--w:74mm"><div>
+<p>These values are saved in the camera itself. Not every camera offers all of them. What it does not offer is not shown.</p>
+<ul><li>{1} <b>HDR / WDR</b>: turn it on when the sky is too bright or the shade too dark.</li><li>{2} <b>Brightness</b>.</li><li>{3} <b>Color</b>: lower is paler, higher is stronger.</li><li>{4} <b>Resolution</b>: the size of the full picture.</li><li>{5} <b>Bitrate</b> in kbps: higher is sharper, but needs more space. The line below tells you the most your camera can do.</li><li>{6} Tap <b>Save</b>. The live picture may stop for a few seconds.</li></ul>
+<h2>If it says it cannot be changed</h2>
+<ul><li><b>This camera sends H.265</b>: change resolution and bitrate in the camera's own app.</li><li><b>This camera does not offer HDR / brightness over ONVIF</b>: use the camera's own app.</li></ul>
+</div><shot img="picture" cap="Picture quality"></div>
+<h2>MAX does not play in a browser</h2>
+<p>Some cameras send their full quality as H.265. Many computer browsers cannot play that, so the page shows SD instead and tells you once. Recordings are still in full quality. To see MAX everywhere, choose <b>H.264</b> in the camera's own app.</p>
+<div class="tip">Is the picture blurred at night? Clean the lens first, and check that no wall or leaf close to the camera reflects its night light.</div>
+</page>
+
+<page id="storage" title="For the admin: storage and SSD">
+<div class="side" style="--w:70mm"><div>
+<h2>See how much is free</h2><p class="where">Where: tap the disk mark at the top of the page</p>
+<p>It shows where recordings go now, and how much is used.</p>
+<h2>Use a USB SSD</h2>
+<ol><li>Plug it into the server.</li><li>Within a minute a <b>CCTV</b> folder is made on it and recording moves there.</li></ol>
+<p>Nothing is formatted and your other files on it are not touched.</p>
+<h2>Unplug it safely</h2>
+<ol><li>Tap the disk mark, then {1} <b>Eject SSD</b>.</li><li>Wait for “You can unplug it now”.</li></ol>
+<p>Recording goes on, on the SD card. If you leave the SSD plugged in, <b>Use SSD again</b> starts it again.</p>
+<div class="warn">Do not pull out the SSD without ejecting. The last recordings can be damaged.</div>
+</div><shot img="storage" cap="Storage"></div>
+<div class="side" style="--w:70mm"><div>
+<h2>Set the limits</h2><p class="where">Where: Settings → Storage limits</p>
+<ul><li>{1} Space on the SD card, used when there is no SSD. The line below tells you about how many hours that is.</li><li>{2} Largest size of the CCTV folder on the SSD.</li><li>{3} Largest size on Google Drive.</li><li>{4} How many days clips stay on Google Drive.</li><li>{5} Tap <b>Save</b>.</li></ul>
+<p>When a limit is reached, old recordings are deleted by themselves: first those without motion, then the oldest.</p>
+<p>On a computer with Docker there is no SSD part. Recordings go to the folder you chose at installation.</p>
+</div><shot img="limits" cap="Storage limits"></div>
+</page>
+
+<page id="drive" title="For the admin: Google Drive backup">
+<p>Every minute with motion is copied to your Google Drive. If someone takes the server, the clips are still there.</p>
+<div class="side" style="--w:74mm"><div>
+<h2>Connect it, once</h2><p class="where">Where: Settings → Google Drive</p>
+<ol><li>{1} Tap <b>Connect with Google</b>.</li><li>{2} Tap <b>Log in with Google</b>, choose your account and tap <b>Allow</b>.</li><li>A page opens that <b>can't be reached</b>. That is expected.</li><li>Copy the <b>whole link</b> from the address bar of that page.</li><li>{3} Come back and paste it.</li><li>{4} Tap <b>Finish connecting</b>.</li></ol>
+<p>The system can see only the files it made itself, not the rest of your Drive. This is easiest on a computer.</p>
+</div><shot img="drive-set" cap="Connecting Google Drive"></div>
+<div class="side" style="--w:74mm"><div>
+<h2>See what is there</h2><p class="where">Where: tap the cloud mark at the top</p>
+<ul><li>What it is doing now, and how many clips are waiting.</li><li>How much space is used, for each camera.</li><li>The last clips that were copied.</li></ul>
+<p>In Google Drive the clips are in the folder <b>CCTV</b>, one folder per camera and day. You can also play them in this app: Recordings → choose <b>Drive</b>.</p>
+<h2>Good to know</h2>
+<ul><li>A free Google account has 15 GB, shared with Gmail and Photos. The limit is 12 GB and 5 days at first ({p:storage}).</li><li>While someone watches in the app, copying slows down so that the video runs smoothly.</li><li><b>Disconnect</b> stops the copying. Clips already on Drive stay.</li></ul>
+</div><shot img="drive" cap="What is on Google Drive"></div>
+</page>
+
+<page id="users" title="For the admin: logins for the family">
+<p class="where">Where: Settings → Users</p>
+<div class="side" style="--w:66mm"><div>
+<p>Give everyone their own login. Then you can take one away without changing the others.</p>
+<ol><li>{1} Username: small letters or numbers, no spaces.</li><li>{2} Password: at least 8 characters.</li><li>{3} <b>Viewer</b> only watches. <b>Admin</b> can change everything.</li><li>{4} Tick the cameras this person may see.</li><li>{5} May they open recordings? Below it: may they turn cameras?</li><li>{6} Extra access, if needed.</li><li>{7} Tap <b>Save</b>. Then send them the details ({p:share}).</li></ol>
+<table style="--c:46%"><tr><th>Extra access</th><th>What it allows</th></tr>
+<tr><td>See storage, Drive and CPU status</td><td>The three marks at the top. Only to look.</td></tr>
+<tr><td>Change picture and motion sensitivity</td><td>For their cameras.</td></tr>
+<tr><td>Download recordings</td><td>Save videos to their device.</td></tr>
+<tr><td>Delete recordings</td><td>Give this only to someone you trust fully.</td></tr></table>
+</div><shot img="user-form" cap="A new login"></div>
+<div class="side" style="--w:66mm"><div>
+<h2>Change or remove a login</h2>
+<ul><li>{1} <b>Edit</b>: change the cameras or access. Leave the password empty to keep it.</li><li>{2} <b>Delete</b>: that person cannot log in any more.</li></ul>
+<p>Someone forgot the password? Tap Edit, type a new one, Save. All their devices then have to log in again.</p>
+</div><shot img="user-list" cap="All logins"></div>
+</page>
+
+<page id="share" title="For the admin: send someone their access">
+<p class="where">Where: Settings → Share access</p>
+<div class="side" style="--w:80mm"><div>
+<ol><li>{1} Choose the person.</li><li>{2} Tap <b>Copy</b>.</li><li>Open WhatsApp or SMS, paste and send.</li></ol>
+<p>The text has the username, the cameras, the home address, the outside address and the link of the Android app.</p>
+<p>The <b>password is never in the text</b>. Right after you make a login, it is shown once below the text. Tell it by phone or in a separate message.</p>
+<h2>What the other person does</h2>
+<ol><li>Installs the app from the link.</li><li>Types the two addresses.</li><li>Logs in.</li><li>Turns on alerts, if wanted ({p:alerts}).</li></ol>
+</div><shot img="share" cap="Text to send"></div>
+<h2>Checklist before you share</h2>
+<ul><li>Does the text have an address “From anywhere”? If not, the person can watch only on your Wi-Fi. See the next page.</li><li>Did you tick only the cameras they should see? Think of cameras inside the house.</li><li>Is it a viewer, not an admin?</li></ul>
+<div class="warn">Never share your own admin login. Anyone who has it can delete recordings and change passwords.</div>
+</page>
+
+<page id="internet" title="For the admin: watch from outside home">
+<p>This uses <b>Tailscale</b>, which is free for personal use. You need no public IP and open no port in the router.</p>
+<h2>Server on Linux or a small board</h2>
+<ol><li>On the server, install Tailscale and log in:
+<pre>curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up</pre></li>
+<li>Turn on the outside link:
+<pre>sudo cctv-funnel</pre></li>
+<li>It prints a link such as <code>https://cctv.example.ts.net:8443</code>. The first time, Tailscale may ask you to allow Funnel: open the page it shows and agree.</li>
+<li>Type this link in the app as the outside address ({p:install}). It also shows in <b>Settings → System</b>, and in the text you share.</li></ol>
+<p>Turn it off again: <code>sudo cctv-funnel off</code></p>
+<h2>Server with Docker</h2>
+<ol><li>Install Tailscale on the computer itself.</li><li>Run:
+<pre>tailscale funnel --bg --https=8443 http://127.0.0.1:8085</pre></li>
+<li>Write the link into the file <code>data/config/public_url</code>, so that the app can show and share it.</li></ol>
+<h2>Keep it safe</h2>
+<ul><li>Anyone with the link sees the login page, so use long passwords.</li><li>After 10 wrong passwords from outside, that login is blocked from the internet for 15 minutes. It still works at home.</li><li>Do not post the link in public.</li></ul>
+<div class="warn">Never forward port 8085 in your router to the internet. The connection would not be encrypted.</div>
+</page>
+
+<page id="system" title="For the admin: name, update, health">
+<div class="side" style="--w:74mm"><div>
+<p class="where">Where: Settings → System</p>
+<ul><li>{1} The name shown at the top, for example Home or Shop. Tap <b>Save</b>.</li><li>{2} <b>Check for update</b>: installs a new version if there is one. The page loads again by itself.</li><li>{3} <b>Auto update</b>: the server looks every 10 minutes and updates itself. Best left on.</li><li>{4} The outside address, if it is set up.</li></ul>
+<p>If an update fails, the server goes back to the old version by itself. Settings and recordings are never touched.</p>
+<p>With Docker, update on the computer instead:</p>
+<pre>git pull
+docker compose up -d --build</pre>
+</div><shot img="system" cap="System"></div>
+<h2>The three marks at the top of the page</h2>
+<table style="--c:20%"><tr><th>Mark</th><th>Meaning</th></tr>
+<tr><td>Disk</td><td>Free space. Yellow: nearly full, or recording on the SD card. Red: no storage.</td></tr>
+<tr><td>Cloud</td><td>Google Drive. Green: all is copied. Yellow: copying now. Red: a problem, tap it to read.</td></tr>
+<tr><td>Chip</td><td>How busy and how warm the server is. Tap it to see what keeps it busy.</td></tr></table>
+<h2>What is normal?</h2>
+<table style="--c:20%"><tr><th></th><th>Good</th></tr>
+<tr><td>Temperature</td><td>Below 70 °C. From 80 °C the server needs more air or a fan.</td></tr>
+<tr><td>CPU</td><td>Below 70 %. It may be higher for a moment while a clip is prepared.</td></tr>
+<tr><td>RAM</td><td>Below 80 %.</td></tr></table>
+<div class="tip">The server repairs itself: stopped parts start again, and frozen cameras are connected again.</div>
+</page>
+
+<page id="server" title="For the admin: set up a new server">
+<p>You do this only once. The server must be always on and on the same network as the cameras.</p>
+<h2>A. Raspberry Pi or another small Linux board (recommended)</h2>
+<ol><li>Install Debian, Ubuntu, Raspberry Pi OS or Armbian on the board.</li><li>Run these lines:
+<pre>sudo apt update && sudo apt install -y git
+sudo git clone https://github.com/shovon-mandal/home-cctv /opt/cctv-src
+sudo /opt/cctv-src/install.sh</pre></li>
+<li>Answer the questions: time zone, and the name and password of the admin.</li><li>At the end it prints the address, for example <code>http://192.168.0.10:8085</code>.</li></ol>
+<h2>B. Windows, Mac or any computer with Docker</h2>
+<ol><li>Install and start <b>Docker Desktop</b>.</li><li>Download the project, and make the settings file:
+<pre>git clone https://github.com/shovon-mandal/home-cctv
+cd home-cctv
+cp .env.example .env</pre></li>
+<li>Open <code>.env</code> and set your time zone, for example <code>TZ=Asia/Dhaka</code>. You can also choose the folder for recordings.</li><li>Start it:
+<pre>docker compose up -d --build</pre></li>
+<li>Open <code>http://localhost:8085</code> and create the admin account.</li></ol>
+<h2>Then, in this order</h2>
+<ol><li>Give the server a fixed IP address in the router.</li><li>Add the cameras ({p:add-camera}).</li><li>Plug in an SSD ({p:storage}).</li><li>Connect Google Drive ({p:drive}).</li><li>Turn on access from outside ({p:internet}).</li><li>Make logins for the family ({p:users}).</li></ol>
+<div class="tip">Put the server and the Wi-Fi router on a small UPS. Then recording goes on for a while when the power is out.</div>
+</page>
+
+<page id="problems" title="Something is not working">
+<table style="--c:36%"><tr><th>Problem</th><th>Try this</th></tr>
+<tr><td>The app says the CCTV server can't be reached</td><td>At home: are you on your own Wi-Fi, and is the server on? Outside: do you have internet, and is the outside address entered ({p:install})?</td></tr>
+<tr><td>It works at home but not outside</td><td>The outside address is missing or wrong, or the server's Tailscale is off ({p:internet}).</td></tr>
+<tr><td>One camera says “Camera not reachable”</td><td>Check its power and Wi-Fi in the camera's own app. If its IP address changed, correct it in Settings ({p:add-camera}).</td></tr>
+<tr><td>All cameras are “Connecting…”</td><td>Your internet is slow, or the router was restarted. Wait a minute. Keep the cameras on SD.</td></tr>
+<tr><td>The live picture stops and starts</td><td>Choose SD. Hide cameras you do not need. Move the camera closer to the router.</td></tr>
+<tr><td>A recording does not play smoothly</td><td>Change <b>HD</b> to <b>SD</b> under the video ({p:timeline}).</td></tr>
+<tr><td>There is no sound</td><td>Tap the speaker on the camera. The camera needs a microphone, and Sound must be ticked in its settings.</td></tr>
+<tr><td>A camera shows “not recording”</td><td>Look at the storage: is there space, and is the SSD plugged in? Then test the camera in Settings.</td></tr>
+<tr><td>An old day is gone</td><td>The storage was full. Look under <b>Drive</b>, or use a bigger SSD and a higher limit ({p:storage}).</td></tr>
+<tr><td>Alerts do not come</td><td>See {p:alert-help}.</td></tr>
+<tr><td>I forgot my password</td><td>The admin sets a new one ({p:users}). Forgot the admin password? On the server: <code>sudo cctv-user passwd admin</code></td></tr>
+<tr><td>“Too many attempts”</td><td>Wait 10 minutes and try again.</td></tr>
+<tr><td>The time on recordings is wrong</td><td>The server's time zone is wrong. Linux: <code>sudo timedatectl set-timezone Asia/Dhaka</code>. Docker: <code>TZ</code> in <code>.env</code>.</td></tr></table>
+<h2>Health check on the server</h2>
+<p>This looks at everything (services, network, cameras, storage, Drive) and says what is wrong:</p>
+<pre>sudo cctv-status                             # Linux
+docker compose exec cctv cctv-status         # Docker</pre>
+<h2>When nothing helps</h2>
+<p>Turn the server off and on, wait three minutes, and open the app again. Recordings stay.</p>
+</page>

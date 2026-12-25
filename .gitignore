@@ -22,3 +22,4 @@ android/local.properties
 /recordings/
 .env
 VERSION
+node_modules/

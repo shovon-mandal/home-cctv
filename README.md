@@ -9,6 +9,8 @@ Runs on **Windows, macOS and Linux** with Docker, or natively on any Debian-base
 small boards like the Raspberry Pi, Asus Tinker Board or Orange Pi. No cloud account, no
 subscription, and your cameras' own apps keep working.
 
+📖 **User guide (PDF)**: [বাংলা](docs/HomeCCTV-User-Guide-Bangla.pdf) · [English](docs/HomeCCTV-User-Guide-English.pdf)
+
 ```
 camera ──RTSP──► go2rtc ──► dashboard / Android app (live view with sound)
                    ├──► FFmpeg recorder ──► 1-minute MP4 files + thumbnails ──► disk / SSD
@@ -285,6 +287,7 @@ Drive login and recordings only live on your computer.
 | `install.sh`, `uninstall.sh` | native Linux install |
 | `cctv.conf.example`, `cameras.conf.example` | settings templates (`/etc/cctv/` or `data/config/`) |
 | `docs/CAMERAS.md` | camera guide |
+| `docs/HomeCCTV-User-Guide-*.pdf`, `docs/guide-src/` | user guides in Bangla and English, and how they are made |
 
 Contributions are welcome: brand presets live in `lib/cctvconf.py` (`PRESETS`), and a new
 dashboard language is one file in `web/lang/`.
