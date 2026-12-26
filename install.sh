@@ -111,8 +111,11 @@ if [ -d "$HERE/.git" ]; then
   systemctl restart cctv-update.timer cctv-update.path
 fi
 systemctl restart cctv-storage.timer cctv-upload.timer cctv-drive-clean.timer cctv-apply.path cctv-watchdog.timer cctv-merge.timer cctv-crashlog
-# restarts go2rtc, web, motion and one recorder per camera
+# restarts go2rtc, web and motion
 /opt/cctv/bin/cctv-apply || true
+# cctv-apply only starts the recorder when it is not running, so after an update the old program
+# would go on recording: restart it here
+systemctl restart cctv-recorder || true
 # Funnel (internet address) turned on earlier but its port taken by another app: move it
 command -v tailscale >/dev/null && /opt/cctv/bin/cctv-funnel repair || true
 
