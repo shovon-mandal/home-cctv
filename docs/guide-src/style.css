@@ -32,10 +32,10 @@ td { padding: 1.3mm 2.4mm; border-bottom: 1px solid #d5e3e2; vertical-align: top
 td:first-child { font-weight: 600; width: var(--c, 34%); }
 code { font: 9pt/1.5 ui-monospace, 'DejaVu Sans Mono', monospace; background: #eaf1f1; border-radius: 1mm; padding: .3mm 1.4mm; overflow-wrap: anywhere; }
 pre { background: #0f1c20; color: #d9eeee; border-radius: 2mm; padding: 2.4mm 3.5mm; margin: 1.6mm 0; font: 8.8pt/1.6 'DejaVu Sans Mono', monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6mm; margin: 1.6mm 0 3.6mm; }
-.tiles > * { background: #dff3f0; border-radius: 2mm; padding: 2mm 3mm; font-size: 9.6pt; text-decoration: none; color: #1b2b30; font-weight: 600; }
-.toc { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 9mm; }
-.toc a { display: flex; align-items: baseline; gap: 2mm; color: #1b2b30; font-weight: 400; text-decoration: none; padding: .75mm 0; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8mm 2.6mm; margin: 1.4mm 0 2.6mm; }
+.tiles > * { background: #dff3f0; border-radius: 2mm; padding: 1.3mm 3mm; font-size: 9.6pt; text-decoration: none; color: #1b2b30; font-weight: 600; }
+.toc { display: grid; grid-template-columns: 1fr 1fr; gap: 0 9mm; }
+.toc a { display: flex; align-items: baseline; gap: 2mm; color: #1b2b30; font-weight: 400; text-decoration: none; padding: .4mm 0; }
 .toc a i { flex: 1; border-bottom: 1px dotted #94a3b8; }
 .toc a b { color: #0f766e; }
 .flow { display: flex; align-items: center; gap: 3mm; margin: 2mm 0 3mm; text-align: center; font-size: 9.4pt; }
