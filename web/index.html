@@ -1348,6 +1348,10 @@ const I18N = {
   snap: "Snapshot",
   snapTip: "Save a picture of this moment",
   snapSaved: "📷 Snapshot saved: {0}",
+  snapSavedApp: "📷 Snapshot saved in your gallery, album \"Home CCTV\"",
+  snapAllow: "Allow storage for the app, then tap Snapshot again",
+  snapFail: "The snapshot could not be saved. Is the phone's storage full?",
+  snapOld: "This version of the app can't save snapshots. Get the new app from the first page of the User guide and install it over this one.",
   noPic: "No picture yet, wait for the video to start",
   themeIs: "Theme: {0}",
   hlTitle: "System health",
@@ -2942,11 +2946,22 @@ function snapshot(video, name, when) {
   try {
     c.toBlob(b => {
       if (!b) { toast(t("noPic"), 4000); return; }
+      if (window.CCTVApp) { savePictureInApp(b, file); return; }      // the app's WebView can't download blob: links
       const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = file;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       toast(t("snapSaved", file), 4000);
     }, "image/png");
   } catch { toast(t("noPic"), 4000); }
+}
+function savePictureInApp(blob, file) {
+  if (!CCTVApp.savePicture) { toast(t("snapOld"), 9000); return; }
+  const r = new FileReader();
+  r.onerror = () => toast(t("snapFail"), 6000);
+  r.onload = () => {
+    let res = "error"; try { res = CCTVApp.savePicture(file, String(r.result).split(",")[1]); } catch {}
+    toast(t({ ok: "snapSavedApp", permission: "snapAllow" }[res] || "snapFail"), res === "ok" ? 4000 : 6000);
+  };
+  r.readAsDataURL(blob);
 }
 $("#pvSnap").onclick = () => {
   let when;

@@ -64,7 +64,7 @@ Built on [go2rtc](https://github.com/AlexxIT/go2rtc), [FFmpeg](https://ffmpeg.or
 - **Video wall and camera tour**: all cameras in full screen, or each camera big in turn
   (switches every 10 s). Grid layout picker (Auto, 1, 2×2, 3×3, 4×4).
 - **Snapshots**: save the current picture of any live camera or recording as a PNG, with the
-  camera name and time stamped on it.
+  camera name and time stamped on it. The Android app puts it in the gallery, album *Home CCTV*.
 - **Phone alerts** in the Android app: a notification with a picture when a camera sees motion, also
   while the app is closed. Straight from your own server, no push service or extra app.
 - **Motion alerts in the browser**: optional sound (and a browser notification when allowed) when a camera starts

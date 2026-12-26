@@ -18,6 +18,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.util.Base64;
+import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -302,6 +304,23 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void retry() {
             ui.post(MainActivity.this::connect);
+        }
+
+        /** Saves a snapshot (PNG as base64) in the gallery. Returns "ok", "permission" (Android 8 and 9: it is being
+         *  asked for now) or "error". A page can't do this itself: DownloadManager does not take blob: links. */
+        @JavascriptInterface
+        public String savePicture(String name, String base64) {
+            if (Build.VERSION.SDK_INT < 29 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+                ui.post(() -> requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 2));
+                return "permission";
+            }
+            try {
+                Pictures.save(MainActivity.this, name, Base64.decode(base64, Base64.DEFAULT));
+                return "ok";
+            } catch (Exception | OutOfMemoryError e) {
+                Log.w("HomeCCTV", "snapshot not saved", e);
+                return "error";
+            }
         }
 
         /** State of the motion alerts for the dashboard's "Phone alerts" window (JSON). */
