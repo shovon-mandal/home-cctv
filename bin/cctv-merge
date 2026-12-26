@@ -11,7 +11,9 @@ into ONE file, without re-encoding:
 - only on the SSD by default (merge_ssd_only = no: also on the SD card / in Docker)
 - a block is joined only after it is complete, smart-mode cleanup is done, and every motion
   minute in it is already on Google Drive
-- gaps (camera offline, minutes without motion in smart mode) split a block into several files
+- gaps (camera offline, minutes without motion in smart mode) split a block into several files,
+  and so does a change between minutes with and without sound (a joined file takes its tracks
+  from the first minute, so the sound of the others would be lost)
 - the real length of joined files is kept in .merged.json next to them (see lib/cctvrec.py)
 """
 import fcntl
@@ -103,8 +105,9 @@ def merge_folder(daydir, date, low, block, settle, pending, now):
         if any(os.path.relpath(s["path"], os.path.realpath(REC)) in pending for s in group):
             continue                                     # a motion minute is not on Drive yet
         runs, run = [], [group[0]]
-        for s in group[1:]:
-            if s["start"] - run[-1]["end"] <= 3:
+        snd = [cctvrec.has_sound(s["path"]) for s in group]
+        for i, s in enumerate(group[1:], 1):
+            if s["start"] - run[-1]["end"] <= 3 and snd[i] == snd[i - 1]:
                 run.append(s)
             else:
                 runs.append(run)

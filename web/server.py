@@ -937,6 +937,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.cam_save(body)
             if p == "/api/admin/cameras/motion":
                 return self.cam_motion(body)
+            if p == "/api/admin/cameras/sound":
+                return self.cam_sound(body)
             if p == "/api/admin/cameras/delete":
                 return self.cam_delete(body)
             if p == "/api/admin/cameras/test":
@@ -1073,8 +1075,14 @@ class Handler(BaseHTTPRequestHandler):
         segs = cctvrec.segments(os.path.join(cctvrec.cam_dir(self.rec_root(), c["id"]), date), date)
         age = time.time() - segs[-1]["mtime"] if segs else None
         state = "ok" if age is not None and age < 90 else ("starting" if st.get("recording") else "error")
-        return {"state": state, "error": st.get("error", ""), "codec": st.get("codec"), "audio": st.get("audio"),
+        return {"state": state, "error": st.get("error", ""), "codec": st.get("codec"), "sound": self.sound_status(c["id"]),
                 "last_write_age": int(age) if age is not None else None}
+
+    def sound_status(self, cid):
+        """True: the newest recordings have sound, False: the camera gives none, None: not known yet."""
+        rec = read_json(os.path.join(RUN, "recorder.json"), {})
+        got = [rec[k].get("sound") for k in (cid, cid + ":low") if k in rec]
+        return False if False in got else True if got and all(got) else None
 
     def _cam_from_body(self, body, existing):
         """Merge the form into the existing camera; empty password = keep the old one."""
@@ -1144,6 +1152,18 @@ class Handler(BaseHTTPRequestHandler):
         if not 20 <= thr <= 50000:
             raise ValueError("Sensitivity out of range")
         cctvconf.save_cameras([dict(x, threshold=str(thr)) if x["id"] == cid else x for x in cams])
+        self._request_apply()
+        self.send_json({"ok": True, "requested": time.time()})
+
+    def cam_sound(self, body):
+        """Save the sound in recordings: on or off for one camera, or for all of them ("id": "all")."""
+        cams, by_id = self._cams_by_id()
+        cid = str(body.get("id") or "")
+        if cid != "all" and cid not in by_id:
+            return self.send_error_json(404, "No such camera")
+        if not isinstance(body.get("on"), bool):
+            raise ValueError("on must be true or false")
+        cctvconf.save_cameras([dict(x, record_audio=body["on"]) if cid in ("all", x["id"]) else x for x in cams])
         self._request_apply()
         self.send_json({"ok": True, "requested": time.time()})
 

@@ -24,7 +24,7 @@
 <div class="toc">
 <toc title="শুরু" ids="basics,install,login"><toc title="Live দেখা" ids="live,one,layout">
 <toc title="আগের ঘটনা দেখা" ids="events,play,timeline,save"><toc title="Alert আর account" ids="alerts,alert-help,account">
-<toc title="Admin-এর জন্য: camera" ids="add-camera,camera-pass,recording,sens,picture"><toc title="Admin-এর জন্য: storage আর user" ids="storage,users,share,internet">
+<toc title="Admin-এর জন্য: camera" ids="add-camera,camera-pass,recording,sound,sens,picture"><toc title="Admin-এর জন্য: storage আর user" ids="storage,users,share,internet">
 <toc title="Admin-এর জন্য: Drive, backup আর restore" ids="drive,backup,restore,replace"><toc title="Admin-এর জন্য: system, আর সমস্যা হলে" ids="settings,system,server,problems">
 </div>
 <h2>গাইডটা কীভাবে পড়বেন</h2>
@@ -308,6 +308,26 @@
 <div class="tip">Recording ১ মিনিটের টুকরো করে রাখা হয়। বিদ্যুৎ গেলে বড়জোর শেষ মিনিটটা হারাবে।</div>
 </page>
 
+<page id="sound" title="Admin-এর জন্য: recording-এ শব্দ">
+<p class="where">কোথায়: Settings → Recording-এ শব্দ</p>
+<div class="side" style="--w:74mm"><div>
+<p>ছবির সাথে শব্দও save হয়। এটা শুরু থেকেই <b>চালু</b>, আর সব জায়গায় একই: SSD, SD card আর Google Drive-এর clip।</p>
+<ul><li>{1} <b>শব্দ save হবে</b>: একবারে সব camera-র জন্য চালু বা বন্ধ।</li><li>{2} শুধু একটা camera-র জন্য। যে ঘরে কথাবার্তা record করতে চান না, সেখানে কাজে লাগবে।</li></ul>
+<p>আলাদা Save button নেই। এক মিনিটের মধ্যে নতুন recording-এ চালু হয়। আগের recording যেমন আছে তেমনই থাকে।</p>
+<p>বন্ধ করলেও live-এ আগের মতোই শব্দ শোনা যায় ({p:one})।</p>
+</div><shot img="sound" cap="Recording-এ শব্দ"></div>
+<h2>Camera-র নামের নিচে যা লেখা থাকে</h2>
+<table style="--c:36%"><tr><th>যা লেখা</th><th>মানে</th></tr>
+<tr><td>শব্দ save হচ্ছে</td><td>সব ঠিক আছে। সবচেয়ে নতুন recording দেখা হয়েছে, তাতে শব্দ আছে।</td></tr>
+<tr><td>এই camera থেকে শব্দ আসছে না</td><td>Camera-য় microphone নেই, অথবা বন্ধ। Camera-র নিজের app-এ চালু করুন। ছবি আগের মতোই record হয়। চালু করার পর শব্দ নিজে থেকেই আসবে, বড়জোর দুই ঘণ্টা লাগবে।</td></tr>
+<tr><td>শব্দ আসছে কি না দেখা হচ্ছে…</td><td>Camera এইমাত্র চালু হয়েছে বা বদলানো হয়েছে। দুই মিনিট পর আবার দেখুন।</td></tr>
+<tr><td>এই camera-য় শব্দে টিক নেই</td><td>Camera-র form-এ <b>শব্দ</b>-এ টিক দিন ({p:add-camera})। ওই টিকটা live আর recording দুটোর জন্যই।</td></tr>
+<tr><td>এই camera-র recording হচ্ছে না</td><td>Camera বন্ধ করা আছে, অথবা recording বন্ধ রাখা আছে ({p:recording})।</td></tr></table>
+<h2>Recording-এর শব্দ শোনা</h2>
+<p>Recording চালিয়ে phone-এর volume বাড়ান। সময় বেছে download করলে, শুরুর অংশে শব্দ না থাকলে পুরো video-তেই শব্দ থাকে না। তখন একটু পরের সময় থেকে শুরু করুন।</p>
+<div class="tip">শব্দে জায়গা খুব কম লাগে, ঘণ্টায় প্রায় ১৫ MB। বাসার সবাইকে জানিয়ে রাখুন যে কথাও record হয়।</div>
+</page>
+
 <page id="sens" title="Admin-এর জন্য: motion sensitivity">
 <p class="where">কোথায়: Live → camera বড় করুন → গোল target button</p>
 <div class="side" style="--w:80mm"><div>
@@ -378,7 +398,7 @@
 <page id="backup" title="Admin-এর জন্য: কী backup হয়, কী হয় না">
 <p>Google Drive backup শুধু <b>motion clip</b>-এর জন্য। এটা পুরো system-এর copy নয়। দরকার পড়ার আগেই পার্থক্যটা জেনে রাখুন।</p>
 <table style="--c:36%"><tr><th>কী</th><th>Google Drive-এ copy হয়?</th></tr>
-<tr><td>Motion clip, full quality-তে</td><td><b>হ্যাঁ</b>, নিজে থেকেই। শুধু motion-এর সময়টুকু, সাথে আগে-পরে কয়েক সেকেন্ড।</td></tr>
+<tr><td>Motion clip, full quality-তে, শব্দসহ</td><td><b>হ্যাঁ</b>, নিজে থেকেই। শুধু motion-এর সময়টুকু, সাথে আগে-পরে কয়েক সেকেন্ড।</td></tr>
 <tr><td>প্রতিটা motion-এর ছবি</td><td><b>হ্যাঁ</b>, একই folder-এ।</td></tr>
 <tr><td>Motion ছাড়া recording (দিনরাতের)</td><td><b>না।</b> শুধু SSD বা SD card-এ থাকে।</td></tr>
 <tr><td>Event-এর তালিকা</td><td><b>না।</b> Clip Drive-এ থাকে, তালিকাটা server-এ।</td></tr>
@@ -507,6 +527,7 @@ sudo tailscale up</pre></li>
 <table><tr><th>অংশ</th><th>সেখানে কী করা যায়</th></tr>
 <tr><td>ব্যবহার গাইড</td><td>এই গাইড খোলা: {p:account}</td></tr>
 <tr><td>Cameras</td><td>Camera যোগ করা বা বদলানো: {p:add-camera}। কীভাবে record হবে: {p:recording}। Motion sensitivity: {p:sens}</td></tr>
+<tr><td>Recording-এ শব্দ</td><td>শব্দ save হবে কি না: {p:sound}</td></tr>
 <tr><td>Google Drive</td><td>Motion clip Google Drive-এ copy রাখা: {p:drive}। কী backup হয়: {p:backup}</td></tr>
 <tr><td>Storage-এর সীমা</td><td>Recording কত জায়গা নিতে পারবে: {p:storage}</td></tr>
 <tr><td>System health</td><td>Temperature, CPU, RAM আর storage: {p:system}</td></tr>
@@ -567,6 +588,7 @@ cp .env.example .env</pre></li>
 <tr><td>Live থেমে থেমে চলছে</td><td>SD দিন। যেগুলো লাগছে না সেই camera লুকান। Camera router-এর কাছে আনুন।</td></tr>
 <tr><td>Recording আটকে আটকে চলে</td><td>Video-র নিচে <b>HD</b> বদলে <b>SD</b> করুন ({p:timeline})।</td></tr>
 <tr><td>শব্দ নেই</td><td>Camera-র speaker চিহ্নে চাপুন। Camera-য় mic থাকতে হবে, আর তার setting-এ শব্দে টিক থাকতে হবে।</td></tr>
+<tr><td>Recording-এ শব্দ নেই</td><td><b>Settings → Recording-এ শব্দ</b>-তে camera-র নামের নিচে কী লেখা আছে দেখুন ({p:sound})।</td></tr>
 <tr><td>“record হচ্ছে না” দেখাচ্ছে</td><td>Storage দেখুন: জায়গা আছে তো, SSD লাগানো তো? তারপর Settings-এ camera-টা Test করুন।</td></tr>
 <tr><td>পুরোনো একটা দিন নেই</td><td>Storage ভরে গিয়েছিল। <b>Drive</b>-এ দেখুন ({p:restore}), অথবা বড় SSD দিন আর সীমা বাড়ান ({p:storage})।</td></tr>
 <tr><td>Alert আসছে না</td><td>{p:alert-help} দেখুন।</td></tr>

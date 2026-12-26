@@ -89,7 +89,7 @@ run("upload.json", {"state": "ok", "message": "Drive has every motion clip", "ti
 run("drive-usage.json", {"clips": 214, "bytes": 2.1 * GB, "cap": 12 * GB, "keep_days": 5, "time": NOW - 600,
                          "per_cam": {"Front gate": 96, "Garage": 41, "Garden": 58, "Rooftop": 19}})
 run("update.json", {"state": "ok", "message": "Up to date", "version": "abc1234 · 2026-01-01 10:00", "time": NOW - 240})
-run("recorder.json", {**{k: {"recording": True} for c in CAMS for k in (c[0], c[0] + ":low")}, "_time": NOW + 7200})
+run("recorder.json", {**{k: {"recording": True, "sound": c[0] != "cam4"} for c in CAMS for k in (c[0], c[0] + ":low")}, "_time": NOW + 7200})
 run("apply.json", {"ok": True, "message": "", "time": 0})
 json.dump([{"id": "1", "cam": "cam1", "date": TODAY, "ts": NOW - 5400, "note": "Parcel delivered"},
            {"id": "2", "cam": "cam3", "date": TODAY, "ts": NOW - 9000, "note": "Cat in the flower bed"}], open(P("bookmarks.json"), "w"))

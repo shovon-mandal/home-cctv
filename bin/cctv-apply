@@ -151,13 +151,28 @@ def gen_recorders(cams, outdir):
         if not c["enabled"] or c["mode"] == "off":
             continue
         stream = c["id"] if c["record_stream"] == "main" else c["id"] + "_sub"
-        entry = {"id": c["id"], "src": f"rtsp://127.0.0.1:8554/{stream}", "record": True, "audio": c["audio"]}
+        entry = {"id": c["id"], "src": f"rtsp://127.0.0.1:8554/{stream}", "record": True,
+                 "audio": c["audio"] and c["record_audio"]}
+        if stream != c["id"] and c["sub_url"] != c["main_url"]:
+            entry["snd_src"] = f"rtsp://127.0.0.1:8554/{c['id']}"       # the second stream often has no sound
         if c["mode"] == "smart" and c["sub_url"] != c["main_url"]:
             entry["src"] = f"rtsp://127.0.0.1:8554/{c['id']}"            # full quality (kept around motion)
             entry["low_src"] = f"rtsp://127.0.0.1:8554/{c['id']}_sub"    # 24/7 low resolution
         rec.append(entry)
     write(os.path.join(outdir, "recorder.json"), json.dumps(rec, indent=1), 0o644)
     return [r["id"] for r in rec]
+
+
+def generated():
+    """{file: content} of everything made by cctv-apply."""
+    out = {}
+    for n in os.listdir(OUT):
+        try:
+            with open(os.path.join(OUT, n), "rb") as f:
+                out[n] = f.read()
+        except OSError:
+            pass
+    return out
 
 
 def report(ok, msg):
@@ -339,6 +354,7 @@ def main():
 
     renamed = rename_folders()
     os.makedirs(OUT, exist_ok=True)
+    before = generated()
     write(os.path.join(OUT, "go2rtc.yaml"), gen_go2rtc(cams))
     motion_conf, has_rec = gen_motion(g, cams, OUT)
     write(os.path.join(OUT, "motion.conf"), motion_conf)
@@ -347,6 +363,12 @@ def main():
     public = [{"id": c["id"], "name": c["name"], "mode": c["mode"], "ptz": c["ptz"], "threshold": c["threshold"]}
               for c in cams if c["enabled"]]
     write(os.path.join(OUT, "cameras.json"), json.dumps(public, ensure_ascii=False, indent=1), 0o644)
+
+    after = generated()
+    # only the recorder's list changed (sound in recordings on/off): it reloads that by itself, so
+    # live view and the other cameras go on without a break
+    rec_only = (auto and not renamed and before.pop("recorder.json", None) != after.pop("recorder.json", None)
+                and before == after)
 
     try:
         import pwd, grp  # noqa: E401
@@ -362,7 +384,7 @@ def main():
         state = "ON " if c["enabled"] else "OFF"
         print(f"  [{state}] {c['id']}: {c['name']}  (recording: {c['mode'] if c['enabled'] else '-'})")
 
-    if restart:
+    if restart and not rec_only:
         cctvsvc.control("restart", *(["cctv-go2rtc"] if auto else ["cctv-go2rtc", "cctv-web"]))
         cctvsvc.control("restart" if has_rec else "stop", "cctv-motion")
         # it reloads recorder.json by itself; a renamed folder needs fresh ffmpeg paths

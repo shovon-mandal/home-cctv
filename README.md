@@ -63,6 +63,8 @@ Built on [go2rtc](https://github.com/AlexxIT/go2rtc), [FFmpeg](https://ffmpeg.or
   "x of y cameras online", light and dark theme.
 - **Video wall and camera tour**: all cameras in full screen, or each camera big in turn
   (switches every 10 s). Grid layout picker (Auto, 1, 2×2, 3×3, 4×4).
+- **Sound in recordings**, on by default, on the SSD, the SD card and in the Drive clips. One switch for all
+  cameras and one for each (*Settings → Sound in recordings*), and it says so when a camera gives no sound.
 - **Snapshots**: save the current picture of any live camera or recording as a PNG, with the
   camera name and time stamped on it. The Android app puts it in the gallery, album *Home CCTV*.
 - **Phone alerts** in the Android app: a notification with a picture when a camera sees motion, also

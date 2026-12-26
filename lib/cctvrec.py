@@ -230,6 +230,32 @@ def all_segments(rec, now=None):
     return out
 
 
+def has_sound(path):
+    """True/False: an MP4 file has a sound track or not (read from its header, without ffprobe).
+    None when that can't be told (unreadable, or nothing written yet)."""
+    try:
+        size = os.path.getsize(path)
+        with open(path, "rb") as f:
+            pos = 0
+            while pos + 8 <= size:
+                f.seek(pos)
+                head = f.read(16)
+                n, kind = int.from_bytes(head[:4], "big"), head[4:8]
+                if n == 1:                       # 64-bit size
+                    n = int.from_bytes(head[8:16], "big")
+                elif n == 0:                     # up to the end of the file
+                    n = size - pos
+                if n < 8:
+                    return None
+                if kind == b"moov":
+                    f.seek(pos)
+                    return b"soun" in f.read(min(n, 32 << 20))
+                pos += n
+    except OSError:
+        pass
+    return None
+
+
 # ---------- broken timestamps ----------
 # Some cameras (seen on the Meari S1 Plus sub stream) send frame times 1 tick apart instead of
 # 1/fps apart: a 60-second file then says it is 0.01 s long, and players show one frame and "end".

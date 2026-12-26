@@ -46,6 +46,7 @@ const SHOTS = {
   'cam-form': [then(settings, async p => {
     await p.selectOption('#cType', 'hikvision'); await p.fill('#cName', 'Front gate'); await p.fill('#cHost', '192.168.0.21'); await p.fill('#cPass', 'sample');
     await p.click('#cTest'); await p.waitForTimeout(900); }), ['#cName', '#cScan', '#cType', '#cHost', '#cPass', '#cOnvif', '#cMode', '#cForm .grid2 .checks', '#cTest', '#cForm [type=submit]'], '#cForm', { h: 7000 }],
+  sound: [settings, ['#sndPanel > .urow', '#sndList .urow input'], '#sndPanel', { h: 7000 }],
   sens: [async p => { await p.evaluate(() => openSens(CAMS[0])); await p.waitForTimeout(500); }, ['#sensLvl', '#sensForm .btn'], '#sensForm'],
   picture: [async p => { await p.evaluate(() => openPicture(CAMS[0])); await p.waitForTimeout(900); }, ['#picWdr', '#picBr', '#picSat', '#picRes', '#picBit', '#picSave'], '#picForm', { h: 1000 }],
   storage: [click('#stStorage'), ['#ejBtn'], '#stDlg .card'],
