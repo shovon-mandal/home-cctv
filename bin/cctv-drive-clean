@@ -6,14 +6,17 @@ Runs every 15 minutes as user cctv.
 Deleting is permanent (not to Google Drive's trash: trashed files still count against
 the Google account's storage, and filled it up). Clips this system had put in the trash
 earlier are removed for good too - only files of the CCTV folder, nothing else.
-When an upload found the Google account full, 2 GB more than usual are freed."""
+When an upload found the Google account full, 2 GB more than usual are freed.
+Clips sent with an earlier Google key (see cctvdrive) follow the same rules."""
 import json
 import os
 import subprocess
 import sys
 
 sys.path.insert(0, os.environ.get("CCTV_LIB", "/opt/cctv/lib"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
 import cctvconf  # noqa: E402
+import cctvdrive  # noqa: E402
 
 RCLONE_CONF = os.environ.get("RCLONE_CONF", "/etc/cctv/rclone.conf")
 
@@ -31,6 +34,23 @@ def remote_type(remote):
         return dump.get(remote.split(":", 1)[0], {}).get("type", "")
     except (subprocess.CalledProcessError, ValueError, OSError):
         return ""
+
+
+def old_clips(old, keep):
+    """Clips of the login before (they count for the size too); that login goes when none is left."""
+    rclone("delete", old, "--min-age", f"{keep}d")
+    r = subprocess.run(["rclone", "--config", RCLONE_CONF, "lsjson", "-R", "--files-only", old],
+                       capture_output=True, text=True)
+    if r.returncode != 0 and "directory not found" not in r.stderr:
+        print("drive: the clips of the earlier Google key did not answer, trying again later")
+        return []
+    files = json.loads(r.stdout or "[]") if r.returncode == 0 else []
+    if files:
+        rclone("rmdirs", old, "--leave-root")
+    else:
+        rclone("config", "delete", cctvdrive.OLD)
+        print("drive: no clip of the earlier Google key is left")
+    return [dict(f, Remote=old) for f in files]
 
 
 def main():
@@ -53,6 +73,9 @@ def main():
     rclone("delete", remote, "--min-age", f"{keep}d")
 
     files = json.loads(rclone("lsjson", "-R", "--files-only", remote, capture=True) or "[]")
+    old = cctvdrive.old_path(remote, cctvdrive.read(RCLONE_CONF))
+    if old:
+        files += old_clips(old, keep)
     files.sort(key=lambda f: f.get("ModTime", ""))
     total = sum(f.get("Size", 0) for f in files)
     if os.path.exists(full_flag):               # the Google account is full: make extra room
@@ -67,7 +90,7 @@ def main():
     for f in files:
         if total <= cap:
             break
-        if rclone("deletefile", f"{remote.rstrip('/')}/{f['Path']}") == 0:
+        if rclone("deletefile", f"{f.get('Remote', remote).rstrip('/')}/{f['Path']}") == 0:
             total -= f.get("Size", 0)
             removed += 1
     rclone("rmdirs", remote, "--leave-root")

@@ -25,7 +25,7 @@
 <toc title="Getting started" ids="basics,install,login"><toc title="Watching live" ids="live,one,layout">
 <toc title="Looking back" ids="events,play,timeline,save"><toc title="Alerts and account" ids="alerts,alert-help,account">
 <toc title="For the admin: cameras" ids="add-camera,camera-pass,recording,sound,sens,picture"><toc title="For the admin: storage and people" ids="storage,users,share,internet">
-<toc title="For the admin: Drive, backup and restore" ids="drive,backup,restore,replace"><toc title="For the admin: the system, and help" ids="settings,system,server,problems">
+<toc title="For the admin: Drive, backup and restore" ids="drive,own-key,backup,restore,replace"><toc title="For the admin: the system, and help" ids="settings,system,server,problems">
 </div>
 <h2>How to read this guide</h2>
 <p>Tap a line in the index to go to that page. <b>☰ Index</b> at the top of a page, or <b>← Index</b> at the bottom, brings you back.</p>
@@ -391,8 +391,26 @@
 <ul><li>What it is doing now, and how many clips are waiting.</li><li>How much space is used, for each camera.</li><li>The last clips that were copied.</li></ul>
 <p>In Google Drive the clips are in the folder <b>CCTV</b>, one folder per camera and day. You can also play them in this app: Recordings → choose <b>Drive</b>.</p>
 <h2>Good to know</h2>
-<ul><li>A free Google account has 15 GB, shared with Gmail and Photos. The limit is 12 GB and 5 days at first ({p:storage}).</li><li>While someone watches in the app, copying slows down so that the video runs smoothly.</li><li><b>Disconnect</b> stops the copying. Clips already on Drive stay.</li></ul>
+<ul><li>A free Google account has 15 GB, shared with Gmail and Photos. The limit is 12 GB and 5 days at first ({p:storage}).</li><li>While someone watches in the app, copying slows down so that the video runs smoothly.</li><li>The system can use a Google key of your own, and from April 2027 it needs one to stay fast: {p:own-key}.</li><li><b>Disconnect</b> stops the copying. Clips already on Drive stay.</li></ul>
 </div><shot img="drive" cap="What is on Google Drive"></div>
+</page>
+
+<page id="own-key" title="For the admin: your own Google key">
+<p>To copy clips to Drive, the system shows Google a <b>key</b>. Without your own it uses the key of rclone, which very many people share. Google slows that shared key down a lot <b>from 1 April 2027</b>. Your own key is free, needs no bank card, and is made once.</p>
+<h2>Make the key at Google</h2><p class="where">Where: console.cloud.google.com, signed in to your Google account. Easiest on a computer.</p>
+<ol><li><b>New project</b>: give it any name and tap <b>Create</b>.</li>
+<li><b>APIs &amp; Services → Library</b>: find <b>Google Drive API</b> and tap <b>Enable</b>.</li>
+<li><b>Google Auth Platform → Get started</b>: type an app name and your email, choose <b>External</b>, and finish.</li>
+<li><b>Branding</b>: under <b>Authorized domains</b> add your website, then type the addresses of its home page and privacy policy, and save. No website? A free GitHub Pages site can do.</li>
+<li><b>Audience</b>: tap <b>Publish app</b>. It must say <b>In production</b>. If it stays on Testing, the login ends every 7 days.</li>
+<li><b>Clients → Create client</b>: choose <b>Desktop app</b> and tap <b>Create</b>. Copy the <b>Client ID</b> and the <b>Client secret</b> at once. Google shows the secret only this one time.</li></ol>
+<div class="side" style="--w:74mm"><div>
+<h2>Give it to the system</h2><p class="where">Where: Settings → Google Drive</p>
+<ol><li>{1} Open <b>Your own Google key</b>.</li><li>{2} Paste the Client ID.</li><li>{3} Paste the Client secret.</li><li>{4} Tap the button, then log in as on {p:drive}.</li></ol>
+<h2>What happens to earlier clips</h2>
+<p>They stay on Drive, can still be played in this app, and are deleted after the usual days. In Google Drive you will see <b>two folders named CCTV</b>. When the older one is empty, you can delete it.</p>
+</div><shot img="drive-key" cap="Your own Google key"></div>
+<div class="warn">The secret is like a password. Type it only here, and never send it to anyone.</div>
 </page>
 
 <page id="backup" title="For the admin: what is backed up">

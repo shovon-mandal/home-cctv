@@ -26,6 +26,7 @@ from urllib.parse import parse_qs, quote, unquote, urlparse
 sys.path.insert(0, "/opt/cctv/lib")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
 import cctvconf  # noqa: E402
+import cctvdrive  # noqa: E402
 import cctvusers  # noqa: E402
 import onvif  # noqa: E402
 import cctvrec  # noqa: E402
@@ -175,6 +176,21 @@ def drive_ls(path, dirs=False):
     except ValueError:
         items = []
     _drive_ls[key] = (time.time(), items)
+    return items
+
+
+def drive_ls_all(path, dirs=False):
+    """drive_ls, with what an earlier Google key put there (its entries carry their own "Remote" folder)."""
+    items = [dict(x, Remote=path) for x in drive_ls(path, dirs)]
+    old = cctvdrive.old_path(path, cctvdrive.read(RCLONE_CONF))
+    if old:
+        try:
+            more = drive_ls(old, dirs)
+        except (ValueError, OSError, subprocess.TimeoutExpired):      # never in the way of the new clips
+            more = []
+            _drive_ls[(old, dirs)] = (time.time(), more)
+        have = {x.get("Name") for x in items}
+        items += [dict(x, Remote=old) for x in more if x.get("Name") not in have]
     return items
 
 
@@ -396,22 +412,41 @@ def probe(url):
     return {"ok": False, "error": msg[:200]}
 
 
-# ---------------- Google Drive connect (rclone authorize, no API keys) ----------------
+# ---------------- Google Drive connect (rclone authorize; the owner's own Google key is optional) ----------------
 RCLONE_CONF = os.environ.get("RCLONE_CONF", "/etc/cctv/rclone.conf")
-_drive = {"proc": None, "out": [], "state": None, "lock": threading.Lock()}
+_drive = {"proc": None, "out": [], "state": None, "key": ("", ""), "lock": threading.Lock()}
+CLIENT_ID = re.compile(r"^\d+-[\w-]+\.apps\.googleusercontent\.com$")
 SCOPE_BLOB = "eyJzY29wZSI6ImRyaXZlLmZpbGUifQ"     # base64url({"scope":"drive.file"}): only files rclone creates
 
 
-def drive_start():
+def drive_key(cid, secret):
+    """The Google key to log in with, checked. An empty secret means the saved one of the same client ID."""
+    cid, secret = cid.strip(), secret.strip()
+    if not cid and not secret:
+        return "", ""
+    if not CLIENT_ID.match(cid):
+        raise ValueError("The client ID must end in .apps.googleusercontent.com")
+    saved = cctvdrive.read(RCLONE_CONF).get(cctvdrive.MAIN, {})
+    if not secret and saved.get("client_id") == cid:
+        secret = saved.get("client_secret", "")
+    if not re.match(r"^[\w-]{10,200}$", secret):
+        raise ValueError("Paste the client secret too, exactly as Google shows it")
+    return cid, secret
+
+
+def drive_start(cid="", secret=""):
     import urllib.request
+    cid, secret = drive_key(cid, secret)
+    env = dict(os.environ, HOME=os.environ.get("HOME", "/tmp"))
+    if cid:                                     # not on the command line, where other programs could read it
+        env.update(RCLONE_DRIVE_CLIENT_ID=cid, RCLONE_DRIVE_CLIENT_SECRET=secret)
     with _drive["lock"]:
         p = _drive["proc"]
         if p and p.poll() is None:
             p.kill()
-        _drive["out"] = []
+        _drive["out"], _drive["key"] = [], (cid, secret)
         p = subprocess.Popen(["rclone", "authorize", "drive", SCOPE_BLOB, "--auth-no-open-browser"],
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                             env=dict(os.environ, HOME=os.environ.get("HOME", "/tmp")))
+                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
         _drive["proc"] = p
 
     def reader():
@@ -468,6 +503,8 @@ def drive_finish(pasted):
     out = "".join(_drive["out"])
     m = re.search(r"--->\s*(.+?)\s*<---End paste", out, re.S)
     if not m:
+        if "invalid_client" in out or "Unauthorized" in out:
+            raise ValueError("Google did not accept the key: copy the client secret again and press 'Connect with Google'")
         if "failed to get token" in out:
             raise ValueError("Google did not give a token (link expired or no internet). Press 'Connect with Google' again")
         raise ValueError("No token received: " + out.strip().splitlines()[-1][-200:])
@@ -477,11 +514,8 @@ def drive_finish(pasted):
         d = json.loads(base64.urlsafe_b64decode(blob + "=" * (-len(blob) % 4)))
         token = d.get("token", "")
     json.loads(token)                       # must be valid JSON
-    tmp = RCLONE_CONF + ".tmp"
-    with open(tmp, "w") as f:
-        f.write(f"[gdrive]\ntype = drive\nscope = drive.file\ntoken = {token}\n")
-    os.chmod(tmp, 0o600)
-    os.replace(tmp, RCLONE_CONF)
+    cctvdrive.write(RCLONE_CONF, cctvdrive.connected(cctvdrive.read(RCLONE_CONF), token, *_drive["key"]))
+    _drive_ls.clear()
     return drive_status(check=True)
 
 
@@ -489,6 +523,10 @@ def drive_status(check=False):
     configured = os.path.exists(RCLONE_CONF) and "token" in open(RCLONE_CONF).read()
     g, _ = cctvconf.load()
     res = {"configured": configured, "remote": g.get("drive_remote"), "max_gb": g.get("drive_max_gb")}
+    if configured:
+        conf = cctvdrive.read(RCLONE_CONF)              # the secret itself never leaves the server
+        res.update(client_id=conf.get(cctvdrive.MAIN, {}).get("client_id", ""), old=cctvdrive.OLD in conf,
+                   keep_days=g.get("drive_keep_days"))
     if configured and check:
         base = ["rclone", "--config", RCLONE_CONF]
         r = subprocess.run(base + ["mkdir", g.get("drive_remote", "gdrive:CCTV")], capture_output=True, text=True, timeout=60)
@@ -922,7 +960,7 @@ class Handler(BaseHTTPRequestHandler):
                     f.write(str(time.time()))
                 return self.send_json({"ok": True, "requested": time.time()})
             if p == "/api/admin/drive/start":
-                return self.send_json({"url": drive_start()})
+                return self.send_json({"url": drive_start(str(body.get("client_id") or ""), str(body.get("client_secret") or ""))})
             if p == "/api/admin/drive/finish":
                 return self.send_json(drive_finish(str(body.get("url", ""))))
             if p == "/api/admin/drive/disconnect":
@@ -1272,7 +1310,7 @@ class Handler(BaseHTTPRequestHandler):
         now = time.time()
         local = self.rec_root(None if src == "drive" else src)
         if src == "drive":
-            days = sorted((x["Name"] for x in drive_ls(drive_path(cam), dirs=True) if DATE_RE.match(x.get("Name", ""))),
+            days = sorted((x["Name"] for x in drive_ls_all(drive_path(cam), dirs=True) if DATE_RE.match(x.get("Name", ""))),
                           reverse=True)
         else:
             days = cctvrec.dates_of(local, cam)
@@ -1283,7 +1321,7 @@ class Handler(BaseHTTPRequestHandler):
         segs = []
         if src == "drive":
             items = []
-            for x in drive_ls(drive_path(cam, date)):
+            for x in drive_ls_all(drive_path(cam, date)):
                 m = DRIVE_NAME.match(x.get("Name", ""))
                 if m:
                     items.append(dict(x, Name=m.group(2), Secs=int(m.group(1) or 60)))
@@ -1631,9 +1669,10 @@ class Handler(BaseHTTPRequestHandler):
             if not os.path.isfile(fp):
                 os.makedirs(os.path.dirname(fp), exist_ok=True)
                 tmp = fp + ".part"
-                real = next((x["Name"] for x in drive_ls(drive_path(parts[0], parts[1]))
-                             if (DRIVE_NAME.match(x.get("Name", "")) or [None, None, None])[2] == parts[2]), parts[2])
-                r = subprocess.run(["rclone", "--config", RCLONE_CONF, "copyto", drive_path(parts[0], parts[1], real), tmp],
+                real = next((f"{x['Remote']}/{x['Name']}" for x in drive_ls_all(drive_path(parts[0], parts[1]))
+                             if (DRIVE_NAME.match(x.get("Name", "")) or [None, None, None])[2] == parts[2]),
+                            drive_path(*parts))
+                r = subprocess.run(["rclone", "--config", RCLONE_CONF, "copyto", real, tmp],
                                    capture_output=True, text=True, timeout=300)
                 if r.returncode != 0 or not os.path.isfile(tmp):
                     return self.send_error_json(502, "Could not get the clip from Google Drive")
