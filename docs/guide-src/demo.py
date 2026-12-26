@@ -108,7 +108,7 @@ server.os.getloadavg = lambda: (0.24 * (os.cpu_count() or 1), .2, .2)
 server.share_info = lambda host="": {"lan_url": "http://192.168.0.10:8085", "public_url": server._public_url(), "app_url": server.APP_URL}
 server.limits_info = lambda: {"sd_buffer_gb": 7, "ssd_max_gb": 200, "drive_max_gb": 12, "drive_keep_days": 5, "sd_total_gb": 29.1, "sd_free_gb": 18.4,
                               "sd_buffer_used_gb": .4, "sd_buffer_max_gb": 16.8, "sd_keep_free_gb": 2}
-server.drive_status = lambda check=False: {"configured": True, "remote": "gdrive:CCTV", "max_gb": "12", "ok": True,
+server.drive_status = lambda check=False: {"configured": True, "remote": "gdrive:CCTV", "max_gb": "12", "ok": True, "client_id": "", "old": False, "keep_days": "5",
                                            "about": {"total": 15 * GB, "used": 4.3 * GB, "free": 10.7 * GB}}
 kinds = {c: k for c, _, k, _, _ in CAMS}
 server.Handler.event_thumb = lambda self, q, user: self.serve_file(

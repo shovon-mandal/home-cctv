@@ -53,6 +53,8 @@ const SHOTS = {
   drive: [click('#stDrive'), [], '#drvDlg .card'],
   'drive-set': [then(settings, async p => { await p.evaluate(() => { $('#drvSteps').style.display = 'block'; $('#drvState').textContent = t('drvNot'); $('#drvStart').textContent = t('drvConnect'); $('#drvCheck').style.display = $('#drvOff').style.display = 'none'; }); }),
     ['#drvStart', '#drvGo', '#drvUrl', '#drvFinish'], '.panel:has(#drvState)', { h: 7000 }],
+  'drive-key': [then(settings, async p => { await p.evaluate(() => { $('#drvKey').open = true; $('#drvState').textContent = t('drvNot'); $('#drvStart').textContent = t('drvConnect'); $('#drvCheck').style.display = $('#drvOff').style.display = 'none'; }); await p.fill('#drvCid', '1234567890-sample.apps.googleusercontent.com'); await p.fill('#drvSec', 'sample-secret'); }),
+    ['#drvKey summary', '#drvCid', '#drvSec', '#drvStart'], '.panel:has(#drvState)', { h: 7000 }],
   limits: [settings, ['#limSdR', '#limSsd', '#limDrive', '#limDays', '#limForm .btn'], '.panel:has(#limForm)', { h: 7000 }],
   health: [settings, [], '#hlPanel', { h: 7000 }],
   system: [settings, ['#siteName', '#sysUpd', '#autoUpdRow', '#sysPub'], '.panel:has(#sysVer)', { h: 7000 }],

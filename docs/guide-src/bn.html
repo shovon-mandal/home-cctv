@@ -25,7 +25,7 @@
 <toc title="শুরু" ids="basics,install,login"><toc title="Live দেখা" ids="live,one,layout">
 <toc title="আগের ঘটনা দেখা" ids="events,play,timeline,save"><toc title="Alert আর account" ids="alerts,alert-help,account">
 <toc title="Admin-এর জন্য: camera" ids="add-camera,camera-pass,recording,sound,sens,picture"><toc title="Admin-এর জন্য: storage আর user" ids="storage,users,share,internet">
-<toc title="Admin-এর জন্য: Drive, backup আর restore" ids="drive,backup,restore,replace"><toc title="Admin-এর জন্য: system, আর সমস্যা হলে" ids="settings,system,server,problems">
+<toc title="Admin-এর জন্য: Drive, backup আর restore" ids="drive,own-key,backup,restore,replace"><toc title="Admin-এর জন্য: system, আর সমস্যা হলে" ids="settings,system,server,problems">
 </div>
 <h2>গাইডটা কীভাবে পড়বেন</h2>
 <p>সূচিপত্রের যেকোনো লাইনে চাপলে সেই page-এ চলে যাবেন। Page-এর উপরের <b>☰ সূচিপত্র</b> বা নিচের <b>← সূচিপত্র</b>-তে চাপলে আবার এখানে ফিরবেন।</p>
@@ -391,8 +391,26 @@
 <ul><li>এখন কী করছে, আর কয়টা clip বাকি।</li><li>কতটা জায়গা লেগেছে, কোন camera-র কয়টা clip।</li><li>শেষে কোন clip-গুলো copy হয়েছে।</li></ul>
 <p>Google Drive-এ clip থাকে <b>CCTV</b> folder-এ, প্রতি camera আর দিনের আলাদা folder। এই app-এও চালানো যায়: Recording → <b>Drive</b> বাছুন।</p>
 <h2>জেনে রাখুন</h2>
-<ul><li>Free Google account-এ ১৫ GB থাকে, Gmail আর Photos-ও তার মধ্যেই। শুরুতে সীমা ১২ GB আর ৫ দিন ({p:storage})।</li><li>কেউ app-এ দেখার সময় copy ধীরে চলে, যাতে video না আটকায়।</li><li><b>Disconnect</b> দিলে copy থেমে যায়। Drive-এ থাকা clip মোছে না।</li></ul>
+<ul><li>Free Google account-এ ১৫ GB থাকে, Gmail আর Photos-ও তার মধ্যেই। শুরুতে সীমা ১২ GB আর ৫ দিন ({p:storage})।</li><li>কেউ app-এ দেখার সময় copy ধীরে চলে, যাতে video না আটকায়।</li><li>নিজের Google key বসানো যায়। এপ্রিল ২০২৭ থেকে গতি ঠিক রাখতে এটা লাগবে: {p:own-key}।</li><li><b>Disconnect</b> দিলে copy থেমে যায়। Drive-এ থাকা clip মোছে না।</li></ul>
 </div><shot img="drive" cap="Google Drive-এ যা আছে"></div>
+</page>
+
+<page id="own-key" title="Admin-এর জন্য: নিজের Google key">
+<p>Drive-এ clip পাঠাতে system Google-কে একটা <b>key</b> দেখায়। নিজের key না দিলে rclone-এর key চলে, যেটা অনেক মানুষ মিলে ব্যবহার করে। <b>১ এপ্রিল ২০২৭</b> থেকে Google ওই key অনেক ধীর করে দেবে। নিজের key free, bank card লাগে না, একবারই বানাতে হয়।</p>
+<h2>Google-এ key বানানো</h2><p class="where">কোথায়: console.cloud.google.com, নিজের Google account দিয়ে। Computer-এ সবচেয়ে সহজ।</p>
+<ol><li><b>New project</b>: যেকোনো নাম দিয়ে <b>Create</b> চাপুন।</li>
+<li><b>APIs &amp; Services → Library</b>: <b>Google Drive API</b> খুঁজে <b>Enable</b> চাপুন।</li>
+<li><b>Google Auth Platform → Get started</b>: app-এর নাম আর নিজের email দিন, <b>External</b> বাছুন, শেষ করুন।</li>
+<li><b>Branding</b>: <b>Authorized domains</b>-এ নিজের website যোগ করুন, তারপর তার home page আর privacy policy-র ঠিকানা দিয়ে save করুন। Website না থাকলে free GitHub Pages দিয়েও হতে পারে।</li>
+<li><b>Audience</b>: <b>Publish app</b> চাপুন। লেখা থাকতে হবে <b>In production</b>। Testing থাকলে প্রতি ৭ দিনে login শেষ হয়ে যায়।</li>
+<li><b>Clients → Create client</b>: <b>Desktop app</b> বেছে <b>Create</b> চাপুন। <b>Client ID</b> আর <b>Client secret</b> তখনই copy করুন। Secret Google এই একবারই দেখায়।</li></ol>
+<div class="side" style="--w:74mm"><div>
+<h2>System-এ বসানো</h2><p class="where">কোথায়: Settings → Google Drive</p>
+<ol><li>{1} <b>নিজের Google key</b> খুলুন।</li><li>{2} Client ID paste করুন।</li><li>{3} Client secret paste করুন।</li><li>{4} Button চেপে {p:drive}-এর মতো login করুন।</li></ol>
+<h2>আগের clip-এর কী হবে</h2>
+<p>Drive-এই থাকবে, এই app-এ চালানোও যাবে, আর আগের মতোই কয়েক দিন পরে মুছে যাবে। Google Drive-এ <b>CCTV নামে দুটো folder</b> দেখবেন। পুরোনোটা খালি হয়ে গেলে মুছে দিতে পারেন।</p>
+</div><shot img="drive-key" cap="নিজের Google key"></div>
+<div class="warn">Secret-টা password-এর মতো। শুধু এখানেই লিখবেন, কাউকে পাঠাবেন না।</div>
 </page>
 
 <page id="backup" title="Admin-এর জন্য: কী backup হয়, কী হয় না">

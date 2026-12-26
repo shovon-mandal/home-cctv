@@ -196,6 +196,13 @@ It holds passwords, so keep it private. Only clips of today and yesterday are up
 leaves a gap. Keep your own files outside the `CCTV` folder on Drive, because the clean-up may delete a
 day's folder with them. Getting clips back and moving to a new server or disk: see the user guide.
 
+**Your own Google key (recommended):** without one, uploads go through rclone's Google key, which everybody
+shares and which will be [heavily rate limited from 1 April 2027](https://forum.rclone.org/t/google-drive-and-google-photos-users-action-required/54005/28).
+Make a *Desktop app* client in Google Cloud (free; Drive API enabled, consent screen *In production*), open
+**Settings → Google Drive → Your own Google key**, paste the client ID and secret, and connect again. Step by step:
+see the user guide. A key only sees files made with it, so the earlier login is kept until its last clip is
+too old: those clips stay playable, count for the size limit and are cleaned up as usual.
+
 ## Access from anywhere
 
 The safest way is [Tailscale](https://tailscale.com/) (free for personal use):

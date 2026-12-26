@@ -35,7 +35,7 @@ pre { background: #0f1c20; color: #d9eeee; border-radius: 2mm; padding: 2.4mm 3.
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.8mm 2.6mm; margin: 1.4mm 0 2.6mm; }
 .tiles > * { background: #dff3f0; border-radius: 2mm; padding: 1.3mm 3mm; font-size: 9.6pt; text-decoration: none; color: #1b2b30; font-weight: 600; }
 .toc { display: grid; grid-template-columns: 1fr 1fr; gap: 0 9mm; }
-.toc a { display: flex; align-items: baseline; gap: 2mm; color: #1b2b30; font-weight: 400; text-decoration: none; padding: .4mm 0; }
+.toc a { display: flex; align-items: baseline; gap: 2mm; color: #1b2b30; font-weight: 400; text-decoration: none; padding: .2mm 0; }
 .toc a i { flex: 1; border-bottom: 1px dotted #94a3b8; }
 .toc a b { color: #0f766e; }
 .flow { display: flex; align-items: center; gap: 3mm; margin: 2mm 0 3mm; text-align: center; font-size: 9.4pt; }

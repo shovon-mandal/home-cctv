@@ -820,6 +820,15 @@
         <input type="text" id="drvUrl" placeholder="http://127.0.0.1:53682/?state=…&code=…" autocapitalize="none">
         <div class="btnrow"><button class="btn" type="button" id="drvFinish" data-t="drvFinish"></button></div>
       </div>
+      <details id="drvKey" style="margin:10px 0">
+        <summary data-t="drvKey"></summary>
+        <p class="muted" style="margin:8px 0;font-size:13.5px" data-t="drvKeySub"></p>
+        <label class="f" for="drvCid">Client ID</label>
+        <input type="text" id="drvCid" placeholder="….apps.googleusercontent.com" autocapitalize="none" autocomplete="off" spellcheck="false">
+        <label class="f" for="drvSec">Client secret</label>
+        <input type="password" id="drvSec" autocomplete="new-password">
+        <p class="muted" style="margin:8px 0;font-size:13.5px" data-t="drvKeyThen"></p>
+      </details>
       <div class="btnrow">
         <button class="btn" type="button" id="drvStart"></button>
         <button class="btn ghost" type="button" id="drvCheck" style="display:none" data-t="test"></button>
@@ -1246,6 +1255,11 @@ const I18N = {
   disconnect: "Disconnect",
   drvOk: "✅ Connected · folder: <b>{0}</b> · up to {1} GB",
   drvSpace: "Google account: {0} / {1} GB used, {2} GB free",
+  drvKey: "Your own Google key (recommended)",
+  drvKeySub: "Without it the system uses a key that many people share, and Google slows that key down a lot from 1 April 2027. A key of your own is free. The user guide shows how to make it.",
+  drvKeyThen: "Paste both, then press the button below. They stay on this server.",
+  drvOwn: "Your own Google key is in use",
+  drvOld: "Clips sent with the key before can still be watched here, and are deleted after {0} days as usual.",
   drvOffQ: "Disconnect Google Drive? (clips already on Drive stay)",
   drvTesting: "Testing…",
   clips: "clips",
@@ -2526,16 +2540,20 @@ function showDrive(d) {
   if (d.configured) {
     let txt = t("drvOk", esc((d.remote || "").split(":")[1] || "CCTV"), esc(d.max_gb));
     if (d.about && d.about.total) { const g = b => (b / 1024 ** 3).toFixed(1); txt += "<br>" + t("drvSpace", g(d.about.used), g(d.about.total), g(d.about.free ?? (d.about.total - d.about.used))); }
+    if (d.client_id) txt += "<br>" + t("drvOwn");
+    if (d.old) txt += "<br>" + t("drvOld", esc(d.keep_days));
     if (d.ok === false) txt += `<br><span style="color:var(--bad)">❌ ${esc(d.error)}</span>`;
     st.innerHTML = txt;
   } else st.textContent = t("drvNot");
+  if (document.activeElement !== $("#drvCid")) $("#drvCid").value = d.client_id || "";
+  $("#drvSec").value = ""; $("#drvSec").placeholder = d.client_id ? t("keepPass") : "";
   $("#drvStart").textContent = d.configured ? t("drvOther") : t("drvConnect");
   $("#drvCheck").style.display = $("#drvOff").style.display = d.configured ? "" : "none";
 }
 async function loadDrive(check) { try { showDrive(await api("/api/admin/drive" + (check ? "?check=1" : ""))); } catch (e) { $("#drvErr").textContent = e.message; } }
 $("#drvStart").onclick = async () => {
   $("#drvErr").textContent = ""; $("#drvStart").disabled = true;
-  try { const r = await api("/api/admin/drive/start", {}); $("#drvGo").href = r.url; $("#drvSteps").style.display = "block"; $("#drvUrl").value = ""; }
+  try { const r = await api("/api/admin/drive/start", { client_id: $("#drvCid").value, client_secret: $("#drvSec").value }); $("#drvGo").href = r.url; $("#drvSteps").style.display = "block"; $("#drvUrl").value = ""; }
   catch (e) { $("#drvErr").textContent = e.message; }
   $("#drvStart").disabled = false;
 };
