@@ -188,6 +188,12 @@ and press **Finish connecting**. Only the `drive.file` permission is requested, 
 can't see any other files in your Drive. Every minute with motion is uploaded to the `CCTV`
 folder; old clips are removed after the days / size you set.
 
+**What is not backed up:** recordings without motion, the event list, and the settings (cameras, logins,
+limits). The dashboard has no settings backup; copy `/etc/cctv` (Docker: `data/config` and `.env`) by hand.
+It holds passwords, so keep it private. Only clips of today and yesterday are uploaded, so a longer outage
+leaves a gap. Keep your own files outside the `CCTV` folder on Drive, because the clean-up may delete a
+day's folder with them. Getting clips back and moving to a new server or disk: see the user guide.
+
 ## Access from anywhere
 
 The safest way is [Tailscale](https://tailscale.com/) (free for personal use):

@@ -18,13 +18,14 @@
 <a href="#events">See what happened today</a><a href="#play">Watch an old recording</a><a href="#alerts">Get alerts on my phone</a>
 <a href="#save">Save or download a video</a><a href="#internet">Watch from outside home</a><a href="#add-camera">Add a camera</a>
 <a href="#users">Give a family member a login</a><a href="#sens">Too many or too few alerts</a><a href="#problems">Something is not working</a>
+<a href="#backup">Keep a recording for good</a><a href="#restore">Get a clip back from Drive</a><a href="#replace">The server or disk is new or broken</a>
 </div>
 <h2>Index</h2>
 <div class="toc">
 <toc title="Getting started" ids="basics,install,login"><toc title="Watching live" ids="live,one,layout">
 <toc title="Looking back" ids="events,play,timeline,save"><toc title="Alerts and account" ids="alerts,alert-help,account">
-<toc title="For the admin: cameras" ids="add-camera,camera-pass,recording,sens,picture"><toc title="For the admin: storage and people" ids="storage,drive,users,share,internet">
-<toc title="For the admin: the system" ids="settings,system,server"><toc title="Help" ids="problems">
+<toc title="For the admin: cameras" ids="add-camera,camera-pass,recording,sens,picture"><toc title="For the admin: storage and people" ids="storage,users,share,internet">
+<toc title="For the admin: Drive, backup and restore" ids="drive,backup,restore,replace"><toc title="For the admin: the system, and help" ids="settings,system,server,problems">
 </div>
 <h2>How to read this guide</h2>
 <p>Tap any line in the index to go to that page. Tap <b>☰ Index</b> at the top of a page, or <b>← Index</b> at the bottom, to come back here.</p>
@@ -359,7 +360,7 @@
 </page>
 
 <page id="drive" title="For the admin: Google Drive backup">
-<p>Every minute with motion is copied to your Google Drive. If someone takes the server, the clips are still there.</p>
+<p>Every motion clip is copied to your Google Drive. If someone takes the server, the clips are still there. What is not copied: {p:backup}. How to get clips back: {p:restore}.</p>
 <div class="side" style="--w:74mm"><div>
 <h2>Connect it, once</h2><p class="where">Where: Settings → Google Drive</p>
 <ol><li>{1} Tap <b>Connect with Google</b>.</li><li>{2} Tap <b>Log in with Google</b>, choose your account and tap <b>Allow</b>.</li><li>A page opens that <b>can't be reached</b>. That is expected.</li><li>Copy the <b>whole link</b> from the address bar of that page.</li><li>{3} Come back and paste it.</li><li>{4} Tap <b>Finish connecting</b>.</li></ol>
@@ -372,6 +373,74 @@
 <h2>Good to know</h2>
 <ul><li>A free Google account has 15 GB, shared with Gmail and Photos. The limit is 12 GB and 5 days at first ({p:storage}).</li><li>While someone watches in the app, copying slows down so that the video runs smoothly.</li><li><b>Disconnect</b> stops the copying. Clips already on Drive stay.</li></ul>
 </div><shot img="drive" cap="What is on Google Drive"></div>
+</page>
+
+<page id="backup" title="For the admin: what is backed up">
+<p>Google Drive backup is for the <b>motion clips</b>. It is not a copy of the whole system. Know the difference before you need it.</p>
+<table style="--c:36%"><tr><th>What</th><th>Copied to Google Drive?</th></tr>
+<tr><td>Motion clips, in full quality</td><td><b>Yes</b>, by itself. Only the seconds with motion, plus a few before and after.</td></tr>
+<tr><td>The picture of each motion</td><td><b>Yes</b>, in the same folder.</td></tr>
+<tr><td>Recording without motion (day and night)</td><td><b>No.</b> Only on the SSD or SD card.</td></tr>
+<tr><td>The Events list</td><td><b>No.</b> The clips are on Drive, the list is on the server.</td></tr>
+<tr><td>Cameras, passwords, logins, limits, stars</td><td><b>No.</b> The app has no button to back up or restore settings. Copy them by hand: {p:replace}.</td></tr></table>
+<h2>Set it up</h2>
+<ol><li>Connect Google Drive once ({p:drive}).</li><li>In <b>Settings → Storage limits</b> choose how many days and how many GB to keep on Drive ({p:storage}). At first it is <b>5 days and 12 GB</b>. Older clips are deleted from Drive for good, not put in its trash.</li><li>Look at the cloud mark now and then. Green means everything is copied. If it is red, tap it and read why.</li></ol>
+<div class="warn">Only clips of today and yesterday are sent. If Drive or the internet is off for longer, the motion of the days before that is not copied later.</div>
+<h2>Keep a recording for good</h2>
+<p>First make your own folder in Google Drive, for example <b>CCTV saved</b>. Keep it <b>outside</b> the folder CCTV.</p>
+<div class="cols"><div>
+<h3>A clip that is already on Drive</h3>
+<ol><li>Open Google Drive → <b>CCTV</b> → the camera → the day.</li><li>On the clip tap <b>⋮ → Move</b>.</li><li>Choose <b>CCTV saved</b>. The system does not delete it there.</li></ol>
+</div><div>
+<h3>Any other recording</h3>
+<ol><li>Recordings → choose camera and day, then <b>Download</b> or a time range ({p:save}).</li><li>In the Google Drive app tap <b>+ → Upload</b>.</li><li>Choose the video from <b>Downloads</b> and put it in <b>CCTV saved</b>.</li></ol>
+</div></div>
+<div class="warn">Do not put your own files inside the folder CCTV. The system cannot see them, and may delete a day's folder together with your file when its own clips there are old.</div>
+</page>
+
+<page id="restore" title="For the admin: get clips back from Drive">
+<p>Nothing has to be “restored” to watch a clip. It plays straight from Google Drive.</p>
+<h2>In the app</h2>
+<ol><li>Open <b>Recordings</b> and choose the camera.</li><li>Under the video choose <b>Drive</b> ({p:play}).</li><li>Choose the day and tap a clip. It takes a few seconds to begin.</li><li>To keep it on your phone or computer, tap <b>Download</b>.</li></ol>
+<p><b>Download a time range</b> takes its video from the server, not from Drive. From Drive, download the clips one by one, or a whole day as below.</p>
+<h2>Without the app, or when the server is gone</h2>
+<ol><li>Open <a href="https://drive.google.com">drive.google.com</a> with the same Google account.</li><li>Open <b>CCTV</b> → the camera's name → the day.</li><li>Tap a clip to play it. To take a whole day, right-click its folder on a computer and choose <b>Download</b>. It comes as a ZIP file.</li></ol>
+<table style="--c:44%"><tr><th>Name of a clip</th><th>Meaning</th></tr>
+<tr><td>[23s] 10-02-35.mp4</td><td>Starts at 10:02:35 in the morning and is 23 seconds long.</td></tr></table>
+<h2>Good to know</h2>
+<ul><li>A clip from Drive cannot be put back on the server's disk. You don't need to: watch it from Drive.</li><li>Clips from Drive do not appear on the <b>Events</b> page if the server's own list is gone. Look in Recordings.</li><li>If the server was off for a while, the clean-up starts again when it is back, and deletes what is older than your limit. Save what you need <b>before</b> you turn it on.</li><li>If the cloud mark stays red even after you connect again, new clips are not being copied. The old ones are still on drive.google.com.</li></ul>
+<h2>If Drive is empty in the app</h2>
+<table style="--c:40%"><tr><th>Check</th><th>Why</th></tr>
+<tr><td>Is it the same Google account?</td><td>The clips are in the account that was connected then.</td></tr>
+<tr><td>Is the camera's name exactly the same?</td><td>The folder has the camera's name. A camera with another name does not find the old clips.</td></tr>
+<tr><td>Was access taken away in the Google account?</td><td>Then the app may not see its old files any more. They are still on drive.google.com.</td></tr>
+<tr><td>Is the clip older than your limit?</td><td>Then it was deleted and cannot be brought back.</td></tr></table>
+</page>
+
+<page id="replace" title="For the admin: a new server or disk">
+<h2>Before: save the settings by hand</h2>
+<p>The app has no button for this. Do it once now, and again after you change cameras or logins.</p>
+<p><b>Linux:</b> the first line runs on the server, the second on your computer. <code>pi</code> is your own login name on the server.</p>
+<pre>sudo tar czf - --exclude=crashlog -C / etc/cctv var/lib/cctv > cctv-settings.tgz
+scp pi@192.168.0.10:cctv-settings.tgz .</pre>
+<p><b>Docker:</b> run <code>docker compose down</code>, copy the folder <code>data/config</code> and the file <code>.env</code>, then <code>docker compose up -d</code>. Starred moments are not in it.</p>
+<div class="warn">This copy holds your camera passwords and the Google Drive login. Keep it on a USB stick, or in your own Drive outside the folder CCTV. Never share it.</div>
+<h2>The server broke: with a saved copy</h2>
+<ol><li>Install the new server ({p:server}) and give it the <b>same IP address</b> in the router. Do not plug in the SSD yet.</li>
+<li><b>Linux:</b> send the copy from your computer, then run the other lines on the server:
+<pre>scp cctv-settings.tgz pi@192.168.0.10:
+sudo tar xzf cctv-settings.tgz -C /
+sudo cctv-apply
+sudo reboot</pre>
+<b>Docker:</b> put <code>data/config</code> and <code>.env</code> in the project folder before you start it.</li>
+<li>Plug in the old SSD. Cameras, logins, Drive and old recordings are back.</li><li>For watching from outside, set up Tailscale again ({p:internet}). The link may be a new one.</li></ol>
+<h2>The server broke: without a copy</h2>
+<ol><li>Install the new server and create the admin account ({p:server}).</li><li>Set the <b>storage limits first</b> ({p:storage}). The new server starts with 5 days on Drive and 200 GB on the SSD, and deletes what is above that.</li><li>Add the cameras with <b>exactly the same names</b> ({p:add-camera}).</li><li>Plug in the old SSD, and connect the same Google account ({p:drive}).</li><li>Make the logins again ({p:users}).</li></ol>
+<h2>Only the disk</h2>
+<table style="--c:27%"><tr><th>What happened</th><th>What to do</th></tr>
+<tr><td>A bigger SSD</td><td>Eject the old one. To keep old recordings, copy its <b>CCTV</b> folder to the new SSD on a computer. Plug in the new one and raise the limit ({p:storage}).</td></tr>
+<tr><td>The SSD died</td><td>Its recordings are gone. Plug in a new one. The latest motion clips are on Drive ({p:restore}).</td></tr>
+<tr><td>The SD card died</td><td>The settings were on it: do the same as for a broken server. Recordings on the SSD are safe.</td></tr></table>
 </page>
 
 <page id="users" title="For the admin: logins for the family">
@@ -438,7 +507,7 @@ sudo tailscale up</pre></li>
 <table><tr><th>Part</th><th>What you can do there</th></tr>
 <tr><td>User guide</td><td>Open this guide: {p:account}</td></tr>
 <tr><td>Cameras</td><td>Add or change a camera: {p:add-camera}. How it records: {p:recording}. Motion sensitivity: {p:sens}</td></tr>
-<tr><td>Google Drive</td><td>Copy the motion clips to Google Drive: {p:drive}</td></tr>
+<tr><td>Google Drive</td><td>Copy the motion clips to Google Drive: {p:drive}. What is backed up: {p:backup}</td></tr>
 <tr><td>Storage limits</td><td>How much space recordings may use: {p:storage}</td></tr>
 <tr><td>System health</td><td>Temperature, CPU, RAM and storage: {p:system}</td></tr>
 <tr><td>System</td><td>Name, version and updates: {p:system}</td></tr>
@@ -469,7 +538,7 @@ docker compose up -d --build</pre>
 </page>
 
 <page id="server" title="For the admin: set up a new server">
-<p>You do this only once. The server must be always on and on the same network as the cameras.</p>
+<p>You do this only once. Replacing an old server? Read {p:replace} first. The server must be always on and on the same network as the cameras.</p>
 <h2>A. Raspberry Pi or another small Linux board (recommended)</h2>
 <ol><li>Install Debian, Ubuntu, Raspberry Pi OS or Armbian on the board.</li><li>Run these lines:
 <pre>sudo apt update && sudo apt install -y git
@@ -499,7 +568,7 @@ cp .env.example .env</pre></li>
 <tr><td>A recording does not play smoothly</td><td>Change <b>HD</b> to <b>SD</b> under the video ({p:timeline}).</td></tr>
 <tr><td>There is no sound</td><td>Tap the speaker on the camera. The camera needs a microphone, and Sound must be ticked in its settings.</td></tr>
 <tr><td>A camera shows “not recording”</td><td>Look at the storage: is there space, and is the SSD plugged in? Then test the camera in Settings.</td></tr>
-<tr><td>An old day is gone</td><td>The storage was full. Look under <b>Drive</b>, or use a bigger SSD and a higher limit ({p:storage}).</td></tr>
+<tr><td>An old day is gone</td><td>The storage was full. Look under <b>Drive</b> ({p:restore}), or use a bigger SSD and a higher limit ({p:storage}).</td></tr>
 <tr><td>Alerts do not come</td><td>See {p:alert-help}.</td></tr>
 <tr><td>I forgot my password</td><td>The admin sets a new one ({p:users}). Forgot the admin password? On the server: <code>sudo cctv-user passwd admin</code></td></tr>
 <tr><td>“Too many attempts”</td><td>Wait 10 minutes and try again.</td></tr>

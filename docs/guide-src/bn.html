@@ -18,13 +18,14 @@
 <a href="#events">আজ কী কী হলো দেখব</a><a href="#play">পুরোনো recording দেখব</a><a href="#alerts">Phone-এ alert চাই</a>
 <a href="#save">Video save বা download করব</a><a href="#internet">বাইরে থেকে দেখব</a><a href="#add-camera">Camera যোগ করব</a>
 <a href="#users">পরিবারের কাউকে login দেব</a><a href="#sens">Alert বেশি বা কম আসছে</a><a href="#problems">কিছু একটা কাজ করছে না</a>
+<a href="#backup">Recording সবসময়ের জন্য রাখব</a><a href="#restore">Drive থেকে clip ফেরত চাই</a><a href="#replace">Server বা disk নতুন, বা নষ্ট</a>
 </div>
 <h2>সূচিপত্র</h2>
 <div class="toc">
 <toc title="শুরু" ids="basics,install,login"><toc title="Live দেখা" ids="live,one,layout">
 <toc title="আগের ঘটনা দেখা" ids="events,play,timeline,save"><toc title="Alert আর account" ids="alerts,alert-help,account">
-<toc title="Admin-এর জন্য: camera" ids="add-camera,camera-pass,recording,sens,picture"><toc title="Admin-এর জন্য: storage আর user" ids="storage,drive,users,share,internet">
-<toc title="Admin-এর জন্য: system" ids="settings,system,server"><toc title="সমস্যা হলে" ids="problems">
+<toc title="Admin-এর জন্য: camera" ids="add-camera,camera-pass,recording,sens,picture"><toc title="Admin-এর জন্য: storage আর user" ids="storage,users,share,internet">
+<toc title="Admin-এর জন্য: Drive, backup আর restore" ids="drive,backup,restore,replace"><toc title="Admin-এর জন্য: system, আর সমস্যা হলে" ids="settings,system,server,problems">
 </div>
 <h2>গাইডটা কীভাবে পড়বেন</h2>
 <p>সূচিপত্রের যেকোনো লাইনে চাপলে সেই page-এ চলে যাবেন। Page-এর উপরের <b>☰ সূচিপত্র</b> বা নিচের <b>← সূচিপত্র</b>-তে চাপলে আবার এখানে ফিরবেন।</p>
@@ -359,7 +360,7 @@
 </page>
 
 <page id="drive" title="Admin-এর জন্য: Google Drive backup">
-<p>Motion-এর প্রতিটা মিনিট আপনার Google Drive-এ copy হয়। কেউ server নিয়ে গেলেও clip থেকে যাবে।</p>
+<p>প্রতিটা motion clip আপনার Google Drive-এ copy হয়। কেউ server নিয়ে গেলেও clip থেকে যাবে। কী কী copy হয় না: {p:backup}। Clip ফেরত পাওয়া: {p:restore}।</p>
 <div class="side" style="--w:74mm"><div>
 <h2>একবারই connect করতে হয়</h2><p class="where">কোথায়: Settings → Google Drive</p>
 <ol><li>{1} <b>Google দিয়ে connect</b> চাপুন।</li><li>{2} <b>Google দিয়ে login</b> চাপুন, account বেছে <b>Allow</b> দিন।</li><li>এরপর একটা page আসবে যেটা <b>খোলে না</b>। এটাই স্বাভাবিক।</li><li>সেই page-এর address bar থেকে <b>পুরো link</b> copy করুন।</li><li>{3} ফিরে এসে এখানে paste করুন।</li><li>{4} <b>Connect শেষ করুন</b> চাপুন।</li></ol>
@@ -372,6 +373,74 @@
 <h2>জেনে রাখুন</h2>
 <ul><li>Free Google account-এ ১৫ GB থাকে, Gmail আর Photos-ও তার মধ্যেই। শুরুতে সীমা ১২ GB আর ৫ দিন ({p:storage})।</li><li>কেউ app-এ দেখার সময় copy ধীরে চলে, যাতে video না আটকায়।</li><li><b>Disconnect</b> দিলে copy থেমে যায়। Drive-এ থাকা clip মোছে না।</li></ul>
 </div><shot img="drive" cap="Google Drive-এ যা আছে"></div>
+</page>
+
+<page id="backup" title="Admin-এর জন্য: কী backup হয়, কী হয় না">
+<p>Google Drive backup শুধু <b>motion clip</b>-এর জন্য। এটা পুরো system-এর copy নয়। দরকার পড়ার আগেই পার্থক্যটা জেনে রাখুন।</p>
+<table style="--c:36%"><tr><th>কী</th><th>Google Drive-এ copy হয়?</th></tr>
+<tr><td>Motion clip, full quality-তে</td><td><b>হ্যাঁ</b>, নিজে থেকেই। শুধু motion-এর সময়টুকু, সাথে আগে-পরে কয়েক সেকেন্ড।</td></tr>
+<tr><td>প্রতিটা motion-এর ছবি</td><td><b>হ্যাঁ</b>, একই folder-এ।</td></tr>
+<tr><td>Motion ছাড়া recording (দিনরাতের)</td><td><b>না।</b> শুধু SSD বা SD card-এ থাকে।</td></tr>
+<tr><td>Event-এর তালিকা</td><td><b>না।</b> Clip Drive-এ থাকে, তালিকাটা server-এ।</td></tr>
+<tr><td>Camera, password, login, সীমা, তারা</td><td><b>না।</b> Setting backup বা restore করার কোনো button app-এ নেই। হাতে copy রাখতে হয়: {p:replace}।</td></tr></table>
+<h2>চালু করা</h2>
+<ol><li>একবার Google Drive connect করুন ({p:drive})।</li><li><b>Settings → Storage-এর সীমা</b>-তে ঠিক করুন Drive-এ কত দিন আর কত GB থাকবে ({p:storage})। শুরুতে থাকে <b>৫ দিন আর ১২ GB</b>। এর পুরোনো clip Drive থেকে একেবারে মুছে যায়, Trash-এও থাকে না।</li><li>মাঝে মাঝে উপরের cloud চিহ্নটা দেখুন। সবুজ মানে সব copy হয়েছে। লাল হলে চেপে কারণটা পড়ুন।</li></ol>
+<div class="warn">শুধু আজ আর গতকালের clip পাঠানো হয়। Drive বা internet এর বেশি সময় বন্ধ থাকলে তার আগের দিনগুলোর motion পরে আর copy হয় না।</div>
+<h2>কোনো recording সবসময়ের জন্য রাখা</h2>
+<p>আগে Google Drive-এ নিজের একটা folder বানান, যেমন <b>CCTV saved</b>। এটা CCTV folder-এর <b>বাইরে</b> রাখবেন।</p>
+<div class="cols"><div>
+<h3>যে clip Drive-এ আছেই</h3>
+<ol><li>Google Drive → <b>CCTV</b> → camera → দিন খুলুন।</li><li>Clip-এর <b>⋮ → Move</b> চাপুন।</li><li><b>CCTV saved</b> বাছুন। সেখান থেকে system আর মুছবে না।</li></ol>
+</div><div>
+<h3>অন্য যেকোনো recording</h3>
+<ol><li>Recording → camera আর দিন বাছুন, তারপর <b>Download</b> বা সময়ের range ({p:save})।</li><li>Google Drive app-এ <b>+ → Upload</b> চাপুন।</li><li><b>Downloads</b> থেকে video বেছে <b>CCTV saved</b>-এ রাখুন।</li></ol>
+</div></div>
+<div class="warn">CCTV folder-এর ভেতরে নিজের কোনো file রাখবেন না। System সেটা দেখতে পায় না, তাই সেই দিনের clip পুরোনো হলে folder-সহ আপনার file-ও মুছে দিতে পারে।</div>
+</page>
+
+<page id="restore" title="Admin-এর জন্য: Drive থেকে clip ফেরত পাওয়া">
+<p>Clip দেখতে আলাদা করে “restore” করতে হয় না। সরাসরি Google Drive থেকেই চলে।</p>
+<h2>App থেকে</h2>
+<ol><li><b>Recording</b> খুলে camera বাছুন।</li><li>Video-র নিচে <b>Drive</b> বাছুন ({p:play})।</li><li>দিন বেছে একটা clip-এ চাপুন। শুরু হতে কয়েক সেকেন্ড লাগে।</li><li>Phone বা computer-এ রাখতে <b>Download</b> চাপুন।</li></ol>
+<p><b>সময়ের range download</b> video নেয় server থেকে, Drive থেকে নয়। Drive-এর clip একটা একটা করে নামান, অথবা নিচের নিয়মে পুরো দিন একসাথে।</p>
+<h2>App ছাড়া, বা server না থাকলে</h2>
+<ol><li>একই Google account দিয়ে <a href="https://drive.google.com">drive.google.com</a> খুলুন।</li><li><b>CCTV</b> → camera-র নাম → দিন খুলুন।</li><li>Clip-এ চাপলে চলবে। পুরো দিন নিতে computer-এ folder-টায় right-click করে <b>Download</b> দিন। ZIP file হয়ে আসবে।</li></ol>
+<table style="--c:44%"><tr><th>Clip-এর নাম</th><th>মানে</th></tr>
+<tr><td>[23s] 10-02-35.mp4</td><td>সকাল ১০টা ২ মিনিট ৩৫ সেকেন্ডে শুরু, ২৩ সেকেন্ড লম্বা।</td></tr></table>
+<h2>জেনে রাখুন</h2>
+<ul><li>Drive-এর clip আবার server-এর disk-এ ঢোকানো যায় না। দরকারও নেই, Drive থেকেই দেখুন।</li><li>Server-এর নিজের তালিকা হারিয়ে গেলে Drive-এর clip <b>Event</b> page-এ দেখায় না। Recording-এ দেখুন।</li><li>Server কিছুদিন বন্ধ থাকলে, চালু হওয়ার পর পুরোনো clip মোছা আবার শুরু হয়, সীমার চেয়ে পুরোনো সব মুছে যায়। যা দরকার তা চালু করার <b>আগেই</b> সরিয়ে রাখুন।</li><li>আবার connect করার পরেও cloud চিহ্ন লাল থাকলে নতুন clip copy হচ্ছে না। আগেরগুলো drive.google.com-এ ঠিকই থাকে।</li></ul>
+<h2>App-এ Drive ফাঁকা দেখালে</h2>
+<table style="--c:40%"><tr><th>দেখুন</th><th>কেন</th></tr>
+<tr><td>একই Google account তো?</td><td>তখন যে account connect ছিল clip সেখানেই আছে।</td></tr>
+<tr><td>Camera-র নাম হুবহু একই তো?</td><td>Folder হয় camera-র নামে। অন্য নাম দিলে পুরোনো clip খুঁজে পায় না।</td></tr>
+<tr><td>Google account থেকে অনুমতি সরিয়েছেন?</td><td>তাহলে app নিজের পুরোনো file আর নাও দেখতে পারে। drive.google.com-এ সেগুলো থাকবে।</td></tr>
+<tr><td>Clip কি সীমার চেয়ে পুরোনো?</td><td>তাহলে মুছে গেছে, আর ফেরত আনা যাবে না।</td></tr></table>
+</page>
+
+<page id="replace" title="Admin-এর জন্য: নতুন server বা disk">
+<h2>আগে থেকেই: setting হাতে copy করে রাখুন</h2>
+<p>এর জন্য app-এ কোনো button নেই। এখন একবার করুন, আর camera বা login বদলালে আবার করুন।</p>
+<p><b>Linux:</b> প্রথম লাইন server-এ, দ্বিতীয়টা আপনার computer-এ চালান। <code>pi</code>-র জায়গায় server-এ আপনার নিজের login নাম দিন।</p>
+<pre>sudo tar czf - --exclude=crashlog -C / etc/cctv var/lib/cctv > cctv-settings.tgz
+scp pi@192.168.0.10:cctv-settings.tgz .</pre>
+<p><b>Docker:</b> <code>docker compose down</code> চালান, <code>data/config</code> folder আর <code>.env</code> file copy করুন, তারপর <code>docker compose up -d</code>। তারা দেওয়া মুহূর্তগুলো এতে থাকে না।</p>
+<div class="warn">এই copy-তে camera-র password আর Google Drive-এর login থাকে। USB stick-এ রাখুন, অথবা নিজের Drive-এ CCTV folder-এর বাইরে। কাউকে দেবেন না।</div>
+<h2>Server নষ্ট, copy আছে</h2>
+<ol><li>নতুন server install করুন ({p:server}), router-এ <b>আগের IP</b>-টাই দিন। SSD এখনই লাগাবেন না।</li>
+<li><b>Linux:</b> computer থেকে copy-টা পাঠান, তারপর বাকি লাইনগুলো server-এ চালান:
+<pre>scp cctv-settings.tgz pi@192.168.0.10:
+sudo tar xzf cctv-settings.tgz -C /
+sudo cctv-apply
+sudo reboot</pre>
+<b>Docker:</b> চালু করার আগে <code>data/config</code> আর <code>.env</code> project-এর folder-এ রাখুন।</li>
+<li>পুরোনো SSD লাগান। Camera, login, Drive আর পুরোনো recording ফিরে আসবে।</li><li>বাইরে থেকে দেখতে Tailscale আবার চালু করুন ({p:internet})। Link নতুন হতে পারে।</li></ol>
+<h2>Server নষ্ট, copy নেই</h2>
+<ol><li>নতুন server install করে admin account বানান ({p:server})।</li><li><b>আগে storage-এর সীমা</b> ঠিক করুন ({p:storage})। নতুন server-এ Drive-এ ৫ দিন আর SSD-তে ২০০ GB ধরা থাকে, এর বেশি হলে মুছে দেয়।</li><li><b>হুবহু আগের নামে</b> camera যোগ করুন ({p:add-camera})।</li><li>পুরোনো SSD লাগান, আর একই Google account connect করুন ({p:drive})।</li><li>Login-গুলো আবার বানান ({p:users})।</li></ol>
+<h2>শুধু disk বদলালে</h2>
+<table style="--c:27%"><tr><th>কী হয়েছে</th><th>কী করবেন</th></tr>
+<tr><td>বড় SSD নিয়েছেন</td><td>পুরোনোটা eject করুন। পুরোনো recording রাখতে চাইলে computer-এ তার <b>CCTV</b> folder নতুন SSD-তে copy করুন। নতুনটা লাগিয়ে সীমা বাড়ান ({p:storage})।</td></tr>
+<tr><td>SSD নষ্ট</td><td>তার recording আর নেই। নতুন একটা লাগান। শেষের motion clip Drive-এ আছে ({p:restore})।</td></tr>
+<tr><td>SD card নষ্ট</td><td>Setting ওতেই ছিল: server নষ্ট হলে যা করতেন তাই করুন। SSD-র recording ঠিক থাকবে।</td></tr></table>
 </page>
 
 <page id="users" title="Admin-এর জন্য: পরিবারের login">
@@ -438,7 +507,7 @@ sudo tailscale up</pre></li>
 <table><tr><th>অংশ</th><th>সেখানে কী করা যায়</th></tr>
 <tr><td>ব্যবহার গাইড</td><td>এই গাইড খোলা: {p:account}</td></tr>
 <tr><td>Cameras</td><td>Camera যোগ করা বা বদলানো: {p:add-camera}। কীভাবে record হবে: {p:recording}। Motion sensitivity: {p:sens}</td></tr>
-<tr><td>Google Drive</td><td>Motion clip Google Drive-এ copy রাখা: {p:drive}</td></tr>
+<tr><td>Google Drive</td><td>Motion clip Google Drive-এ copy রাখা: {p:drive}। কী backup হয়: {p:backup}</td></tr>
 <tr><td>Storage-এর সীমা</td><td>Recording কত জায়গা নিতে পারবে: {p:storage}</td></tr>
 <tr><td>System health</td><td>Temperature, CPU, RAM আর storage: {p:system}</td></tr>
 <tr><td>System</td><td>নাম, version আর update: {p:system}</td></tr>
@@ -469,7 +538,7 @@ docker compose up -d --build</pre>
 </page>
 
 <page id="server" title="Admin-এর জন্য: নতুন server বসানো">
-<p>এটা একবারই করতে হয়। Server সবসময় চালু থাকবে, আর camera-র সাথে একই network-এ থাকবে।</p>
+<p>এটা একবারই করতে হয়। পুরোনো server বদলাচ্ছেন? আগে {p:replace} পড়ুন। Server সবসময় চালু থাকবে, আর camera-র সাথে একই network-এ থাকবে।</p>
 <h2>ক. Raspberry Pi বা অন্য ছোট Linux board (recommended)</h2>
 <ol><li>Board-এ Debian, Ubuntu, Raspberry Pi OS বা Armbian install করুন।</li><li>এই লাইনগুলো চালান:
 <pre>sudo apt update && sudo apt install -y git
@@ -499,7 +568,7 @@ cp .env.example .env</pre></li>
 <tr><td>Recording আটকে আটকে চলে</td><td>Video-র নিচে <b>HD</b> বদলে <b>SD</b> করুন ({p:timeline})।</td></tr>
 <tr><td>শব্দ নেই</td><td>Camera-র speaker চিহ্নে চাপুন। Camera-য় mic থাকতে হবে, আর তার setting-এ শব্দে টিক থাকতে হবে।</td></tr>
 <tr><td>“record হচ্ছে না” দেখাচ্ছে</td><td>Storage দেখুন: জায়গা আছে তো, SSD লাগানো তো? তারপর Settings-এ camera-টা Test করুন।</td></tr>
-<tr><td>পুরোনো একটা দিন নেই</td><td>Storage ভরে গিয়েছিল। <b>Drive</b>-এ দেখুন, অথবা বড় SSD দিন আর সীমা বাড়ান ({p:storage})।</td></tr>
+<tr><td>পুরোনো একটা দিন নেই</td><td>Storage ভরে গিয়েছিল। <b>Drive</b>-এ দেখুন ({p:restore}), অথবা বড় SSD দিন আর সীমা বাড়ান ({p:storage})।</td></tr>
 <tr><td>Alert আসছে না</td><td>{p:alert-help} দেখুন।</td></tr>
 <tr><td>Password ভুলে গেছি</td><td>Admin নতুন একটা দেবেন ({p:users})। Admin-এর password ভুলে গেলে server-এ: <code>sudo cctv-user passwd admin</code></td></tr>
 <tr><td>“অনেকবার ভুল হয়েছে”</td><td>১০ মিনিট পর আবার চেষ্টা করুন।</td></tr>
