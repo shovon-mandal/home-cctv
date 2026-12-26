@@ -49,6 +49,14 @@ class Config(unittest.TestCase):
         self.assertNotIn("snd_src", self.entry(mode="continuous"))
 
 
+class Update(unittest.TestCase):
+    def test_new_recorder_runs_after_an_update(self):
+        """cctv-apply only starts the recorder; without a restart the old program goes on (no sound, no status)."""
+        with open(os.path.join(ROOT, "install.sh"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertGreater(text.find("\nsystemctl restart cctv-recorder"), text.find("\n/opt/cctv/bin/cctv-apply || true"))
+
+
 class Recorder(unittest.TestCase):
     def cam(self, low=False, **cfg):
         return recorder.Cam({"id": "cam1", "src": MAIN, "low_src": SUB, "audio": True, **cfg}, low=low)
