@@ -123,7 +123,7 @@ PRESETS = {
 URL_SCHEMES = ("rtsp://", "rtsps://", "rtspx://", "rtmp://", "rtmps://", "http://", "https://", "ffmpeg:")
 
 CAM_FIELDS = ["name", "type", "host", "port", "user", "password", "main_path", "sub_path",
-              "onvif_port", "mode", "record_stream", "threshold", "audio", "ptz", "enabled"]
+              "onvif_port", "mode", "record_stream", "threshold", "audio", "record_audio", "ptz", "enabled"]
 
 CAM_DEFAULTS = {
     "name": "", "type": "custom", "host": "", "port": "554", "user": "admin", "password": "",
@@ -133,6 +133,7 @@ CAM_DEFAULTS = {
     "mode": "smart",              # smart (24/7 low + full quality at motion) | continuous (24/7 full) | motion | off
     "ptz": "no",                  # camera can pan/tilt (ONVIF)
     "audio": "yes",               # sound in live view and recordings
+    "record_audio": "yes",        # save the sound in recordings (SSD, SD card and Drive); no: live view only
     "threshold": "250",
     "record_stream": "main",      # main = full quality; sub = low quality (remote cams)
 }
@@ -181,12 +182,13 @@ def rtsp_url(c, which):
 def normalize_cam(cid, raw):
     c = dict(CAM_DEFAULTS)
     c.update({k: str(v).strip() for k, v in raw.items()
-              if str(v).strip() or k not in ("mode", "record_stream", "port", "threshold", "enabled")})
+              if str(v).strip() or k not in ("mode", "record_stream", "port", "threshold", "enabled", "record_audio")})
     c["id"] = cid
     c["name"] = c["name"] or cid
     c["enabled"] = _yes(c["enabled"])
     c["ptz"] = _yes(c["ptz"])
     c["audio"] = _yes(c["audio"])
+    c["record_audio"] = _yes(c["record_audio"])
     c["mode"] = c["mode"].lower()
     if c["mode"] not in ("smart", "motion", "continuous", "off"):
         raise ValueError(f"[{cid}] mode must be smart, motion, continuous or off")

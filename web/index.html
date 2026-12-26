@@ -799,6 +799,14 @@
     </div>
     </div>
 
+    <div class="panel" id="sndPanel">
+    <div class="phead"><span class="pi"><svg class="i"><use href="#i-vol"/></svg></span><div><h3 data-t="sndTitle"></h3><small data-t="sndSub"></small></div></div>
+    <label class="urow" style="cursor:pointer;flex-wrap:nowrap;margin-bottom:8px"><span><b data-t="sndAll"></b><br><small data-t="sndAllHint"></small></span>
+      <input type="checkbox" id="sndAll" style="width:22px;height:22px;flex:none"></label>
+    <div class="ulist" id="sndList"></div>
+    <div class="err" id="sndMsg"></div>
+    </div>
+
     <div class="panel">
     <div class="phead"><span class="pi"><svg class="i"><use href="#i-cloud"/></svg></span><div><h3>Google Drive</h3><small data-t="drvSub"></small></div></div>
     <div>
@@ -1268,6 +1276,17 @@ const I18N = {
   picSaved: "✅ Saved on the camera.",
   saving: "Saving…",
   qualityTip: "SD = light, MAX = the camera's full resolution",
+  sndTitle: "Sound in recordings",
+  sndSub: "On the SSD, the SD card and Google Drive",
+  sndAll: "Save sound",
+  sndAllHint: "For all cameras. Off: recordings have only the picture. Live view keeps its sound.",
+  sndOk: "Sound is being saved",
+  sndNone: "No sound comes from this camera. The picture is recorded as usual. Check the microphone in the camera's own app.",
+  sndOff: "Recorded without sound",
+  sndWait: "Checking the sound… (a minute or two)",
+  sndCamOff: "Sound is not ticked for this camera: Cameras → Edit → Sound",
+  sndNoRec: "This camera is not recording",
+  sndSaved: "✅ Saved. New recordings follow this within a minute.",
   limits: "Storage limits",
   limInfo: "SD card: {0} GB total, {1} GB free. Recordings on the SD card now: {2} GB.",
   limSd: "SD card space for recordings (when no SSD is plugged in)",
@@ -2335,7 +2354,33 @@ async function loadCamCfg() {
     row.querySelector("button").onclick = () => { editCam(c); $("#cForm").scrollIntoView({ behavior: "smooth" }); };
     box.appendChild(row);
   }
+  showSound();
 }
+/* sound in recordings: one switch for all cameras, one for each, and whether sound really arrives */
+function showSound() {
+  const cams = CAMCFG.cameras, on = cams.filter(c => c.record_audio).length, all = $("#sndAll"), box = $("#sndList");
+  $("#sndPanel").style.display = cams.length ? "" : "none";
+  all.checked = on > 0 && on === cams.length; all.indeterminate = on > 0 && on < cams.length; box.innerHTML = "";
+  for (const c of cams) {
+    const rs = c.recording || {}, row = document.createElement("label"); row.className = "urow"; row.style.cssText = "cursor:pointer;flex-wrap:nowrap";
+    const [k, col] = !c.record_audio ? ["sndOff"] : !c.audio ? ["sndCamOff", "warn"] : !c.enabled || rs.state === "off" ? ["sndNoRec"]
+      : rs.sound === true ? ["sndOk", "accent"] : rs.sound === false ? ["sndNone", "warn"] : ["sndWait"];
+    row.innerHTML = `<span><b>${esc(c.name)}</b><small${col ? ` style="color:var(--${col})"` : ""}>${esc(t(k))}</small></span>
+      <input type="checkbox" style="width:22px;height:22px;flex:none"${c.record_audio ? " checked" : ""}>`;
+    row.querySelector("input").onchange = e => setSound(c.id, e.target.checked);
+    box.appendChild(row);
+  }
+}
+async function setSound(id, on) {
+  const m = $("#sndMsg"); m.textContent = "";
+  try {
+    await api("/api/admin/cameras/sound", { id, on });
+    m.style.color = "var(--accent)"; m.textContent = t("sndSaved");
+    for (const s of [8, 90, 180]) setTimeout(() => { if (curTab === "users") loadCamCfg().catch(() => {}); }, s * 1000);   // the state below each name
+  } catch (e) { m.style.color = "var(--bad)"; m.textContent = e.message; }
+  loadCamCfg().catch(() => {});
+}
+$("#sndAll").onchange = e => setSound("all", e.target.checked);
 function applyPreset(type, keepPaths) {
   const p = CAMCFG.presets[type] || {}, isUrl = type === "url";
   $("#cHint").textContent = tr(p.hint || "");

@@ -18,19 +18,19 @@
 <a href="#events">See what happened today</a><a href="#play">Watch an old recording</a><a href="#alerts">Get alerts on my phone</a>
 <a href="#save">Save or download a video</a><a href="#internet">Watch from outside home</a><a href="#add-camera">Add a camera</a>
 <a href="#users">Give a family member a login</a><a href="#sens">Too many or too few alerts</a><a href="#problems">Something is not working</a>
-<a href="#backup">Keep a recording for good</a><a href="#restore">Get a clip back from Drive</a><a href="#replace">The server or disk is new or broken</a>
+<a href="#backup">Keep a recording for good</a><a href="#restore">Get a clip back from Drive</a><a href="#replace">Replace the server or disk</a>
 </div>
 <h2>Index</h2>
 <div class="toc">
 <toc title="Getting started" ids="basics,install,login"><toc title="Watching live" ids="live,one,layout">
 <toc title="Looking back" ids="events,play,timeline,save"><toc title="Alerts and account" ids="alerts,alert-help,account">
-<toc title="For the admin: cameras" ids="add-camera,camera-pass,recording,sens,picture"><toc title="For the admin: storage and people" ids="storage,users,share,internet">
+<toc title="For the admin: cameras" ids="add-camera,camera-pass,recording,sound,sens,picture"><toc title="For the admin: storage and people" ids="storage,users,share,internet">
 <toc title="For the admin: Drive, backup and restore" ids="drive,backup,restore,replace"><toc title="For the admin: the system, and help" ids="settings,system,server,problems">
 </div>
 <h2>How to read this guide</h2>
-<p>Tap any line in the index to go to that page. Tap <b>☰ Index</b> at the top of a page, or <b>← Index</b> at the bottom, to come back here.</p>
-<p>A red number on a picture is the same number as in the text: {1} means the place marked 1 in the picture. <b>Where</b> tells you which screen to open.</p>
-<div class="tip">The camera pictures are drawings, and all names, addresses and numbers are samples. The app speaks English and Bangla: the small <b>বাং / EN</b> button at the top switches it.</div>
+<p>Tap a line in the index to go to that page. <b>☰ Index</b> at the top of a page, or <b>← Index</b> at the bottom, brings you back.</p>
+<p>A red number in the text, like {1}, is the place with that number in the picture. <b>Where</b> tells you which screen to open.</p>
+<div class="tip">Pictures, names, addresses and numbers are samples. The small <b>বাং / EN</b> button at the top switches the app between English and Bangla.</div>
 </page>
 
 <page id="basics" title="How it works">
@@ -308,6 +308,26 @@
 <div class="tip">Recording is cut into 1-minute files. If the power goes, you lose at most the last minute.</div>
 </page>
 
+<page id="sound" title="For the admin: sound in recordings">
+<p class="where">Where: Settings → Sound in recordings</p>
+<div class="side" style="--w:74mm"><div>
+<p>Sound is saved together with the picture. This is <b>on</b> from the start, and it counts everywhere: on the SSD, on the SD card and in the clips on Google Drive.</p>
+<ul><li>{1} <b>Save sound</b>: on or off for all cameras at once.</li><li>{2} The same for one camera only. Use it for a room where you do not want voices recorded.</li></ul>
+<p>There is no Save button. New recordings follow the change within a minute. Recordings you already have stay as they are.</p>
+<p>Turning it off does not touch live view. There you can still listen ({p:one}).</p>
+</div><shot img="sound" cap="Sound in recordings"></div>
+<h2>What is written under a camera</h2>
+<table style="--c:36%"><tr><th>It says</th><th>Meaning</th></tr>
+<tr><td>Sound is being saved</td><td>All is well. The newest recording was checked and has sound.</td></tr>
+<tr><td>No sound comes from this camera</td><td>The camera has no microphone, or it is off. Turn it on in the camera's own app. The picture is recorded as usual, and the sound follows by itself, at the latest after two hours.</td></tr>
+<tr><td>Checking the sound…</td><td>The camera was just started or changed. Look again in two minutes.</td></tr>
+<tr><td>Sound is not ticked for this camera</td><td>Tick <b>Sound</b> in the camera's form ({p:add-camera}). That tick is for live view and recordings together.</td></tr>
+<tr><td>This camera is not recording</td><td>It is disabled, or its recording is set to Off ({p:recording}).</td></tr></table>
+<h2>Listen to a recording</h2>
+<p>Play it and turn up the volume of the phone. A downloaded time range that begins with a part without sound has no sound at all: choose a later start.</p>
+<div class="tip">Sound needs very little space, about 15 MB per hour. Tell the people at home that voices are recorded too.</div>
+</page>
+
 <page id="sens" title="For the admin: motion sensitivity">
 <p class="where">Where: Live → make the camera large → target button</p>
 <div class="side" style="--w:80mm"><div>
@@ -378,7 +398,7 @@
 <page id="backup" title="For the admin: what is backed up">
 <p>Google Drive backup is for the <b>motion clips</b>. It is not a copy of the whole system. Know the difference before you need it.</p>
 <table style="--c:36%"><tr><th>What</th><th>Copied to Google Drive?</th></tr>
-<tr><td>Motion clips, in full quality</td><td><b>Yes</b>, by itself. Only the seconds with motion, plus a few before and after.</td></tr>
+<tr><td>Motion clips, in full quality, with sound</td><td><b>Yes</b>, by itself. Only the seconds with motion, plus a few before and after.</td></tr>
 <tr><td>The picture of each motion</td><td><b>Yes</b>, in the same folder.</td></tr>
 <tr><td>Recording without motion (day and night)</td><td><b>No.</b> Only on the SSD or SD card.</td></tr>
 <tr><td>The Events list</td><td><b>No.</b> The clips are on Drive, the list is on the server.</td></tr>
@@ -507,6 +527,7 @@ sudo tailscale up</pre></li>
 <table><tr><th>Part</th><th>What you can do there</th></tr>
 <tr><td>User guide</td><td>Open this guide: {p:account}</td></tr>
 <tr><td>Cameras</td><td>Add or change a camera: {p:add-camera}. How it records: {p:recording}. Motion sensitivity: {p:sens}</td></tr>
+<tr><td>Sound in recordings</td><td>Save the sound or not: {p:sound}</td></tr>
 <tr><td>Google Drive</td><td>Copy the motion clips to Google Drive: {p:drive}. What is backed up: {p:backup}</td></tr>
 <tr><td>Storage limits</td><td>How much space recordings may use: {p:storage}</td></tr>
 <tr><td>System health</td><td>Temperature, CPU, RAM and storage: {p:system}</td></tr>
@@ -567,6 +588,7 @@ cp .env.example .env</pre></li>
 <tr><td>The live picture stops and starts</td><td>Choose SD. Hide cameras you do not need. Move the camera closer to the router.</td></tr>
 <tr><td>A recording does not play smoothly</td><td>Change <b>HD</b> to <b>SD</b> under the video ({p:timeline}).</td></tr>
 <tr><td>There is no sound</td><td>Tap the speaker on the camera. The camera needs a microphone, and Sound must be ticked in its settings.</td></tr>
+<tr><td>A recording has no sound</td><td>See what is written under the camera in <b>Settings → Sound in recordings</b> ({p:sound}).</td></tr>
 <tr><td>A camera shows “not recording”</td><td>Look at the storage: is there space, and is the SSD plugged in? Then test the camera in Settings.</td></tr>
 <tr><td>An old day is gone</td><td>The storage was full. Look under <b>Drive</b> ({p:restore}), or use a bigger SSD and a higher limit ({p:storage}).</td></tr>
 <tr><td>Alerts do not come</td><td>See {p:alert-help}.</td></tr>

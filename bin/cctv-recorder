@@ -50,15 +50,38 @@ def log(*a):
     print("cctv-recorder:", *a, flush=True)
 
 
-def probe_codec(url):
+def probe(url, sound_only=False):
+    """(video codec, has sound) of a stream; (None, False) when it can't be reached."""
     try:
         net = ["-rtsp_transport", "tcp", "-timeout", "8000000"] if url.startswith("rtsp://") else []
+        if sound_only and net:
+            net += ["-allowed_media_types", "audio"]
         r = subprocess.run(["ffprobe", "-v", "error", *net,
-                            "-select_streams", "v:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0", url],
+                            "-show_entries", "stream=codec_type,codec_name", "-of", "json", url],
                            capture_output=True, text=True, timeout=20)
-        return r.stdout.strip().splitlines()[0] if r.returncode == 0 and r.stdout.strip() else None
-    except (subprocess.TimeoutExpired, OSError, IndexError):
-        return None
+        streams = json.loads(r.stdout or "{}").get("streams", []) if r.returncode == 0 else []
+    except (subprocess.TimeoutExpired, OSError, ValueError):
+        return None, False
+    kinds = {}
+    for s in streams:
+        if s.get("codec_name") not in (None, "", "none", "unknown"):
+            kinds.setdefault(s.get("codec_type"), s["codec_name"])
+    return kinds.get("video"), "audio" in kinds
+
+
+def sound_saved(path):
+    """Does this file really hold sound? Some cameras announce sound but never send any."""
+    if not cctvrec.has_sound(path):
+        return False
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a:0", "-count_packets", "-show_entries",
+                            "stream=nb_read_packets", "-of", "csv=p=0", path], capture_output=True, text=True, timeout=30)
+        return int(r.stdout.strip().strip(",") or 0) >= 10
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return False
+
+
+SND_WAIT, SND_WAIT_MAX = 120, 7200                   # no sound: look again after 2 minutes, later every 2 hours
 
 
 class Cam:
@@ -69,8 +92,14 @@ class Cam:
         self.proc = None
         self.started = 0
         self.fails = 0
-        self.audio = cfg.get("audio", True)
-        self.audio_off = 0                            # when the sound was given up on (tried again later)
+        self.want = bool(cfg.get("audio", True))      # sound in recordings is on
+        self.snd = None                               # where it comes from now: a stream's address, or None
+        self.snd_drop = False                         # recording failed with sound: without it for now
+        self.snd_fails = 0
+        self.snd_wait = SND_WAIT
+        self.snd_next = 0                             # when to look for sound again
+        self.sound = None                             # the newest file has sound (True/False), None = not known yet
+        self.sound_seen = (None, 0)                   # file it was read from, and when
         self.codec = None
         self.next_try = 0
         self.error = ""
@@ -81,30 +110,38 @@ class Cam:
     def url(self):
         return self.cfg["low_src"] if self.low else self.cfg["src"]
 
+    def find_sound(self, own):
+        """The stream to take the sound from, or None. own: the recorded stream has sound itself."""
+        # a camera's second stream usually has no sound, so it is taken from the main stream
+        # (sound only - its picture is not fetched)
+        other = self.cfg.get("src") if self.low else self.cfg.get("snd_src")
+        if other and other.startswith("rtsp://") and (self.low or not own):
+            return other if probe(other, sound_only=True)[1] else None
+        return self.url() if own else None
+
     def start(self):
         url = self.url()
+        self.codec, own = probe(url)
         if not self.codec:
-            self.codec = probe_codec(url)
-            if not self.codec:
-                self.fail("stream not reachable")
-                return
+            self.fail("stream not reachable")         # says nothing about the sound: keep trying with it
+            return
+        self.snd = self.find_sound(own) if self.want and not self.snd_drop else None
+        self.sound = None
+        if self.want and not self.snd:
+            self.snd_next = time.time() + self.snd_wait
         pattern = os.path.join(cctvrec.cam_dir(REC, self.id), "%Y-%m-%d", *([cctvrec.LOW] if self.low else []), "%H-%M-%S.mp4")
-        src = ["-rtsp_transport", "tcp", "-timeout", "10000000",
-               *(["-use_wallclock_as_timestamps", "1"] if self.wallclock else []), "-i", url] \
+        clock = ["-use_wallclock_as_timestamps", "1"] if self.wallclock else []
+        src = ["-rtsp_transport", "tcp", "-timeout", "10000000", *clock, "-i", url] \
             if url.startswith("rtsp://") else ["-re", "-stream_loop", "-1", "-i", url]
-        # small copy: the camera's second stream usually has no sound, so the sound is taken from
-        # the main stream (sound only - its picture is not fetched)
-        snd = self.low and self.audio and self.cfg.get("src", "").startswith("rtsp://")
-        if snd:
-            src += ["-rtsp_transport", "tcp", "-timeout", "10000000", "-allowed_media_types", "audio",
-                    *(["-use_wallclock_as_timestamps", "1"] if self.wallclock else []), "-i", self.cfg["src"]]
+        second = self.snd and self.snd != url
+        if second:
+            src += ["-rtsp_transport", "tcp", "-timeout", "10000000", "-allowed_media_types", "audio", *clock, "-i", self.snd]
         cmd = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", *src,
                "-map", "0:v:0"]
-        if snd:
-            cmd += ["-map", "1:a:0?", "-c:v", "copy", "-c:a", "aac", "-b:a", "24k", "-ac", "1"]
-        elif self.audio:
+        if self.snd:
             # cameras send G.711 audio, which MP4 can't hold: re-encode only the sound (cheap)
-            cmd += ["-map", "0:a:0?", "-c:v", "copy", "-c:a", "aac", "-b:a", "32k", "-ac", "1"]
+            cmd += ["-map", "1:a:0?" if second else "0:a:0?", "-c:v", "copy", "-c:a", "aac",
+                    "-b:a", "24k" if self.low else "32k", "-ac", "1"]
         else:
             cmd += ["-c:v", "copy", "-an"]
         if self.codec in ("hevc", "h265"):
@@ -117,21 +154,21 @@ class Cam:
         self.logpath = os.path.join(RUN, f"rec-{self.id}.log")
         self.proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=open(self.logpath, "w"))
         self.started = time.time()
-        log(f"{self.id}{' low' if self.low else ''}: recording ({self.codec}{', audio' if self.audio else ''}"
+        log(f"{self.id}{' low' if self.low else ''}: recording ({self.codec}{', audio' if self.snd else ''}"
             f"{', arrival times' if self.wallclock else ''})")
 
     def fail(self, msg):
         self.error = msg
         self.fails += 1
-        if self.fails >= 3 and self.audio:
-            self.audio = False                       # camera without (usable) audio
-            self.audio_off = time.time()
-            self.codec = None
-            self.fails = 0
-            log(f"{self.id}: retrying without audio")
         delay = min(60, 3 * 2 ** min(self.fails, 4))
         self.next_try = time.time() + delay
-        log(f"{self.id}: {msg}; retry in {delay}s")
+        log(f"{self.id}{' low' if self.low else ''}: {msg}; retry in {delay}s")
+
+    def drop_sound(self):
+        """Recording does not work with this camera's sound: the picture matters more."""
+        self.snd_drop, self.snd_fails, self.fails = True, 0, 0
+        self.snd_wait = SND_WAIT_MAX                 # a new try costs a short gap, so not often
+        log(f"{self.id}{' low' if self.low else ''}: recording without sound for now")
 
     def poll(self):
         if self.proc is None:
@@ -139,18 +176,25 @@ class Cam:
                 self.start()
             return
         rc = self.proc.poll()
+        ran = time.time() - self.started
         if rc is None:
-            if time.time() - self.started > 120:
-                self.fails = 0
+            if ran > 120:
+                self.fails = self.snd_fails = 0
                 self.error = ""
-            # sound was dropped after a bad spell (camera or network trouble): try it again
-            # every 2 hours instead of recording without sound until the next restart
-            if (not self.audio and self.audio_off and self.cfg.get("audio", True)
-                    and time.time() - self.audio_off > 7200 and time.time() - self.started > 120):
-                log(f"{self.id}{' low' if self.low else ''}: trying sound again")
-                self.audio, self.audio_off, self.codec = True, 0, None
+            if self.snd and self.sound is None and 40 < ran < 120 and not self.newest():
+                # the camera announces sound but never sends any: ffmpeg waits for it and writes nothing
                 self.stop()
+                self.drop_sound()
                 self.next_try = 0
+            elif self.want and not self.snd and time.time() > self.snd_next and ran > 120:
+                # no sound so far (microphone off, or a bad spell): look again now and then
+                self.snd_wait = min(SND_WAIT_MAX, self.snd_wait * 2)
+                self.snd_next = time.time() + self.snd_wait
+                if self.find_sound(probe(self.url())[1]):
+                    log(f"{self.id}{' low' if self.low else ''}: trying sound again")
+                    self.snd_drop = False
+                    self.stop()
+                    self.next_try = 0
             return
         try:
             err = open(self.logpath, errors="replace").read().strip().splitlines()
@@ -158,6 +202,30 @@ class Cam:
             err = []
         self.proc = None
         self.fail(err[-1][:200] if err else f"ffmpeg exited ({rc})")
+        if self.snd and ran < 120:                   # the camera answered, but recording broke off at once
+            self.snd_fails += 1
+            if self.snd_fails >= 3:
+                self.drop_sound()
+
+    def newest(self, done=False):
+        """Path of the newest file written since this recording started."""
+        date = datetime.now().strftime("%Y-%m-%d")
+        d = os.path.join(cctvrec.cam_dir(REC, self.id), date)
+        segs = [x for x in cctvrec.segments(d, date, low=self.low)
+                if x["size"] and x["mtime"] >= self.started and x["start"] >= self.started - 2 and (x["done"] or not done)]
+        return segs[-1]["path"] if segs else None
+
+    def check_sound(self):
+        """Does what was really saved have sound? (shown in the dashboard)"""
+        if not self.want or self.proc is None or (self.sound is not None and time.time() - self.sound_seen[1] < 300):
+            return
+        p = self.newest(done=True)
+        if not p or p == self.sound_seen[0]:
+            return
+        self.sound = sound_saved(p)
+        self.sound_seen = (p, time.time())
+        if self.sound:
+            self.snd_wait = SND_WAIT
 
     def stop(self):
         if self.proc and self.proc.poll() is None:
@@ -190,7 +258,7 @@ class Cam:
 
     def status(self):
         return {"recording": self.proc is not None and self.proc.poll() is None,
-                "audio": self.audio, "codec": self.codec, "error": self.error}
+                "audio": bool(self.snd), "sound": self.sound, "codec": self.codec, "error": self.error}
 
 
 def ensure_dirs(cam):
@@ -310,6 +378,10 @@ def main():
                     c.check_times()
                 except Exception as e:  # noqa: BLE001
                     log(f"{c.id}: time check error {e}")
+                try:
+                    c.check_sound()
+                except Exception as e:  # noqa: BLE001
+                    log(f"{c.id}: sound check error {e}")
             try:
                 repair_old(cams)
             except Exception as e:  # noqa: BLE001
