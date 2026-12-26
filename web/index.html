@@ -371,6 +371,14 @@
   .pick { display: grid; gap: 6px; margin-top: 8px; }
   .pick button { text-align: left; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 9px 11px; font-size: 13px; }
   .pick button:hover { border-color: var(--primary); }
+  .find { position: relative; display: flex; align-items: center; }
+  .find > svg.i { position: absolute; left: 13px; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+  .find input[type=text] { padding: 12px 44px 12px 40px; font-size: 15px; }
+  .find button { position: absolute; right: 4px; border: 0; background: none; color: var(--muted); padding: 8px 12px; font-size: 15px; }
+  .pick button small { display: block; color: var(--muted); font-size: 12px; }
+  #findRes:empty { display: none; }
+  @keyframes found { 0%, 70% { box-shadow: 0 0 0 3px var(--primary); } 100% { box-shadow: 0 0 0 3px transparent; } }
+  .found { animation: found 3s ease-out; border-radius: 8px; }
   .banner { margin: 0 0 14px; padding: 11px 14px; border-radius: 12px; background: rgb(var(--primary-rgb) / 12%);
     border: 1px solid rgb(var(--primary-rgb) / 35%); font-size: 13.5px; display: none; }
   .menu { position: fixed; left: 12px; bottom: 66px; z-index: 70; background: var(--panel); border: 1px solid var(--line2);
@@ -526,6 +534,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
   <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
   <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></symbol>
@@ -713,6 +722,10 @@
     <div class="panel wide" id="guidePanel">
     <div class="phead"><span class="pi"><svg class="i"><use href="#i-book"/></svg></span><div><h3 data-t="guide"></h3><small data-t="guideSub"></small></div></div>
     <div class="btnrow" style="margin-top:0"><button class="btn" type="button" data-guide="bn">📖 বাংলা</button><button class="btn ghost" type="button" data-guide="en">📖 English</button></div>
+    </div>
+    <div class="panel wide" id="findPanel">
+    <div class="find"><svg class="i"><use href="#i-search"/></svg><input type="text" id="findQ" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button type="button" id="findX" style="display:none">✕</button></div>
+    <div class="pick" id="findRes"></div>
     </div>
     <div class="panel wide">
     <div class="phead"><span class="pi"><svg class="i"><use href="#i-video"/></svg></span><div><h3 data-t="cameras"></h3><small data-t="camsSub"></small></div></div>
@@ -1073,6 +1086,9 @@ const I18N = {
   changePass: "Change password",
   guide: "User guide",
   guideSub: "Every screen with pictures, step by step (PDF)",
+  findHint: "Search in settings",
+  findNone: "Nothing found. Try another word.",
+  findMenu: "Account menu",
   guideLoad: "Opening the guide…",
   guideFail: "The guide could not be opened. Check the internet and try again.",
   guideTry: "Try again",
@@ -2258,7 +2274,7 @@ function showTab(name, fromHistory) {
   syncPlayers();
   if (name !== "recs") pv.pause();
   if (name === "recs") { camSelect(); loadTimeline(TL && TL.cam === $("#recCam").value ? TL.date : ""); }
-  if (name === "users") { loadUsers(); loadSys(); loadDrive(false); loadLimits(); loadCamCfg().then(() => { if (!camEditing && !$("#cName").value) editCam(null); }); }
+  if (name === "users") { findClear(); loadUsers(); loadSys(); loadDrive(false); loadLimits(); loadCamCfg().then(() => { if (!camEditing && !$("#cName").value) editCam(null); }); }
 }
 $("#tabLive").onclick = () => showTab("live");
 $("#tabRecs").onclick = () => showTab("recs");
@@ -2865,6 +2881,78 @@ $("#guideDlg").addEventListener("close", () => { GUIDE_RUN++; if (history.state 
 document.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => openGuide(b.dataset.guide));
 $("#mGuide").onclick = () => $("#guidePick").showModal();
 
+/* ========================= search in settings =========================
+ * The list is made from the page itself, so a new setting is found without adding it here. Both languages are
+ * searched, whichever one is shown. */
+const FIND_SAME = [                                  // other spellings of words on the page
+  "camera ক্যামেরা কেমেরা", "password পাসওয়ার্ড পাসওয়ার্ড", "user ইউজার ব্যবহারকারী", "username ইউজারনেম", "recording record রেকর্ডিং রেকর্ড",
+  "sound শব্দ সাউন্ড অডিও audio voice", "update আপডেট upgrade", "version ভার্সন সংস্করণ", "drive ড্রাইভ", "google গুগল", "backup ব্যাকআপ",
+  "storage স্টোরেজ জায়গা memory মেমোরি space", "alert এলার্ট অ্যালার্ট notification নোটিফিকেশন", "motion মোশন নড়াচড়া", "sensitivity সেনসিটিভিটি",
+  "theme থিম dark light ডার্ক লাইট", "login লগইন", "logout লগআউট", "quality কোয়ালিটি", "24/7 24h continuous সবসময়", "name নাম", "delete ডিলিট মুছুন",
+  "share শেয়ার access", "server সার্ভার", "address ঠিকানা আইপি", "guide গাইড help manual সাহায্য", "temperature তাপমাত্রা health", "brand ব্র্যান্ড", "network নেটওয়ার্ক", "system সিস্টেম",
+].map(l => l.normalize("NFC").split(" "));
+const FIND_SKIP = new Set(["save", "new", "test", "delete"]);        // buttons that say nothing on their own
+const plain = s => String(s ?? "").replace(/<[^>]*>/g, "").trim();
+const inAll = k => Object.values(LANGS).map(L => plain((DOCKER && L.docker ? L.docker[k] : undefined) ?? L.dict[k] ?? (DOCKER ? I18N_DOCKER[k] : undefined) ?? I18N[k])).concat(plain(I18N[k])).join("\n");
+function findItems() {
+  const items = new Map(), seen = el => el.getClientRects().length > 0;
+  const add = (el, label, words, where) => {
+    const it = items.get(el);
+    if (it) it.words += "\n" + words; else items.set(el, { el, label: plain(label), words, where });
+  };
+  for (const P of document.querySelectorAll("#users .panel:not(#findPanel)")) {
+    if (!seen(P)) continue;
+    const h = P.querySelector("h3"), title = h.textContent;
+    add(P, title, h.dataset.t ? inAll(h.dataset.t) : title, "");
+    for (const el of P.querySelectorAll("[data-t]")) {
+      const k = el.dataset.t, sel = el.closest("select"), row = el.closest(".urow");
+      if (el === h || FIND_SKIP.has(k) || !seen(sel || el)) continue;
+      if (sel) add(sel.previousElementSibling || sel, k, inAll(k), title);                  // a choice in a list: found under the list's name
+      else if (el.tagName === "BUTTON" || el.tagName === "A") add(el, t(k), inAll(k), title);
+      else if (row) add(row, t(k), inAll(k), title);
+      else if (el.matches("small, p, li, h2")) add(P, title, inAll(k), "");
+      else add(el.closest("label") || el, t(k), inAll(k), title);
+    }
+    for (const row of P.querySelectorAll(".ulist .urow")) { const n = (row.querySelector("b") || row).textContent; add(row, n, n, title); }
+  }
+  for (const [s, k] of [["#cFormTitle", "newCam"], ["#uFormTitle", "newUser"]]) add($(s), t(k), inAll(k), $(s).closest(".panel").querySelector("h3").textContent);
+  for (const [s, k] of [["#mApp", "appServer"], ["#mUpd", "updateNow"], ["#mTheme", "themeIs"], ["#mAlert", "paTitle"], ["#mKeys", "keys"], ["#mPass", "changePass"], ["#mLogout", "logout"]])
+    if ($(s).style.display !== "none") add($(s), $(s).textContent, inAll(k), t("findMenu"));
+  return [...items.values()];
+}
+function findSettings(q) {
+  const norm = s => s.normalize("NFC").toLowerCase(), words = norm(q).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const alts = words.map(w => [w, ...FIND_SAME.filter(g => w.length > 2 && g.some(x => x.startsWith(w) || (x.length > 2 && w.startsWith(x)))).flat()]);
+  const hit = (s, exact) => alts.every(a => (exact ? a.slice(0, 1) : a).some(w => s.includes(w)));
+  return findItems().map((it, i) => {
+    const l = norm(it.label), all = l + "\n" + norm(it.words);
+    return { it, i, rank: l.startsWith(words[0]) && hit(l, true) ? 0 : hit(l, true) ? 1 : hit(l) ? 2 : hit(all, true) ? 3 : hit(all) ? 4 : 9 };
+  }).filter(x => x.rank < 9).sort((a, b) => a.rank - b.rank || a.i - b.i).slice(0, 12).map(x => x.it);
+}
+function findShow() {
+  const q = $("#findQ").value.trim(), box = $("#findRes"), res = findSettings(q);
+  $("#findX").style.display = $("#findQ").value ? "" : "none"; box.replaceChildren();
+  for (const it of res) {
+    const b = document.createElement("button"); b.type = "button";
+    b.innerHTML = `<b>${esc(it.label)}</b>${it.where ? `<small>${esc(it.where)}</small>` : ""}`;
+    b.onclick = e => { e.stopPropagation(); findGo(it.el); }; box.appendChild(b);
+  }
+  if (q && !res.length) box.innerHTML = `<span class="muted">${t("findNone")}</span>`;
+}
+function findGo(el) {                                // only shows where it is: nothing is changed or pressed
+  const menu = el.closest("#menu"); $("#findQ").blur();
+  menu ? menu.style.display = "block" : $("#menu").style.display = "none";
+  if (!menu) el.scrollIntoView({ behavior: "smooth", block: el.offsetHeight > $("#users").clientHeight * .7 ? "start" : "center" });
+  const x = el.matches("label.f") && el.nextElementSibling || el;                 // a name above a box: mark the box
+  x.classList.remove("found"); void x.offsetWidth; x.classList.add("found");
+  x.addEventListener("animationend", () => x.classList.remove("found"), { once: true });
+}
+function findClear() { $("#findQ").value = ""; findShow(); }
+$("#findQ").oninput = findShow;
+$("#findQ").onkeydown = e => { if (e.key === "Escape") findClear(); else if (e.key === "Enter" && !e.isComposing) $("#findRes button")?.click(); };
+$("#findX").onclick = () => { findClear(); $("#findQ").focus(); };
+
 /* ======================== re-render on language ======================== */
 function rerenderAll() {
   for (const T of tiles.values()) T.sync();
@@ -2872,7 +2960,7 @@ function rerenderAll() {
   if (!CAMS.length || !CAMS.some(c => enabled[c.id])) renderGrid();
   refreshStatus();
   if (curTab === "recs" && TL) { drawStrip(); drawEvents(); }
-  if (curTab === "users") { renderShare(); if (LIM) showLimits(LIM); loadUsers(); loadSys(); if (DRV) showDrive(DRV); loadCamCfg(); $("#cFormTitle").textContent = camEditing ? t("editCam", $("#cName").value) : t("newCam"); resetUserForm(null); }
+  if (curTab === "users") { renderShare(); if (LIM) showLimits(LIM); loadUsers(); loadSys(); if (DRV) showDrive(DRV); loadCamCfg(); $("#cFormTitle").textContent = camEditing ? t("editCam", $("#cName").value) : t("newCam"); resetUserForm(null); findShow(); }
 }
 
 /* ============================ extras (v2 UI) ============================
@@ -3338,6 +3426,7 @@ function extrasLang() {
     pageHead(); tickClock(); applyTheme(); alertLabel();
     [["#tabLive", "live"], ["#tabEvents", "events"], ["#tabRecs", "recordings"], ["#tabUsers", "settings"]].forEach(([id, k]) => $(id).title = t(k));
     $("#tourBtn").title = t("tour"); $("#actBtn").title = t("activity"); $("#evReload").title = t("reload"); $("#jumpT").title = t("jumpTo"); $("#wallBtn").title = t("wall"); $("#laySeg").title = t("layTip"); $("#pvSnap").title = t("snapTip");
+    $("#findQ").placeholder = t("findHint"); $("#findQ").setAttribute("aria-label", t("findHint")); $("#findX").title = t("close"); $("#findX").setAttribute("aria-label", t("close"));
   } catch {}
 }
 applyTheme();

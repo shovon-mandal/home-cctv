@@ -24,7 +24,7 @@
 <toc title="Getting started" ids="basics,install,login"><toc title="Watching live" ids="live,one,layout">
 <toc title="Looking back" ids="events,play,timeline,save"><toc title="Alerts and account" ids="alerts,alert-help,account">
 <toc title="For the admin: cameras" ids="add-camera,camera-pass,recording,sens,picture"><toc title="For the admin: storage and people" ids="storage,drive,users,share,internet">
-<toc title="For the admin: the system" ids="system,server"><toc title="Help" ids="problems">
+<toc title="For the admin: the system" ids="settings,system,server"><toc title="Help" ids="problems">
 </div>
 <h2>How to read this guide</h2>
 <p>Tap any line in the index to go to that page. Tap <b>☰ Index</b> at the top of a page, or <b>← Index</b> at the bottom, to come back here.</p>
@@ -424,6 +424,26 @@ sudo tailscale up</pre></li>
 <h2>Keep it safe</h2>
 <ul><li>Anyone with the link sees the login page, so use long passwords.</li><li>After 10 wrong passwords from outside, that login is blocked from the internet for 15 minutes. It still works at home.</li><li>Do not post the link in public.</li></ul>
 <div class="warn">Never forward port 8085 in your router to the internet. The connection would not be encrypted.</div>
+</page>
+
+<page id="settings" title="For the admin: find a setting">
+<p class="where">Where: Settings → the search box under the user guide</p>
+<div class="side" style="--w:74mm"><div>
+<ul><li>{1} Type a word, for example <b>update</b>, <b>password</b> or the name of a camera. The list changes while you type.</li><li>{2} Tap a line. The page goes there and puts a frame around it for 3 seconds.</li><li>{3} Clear the search.</li></ul>
+<p>The small text under a line says where the setting is. <b>Account menu</b> is the menu behind your letter at the top right.</p>
+<p>English and Bangla words both work, whichever language the app shows.</p>
+<div class="tip">Searching never changes anything. It only shows you the place.</div>
+</div><shot img="find" cap="Search in settings"></div>
+<h2>What is where in Settings</h2>
+<table><tr><th>Part</th><th>What you can do there</th></tr>
+<tr><td>User guide</td><td>Open this guide: {p:account}</td></tr>
+<tr><td>Cameras</td><td>Add or change a camera: {p:add-camera}. How it records: {p:recording}. Motion sensitivity: {p:sens}</td></tr>
+<tr><td>Google Drive</td><td>Copy the motion clips to Google Drive: {p:drive}</td></tr>
+<tr><td>Storage limits</td><td>How much space recordings may use: {p:storage}</td></tr>
+<tr><td>System health</td><td>Temperature, CPU, RAM and storage: {p:system}</td></tr>
+<tr><td>System</td><td>Name, version and updates: {p:system}</td></tr>
+<tr><td>Users</td><td>Logins for the family: {p:users}</td></tr>
+<tr><td>Share access</td><td>Send someone their login details: {p:share}</td></tr></table>
 </page>
 
 <page id="system" title="For the admin: name, update, health">
