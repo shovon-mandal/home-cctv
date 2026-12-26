@@ -59,6 +59,9 @@ install -m 644 "$HERE"/lib/*.py /opt/cctv/lib/
 install -d -m 755 /opt/cctv/web/lang
 install -m 644 "$HERE"/web/*.* /opt/cctv/web/
 install -m 644 "$HERE"/web/lang/* /opt/cctv/web/lang/
+install -d -m 755 /opt/cctv/web/vendor/pdfjs /opt/cctv/docs
+install -m 644 "$HERE"/web/vendor/pdfjs/* /opt/cctv/web/vendor/pdfjs/
+install -m 644 "$HERE"/docs/*.pdf /opt/cctv/docs/
 for f in /opt/cctv/bin/cctv-*; do ln -sf "$f" /usr/local/bin/; done
 
 if [ ! -x /opt/cctv/bin/go2rtc ]; then

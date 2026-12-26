@@ -422,6 +422,24 @@
   .evgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
   #jumpT { padding: 5px 7px; font: inherit; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
 
+  /* ============================ user guide (PDF) ============================ */
+  #guideDlg { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; background: var(--bg); overscroll-behavior: contain; }
+  #guideDlg[open] { display: flex; flex-direction: column; }
+  .gbar { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top));
+    background: var(--bg2); border-bottom: 1px solid var(--line); }
+  .gbar > div { flex: 1; min-width: 0; line-height: 1.25; }
+  .gbar b, .gbar small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gbar small { font-size: 12px; color: var(--muted); }
+  .gbar .iconbtn { flex: none; font-size: 19px; line-height: 1; padding: 0; text-decoration: none; }
+  #gPages { flex: 1; min-height: 0; overflow: auto; padding: 8px; display: flex; flex-direction: column; position: relative; }
+  .gpage { flex: none; position: relative; margin: 0 auto 10px; background: #fff; border-radius: 4px; overflow: hidden; }
+  .gpage canvas { display: block; width: 100%; height: 100%; }
+  .gpage a { position: absolute; border-radius: 4px; }
+  .gpage a:active { background: rgb(var(--primary-rgb) / 25%); }
+  .gload { margin: auto; width: min(300px, 84vw); text-align: center; color: var(--muted); }
+  .gload b { display: block; font-size: 42px; line-height: 1.2; color: var(--primary); font-variant-numeric: tabular-nums; }
+  .gload .bar { margin: 10px 0 12px; } .gload .bar i { background: var(--primary); }
+
   /* ============================ phone / tablet ============================ */
   @media (max-width: 760px) and (orientation: portrait), (max-width: 560px) {
     body { display: flex; flex-direction: column; padding-bottom: calc(var(--navh) + env(safe-area-inset-bottom)); }
@@ -545,6 +563,8 @@
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H12l-1 8 8.5-11H12z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.7v13.6C7 18 10 18.6 12 20c2-1.4 5-2 8.5-1.7V4.7C17 4.5 14 5 12 6.5zM12 6.5V20"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></symbol>
 </svg>
 <header>
@@ -569,6 +589,7 @@
   </div>
 </header>
 <div class="menu" id="menu">
+  <button id="mGuide"><svg class="i"><use href="#i-book"/></svg><span data-t="guide"></span></button>
   <button id="mApp" style="display:none"><svg class="i"><use href="#i-phone"/></svg><span data-t="appServer"></span></button>
   <button id="mUpd" style="display:none"><svg class="i"><use href="#i-refresh"/></svg><span data-t="updateNow"></span></button>
   <button id="mTheme"><svg class="i"><use href="#i-moon"/></svg><span id="mThemeTxt"></span></button>
@@ -689,6 +710,10 @@
   <section id="users" style="display:none">
     <div class="banner" id="applyBanner"></div>
     <div class="setgrid">
+    <div class="panel wide" id="guidePanel">
+    <div class="phead"><span class="pi"><svg class="i"><use href="#i-book"/></svg></span><div><h3 data-t="guide"></h3><small data-t="guideSub"></small></div></div>
+    <div class="btnrow" style="margin-top:0"><button class="btn" type="button" data-guide="bn">📖 বাংলা</button><button class="btn ghost" type="button" data-guide="en">📖 English</button></div>
+    </div>
     <div class="panel wide">
     <div class="phead"><span class="pi"><svg class="i"><use href="#i-video"/></svg></span><div><h3 data-t="cameras"></h3><small data-t="camsSub"></small></div></div>
     <div class="camcols">
@@ -879,6 +904,23 @@
   </div>
 </dialog>
 
+<dialog id="guidePick">
+  <div class="card" style="width:min(380px,92vw)">
+    <h2 data-t="guide"></h2>
+    <p class="muted" style="margin:6px 0 0;font-size:13.5px" data-t="guideSub"></p>
+    <div class="btnrow"><button class="btn" type="button" data-guide="bn">📖 বাংলা</button><button class="btn" type="button" data-guide="en">📖 English</button></div>
+    <div class="btnrow"><button class="btn ghost" type="button" onclick="this.closest('dialog').close()" data-t="close"></button></div>
+  </div>
+</dialog>
+<dialog id="guideDlg">
+  <div class="gbar"><div><b id="gTitle"></b><small id="gSub"></small></div>
+    <button class="iconbtn" type="button" id="gToc"><svg class="i"><use href="#i-list"/></svg></button>
+    <button class="iconbtn" type="button" id="gOut">−</button><button class="iconbtn" type="button" id="gIn">+</button>
+    <a class="iconbtn" id="gDl"><svg class="i"><use href="#i-dl"/></svg></a>
+    <button class="iconbtn" type="button" id="gX">✕</button></div>
+  <div id="gPages"></div>
+</dialog>
+
 <dialog id="stDlg">
   <div class="card" style="width:min(400px,92vw)">
     <h2 data-t="storage"></h2>
@@ -1029,6 +1071,13 @@ const I18N = {
   login: "Log in",
   logout: "Log out",
   changePass: "Change password",
+  guide: "User guide",
+  guideSub: "Every screen with pictures, step by step (PDF)",
+  guideLoad: "Opening the guide…",
+  guideFail: "The guide could not be opened. Check the internet and try again.",
+  guideTry: "Try again",
+  guidePage: "Page {0} of {1}",
+  guideToc: "Index",
   appServer: "Server address (app)",
   loginHint: "Please log in",
   curPass: "Current password",
@@ -1754,6 +1803,7 @@ function setFocus(id, fromHistory) {
 }
 window.addEventListener("popstate", e => {
   const st = e.state || {};
+  if ($("#guideDlg").open && !st.guide) $("#guideDlg").close();        // phone Back button = close the guide
   if (focused && !st.focus) setFocus(null, true);
   if ((st.tab || "live") !== curTab) showTab(st.tab || "live", true);
 });
@@ -2733,6 +2783,83 @@ $("#shareCopy").onclick = async () => {
   const ok = await copyText($("#shareText").textContent);
   $("#shareMsg").style.color = ok ? "var(--accent)" : "var(--bad)"; $("#shareMsg").textContent = ok ? t("copied") : t("copyFail");
 };
+
+/* ============================= user guide =============================
+ * The two PDFs (docs/) are read here, drawn by pdf.js (web/vendor). They come straight from GitHub, so they are
+ * always the newest; the server's own copy is used when GitHub does not answer. Links in them work: the index
+ * jumps to a page, "Index" on every page jumps back. */
+const GUIDES = { bn: ["ব্যবহার গাইড", "HomeCCTV-User-Guide-Bangla.pdf"], en: ["User guide", "HomeCCTV-User-Guide-English.pdf"] };
+const GUIDE_GIT = "https://raw.githubusercontent.com/shovon-mandal/home-cctv/main/docs/";
+async function guideDoc(k, onPct) {
+  const m = await import("/vendor/pdfjs/pdf.min.js");
+  m.GlobalWorkerOptions.workerSrc = "/vendor/pdfjs/pdf.worker.min.js";
+  const get = (url, quiet) => new Promise((ok, no) => {          // quiet: give up after this long without a byte
+    const task = m.getDocument({ url, isEvalSupported: false }); let tm, done = false;
+    const wait = () => { clearTimeout(tm); if (quiet) tm = setTimeout(() => { done = true; task.destroy(); no(new Error("no answer")); }, quiet); };
+    task.onProgress = p => { if (!done) { wait(); if (p.total) onPct(Math.min(100, Math.floor(100 * p.loaded / p.total))); } };
+    wait(); task.promise.then(ok, no).finally(() => { done = true; clearTimeout(tm); });
+  });
+  try { return await get(GUIDE_GIT + GUIDES[k][1], 8000); } catch { onPct(0); return get("/api/guide/" + k); }
+}
+let GUIDE_RUN = 0;                                   // a closed or replaced guide stops working on its own
+async function openGuide(k) {
+  const D = $("#guideDlg"), box = $("#gPages"), run = ++GUIDE_RUN, mine = () => run === GUIDE_RUN && D.open;
+  if ($("#guidePick").open) $("#guidePick").close();
+  $("#gTitle").textContent = GUIDES[k][0]; $("#gSub").textContent = "";
+  $("#gDl").href = `/api/guide/${k}?download=1`; $("#gDl").download = GUIDES[k][1];
+  for (const [id, key] of [["#gToc", "guideToc"], ["#gDl", "download"], ["#gX", "close"]]) { $(id).title = t(key); $(id).setAttribute("aria-label", t(key)); }
+  const pct = p => { if (mine()) box.innerHTML = `<div class="gload"><b>${p}%</b><div class="bar"><i style="width:${p}%"></i></div>${t("guideLoad")}</div>`; };
+  if (!D.open) { D.showModal(); history.pushState({ tab: curTab, focus: focused, guide: 1 }, ""); }
+  $("#gToc").onclick = $("#gIn").onclick = $("#gOut").onclick = box.onscroll = null; pct(0);
+  let doc;
+  try { doc = await guideDoc(k, pct); }
+  catch { if (mine()) { box.innerHTML = `<div class="gload">${t("guideFail")}<br><br><button class="btn" type="button">${t("guideTry")}</button></div>`; box.querySelector("button").onclick = () => openGuide(k); } return; }
+  if (!mine()) { doc.destroy(); return; }
+  let zoom = 1, gen = 0, io = null;
+  D.addEventListener("close", () => { io?.disconnect(); doc.destroy(); box.innerHTML = ""; }, { once: true });
+  const vp1 = (await doc.getPage(1)).getViewport({ scale: 1 }), ratio = vp1.height / vp1.width;
+  if (!mine()) return;
+  const pageEl = n => box.querySelector(`[data-n="${n}"]`);
+  const jump = n => { const el = pageEl(n); if (el) box.scrollTop = el.offsetTop - 8; };
+  const goTo = async dest => { const d = typeof dest === "string" ? await doc.getDestination(dest) : dest; if (d && mine()) jump(await doc.getPageIndex(d[0]) + 1); };
+  const at = () => Math.max(1, Math.min(doc.numPages, Math.floor((box.scrollTop + box.clientHeight / 3) / (pageEl(1).offsetHeight + 10)) + 1));
+  const where = () => { if (mine()) $("#gSub").textContent = t("guidePage", at(), doc.numPages); };
+  const draw = async (el, my) => {                   // one page, with its links laid over it
+    if (el.dataset.on) return; el.dataset.on = "1";
+    try {
+      const page = await doc.getPage(+el.dataset.n), v1 = page.getViewport({ scale: 1 });
+      const vp = page.getViewport({ scale: el.clientWidth / v1.width * Math.min(2.5, devicePixelRatio || 1) }), c = document.createElement("canvas");
+      c.width = vp.width; c.height = vp.height;
+      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      const links = await page.getAnnotations();
+      if (my !== gen || !el.dataset.on) return;
+      el.replaceChildren(c);
+      for (const l of links) {
+        if (l.subtype !== "Link" || !(l.dest || l.url)) continue;
+        const [x1, y1, x2, y2] = v1.convertToViewportRectangle(l.rect), a = document.createElement("a");
+        a.style.cssText = `left:${100 * Math.min(x1, x2) / v1.width}%;top:${100 * Math.min(y1, y2) / v1.height}%;width:${100 * Math.abs(x2 - x1) / v1.width}%;height:${100 * Math.abs(y2 - y1) / v1.height}%`;
+        a.href = l.url || "#";
+        if (l.url) { a.target = "_blank"; a.rel = "noopener"; } else a.onclick = e => { e.preventDefault(); goTo(l.dest); };
+        el.appendChild(a);
+      }
+    } catch { delete el.dataset.on; }
+  };
+  const lay = keep => {                              // only pages near the screen are drawn: a phone has little memory
+    const my = ++gen, w = Math.max(200, Math.min(box.clientWidth - 16, 900) * zoom); io?.disconnect();
+    box.innerHTML = Array.from({ length: doc.numPages }, (_, i) => `<div class="gpage" data-n="${i + 1}" style="width:${w}px;height:${Math.floor(w * ratio)}px"></div>`).join("");
+    io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) draw(e.target, my); else { delete e.target.dataset.on; e.target.replaceChildren(); } }), { root: box, rootMargin: "120% 0px" });
+    box.querySelectorAll(".gpage").forEach(el => io.observe(el));
+    jump(keep); where();
+  };
+  const setZoom = z => { const n = at(); zoom = Math.min(4, Math.max(1, z)); lay(n); };
+  $("#gIn").onclick = () => setZoom(zoom * 1.4); $("#gOut").onclick = () => setZoom(zoom / 1.4);
+  $("#gToc").onclick = () => goTo("index"); box.onscroll = where;
+  lay(1);
+}
+$("#gX").onclick = () => $("#guideDlg").close();
+$("#guideDlg").addEventListener("close", () => { GUIDE_RUN++; if (history.state && history.state.guide) history.back(); });
+document.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => openGuide(b.dataset.guide));
+$("#mGuide").onclick = () => $("#guidePick").showModal();
 
 /* ======================== re-render on language ======================== */
 function rerenderAll() {

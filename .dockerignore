@@ -7,3 +7,4 @@ recordings
 *.pyc
 *.apk
 .env
+docs/guide-src

@@ -85,6 +85,10 @@ _fails = {}            # ip -> [timestamps] for login rate limiting
 _user_fails = {}       # username -> [timestamps] of failed logins coming from the internet (Funnel)
 APP_URL = general.get("app_url") or "https://github.com/shovon-mandal/home-cctv/releases/download/app-latest/HomeCCTV.apk"
 DOCKER = os.environ.get("CCTV_SUPERVISOR") == "1"
+# the user guides (docs/, built by docs/guide-src). The dashboard shows them straight from GitHub, so they
+# are always the newest; these copies are for downloads and for when GitHub can't be reached
+DOCS = os.path.join(HERE, "..", "docs")
+GUIDES = {"bn": "HomeCCTV-User-Guide-Bangla.pdf", "en": "HomeCCTV-User-Guide-English.pdf"}
 
 
 def site_name():
@@ -701,6 +705,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.serve_file(os.path.join(HERE, "icon.svg"), "image/svg+xml")
             if p == "/manifest.webmanifest":
                 return self.serve_file(os.path.join(HERE, "manifest.webmanifest"), "application/manifest+json")
+            if p in ("/vendor/pdfjs/pdf.min.js", "/vendor/pdfjs/pdf.worker.min.js"):     # draws the user guide
+                return self.serve_file(os.path.join(HERE, *p[1:].split("/")), "text/javascript; charset=utf-8")
             if p == "/api/me":
                 return self.me()
             if p in ("/api/alerts", "/api/alerts/pic"):          # the app's background alerts (own token)
@@ -713,6 +719,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_error_json(403, "bad origin")
             if p == "/api/ws":
                 return self.ws_proxy(q, user)
+            if p.startswith("/api/guide/"):
+                name = GUIDES.get(p[11:])
+                if not name:
+                    return self.send_error_json(404, "not found")
+                return self.serve_file(os.path.join(DOCS, name), "application/pdf",
+                                       download=name if "download" in q else None)
             if p == "/api/cameras":
                 return self.send_json(self.my_cameras(user))
             if p == "/api/motion":
@@ -1668,7 +1680,7 @@ class Handler(BaseHTTPRequestHandler):
             fp = fast_copy(fp) or fp
         self.serve_file(fp, ctype, ranged=True)
 
-    def serve_file(self, fp, ctype, ranged=False):
+    def serve_file(self, fp, ctype, ranged=False, download=None):
         try:
             f = open(fp, "rb")
         except OSError:
@@ -1698,6 +1710,8 @@ class Handler(BaseHTTPRequestHandler):
             length = end - start + 1 if size else 0
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(length))
+            if download:
+                self.send_header("Content-Disposition", f'attachment; filename="{download}"')
             if ranged:
                 self.send_header("Accept-Ranges", "bytes")
             else:
