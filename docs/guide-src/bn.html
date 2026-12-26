@@ -24,7 +24,7 @@
 <toc title="শুরু" ids="basics,install,login"><toc title="Live দেখা" ids="live,one,layout">
 <toc title="আগের ঘটনা দেখা" ids="events,play,timeline,save"><toc title="Alert আর account" ids="alerts,alert-help,account">
 <toc title="Admin-এর জন্য: camera" ids="add-camera,camera-pass,recording,sens,picture"><toc title="Admin-এর জন্য: storage আর user" ids="storage,drive,users,share,internet">
-<toc title="Admin-এর জন্য: system" ids="system,server"><toc title="সমস্যা হলে" ids="problems">
+<toc title="Admin-এর জন্য: system" ids="settings,system,server"><toc title="সমস্যা হলে" ids="problems">
 </div>
 <h2>গাইডটা কীভাবে পড়বেন</h2>
 <p>সূচিপত্রের যেকোনো লাইনে চাপলে সেই page-এ চলে যাবেন। Page-এর উপরের <b>☰ সূচিপত্র</b> বা নিচের <b>← সূচিপত্র</b>-তে চাপলে আবার এখানে ফিরবেন।</p>
@@ -424,6 +424,26 @@ sudo tailscale up</pre></li>
 <h2>নিরাপদ রাখুন</h2>
 <ul><li>Link যার কাছে আছে সে login page দেখতে পায়, তাই লম্বা password দিন।</li><li>বাইরে থেকে ১০ বার ভুল password দিলে সেই login ১৫ মিনিট internet থেকে বন্ধ থাকে। বাসায় তখনো চলে।</li><li>Link-টা সবার সামনে post করবেন না।</li></ul>
 <div class="warn">Router-এ port 8085 কখনো internet-এর জন্য খুলবেন না। সেই সংযোগ encrypted হবে না।</div>
+</page>
+
+<page id="settings" title="Admin-এর জন্য: setting খুঁজে বের করা">
+<p class="where">কোথায়: Settings → ব্যবহার গাইডের ঠিক নিচে খোঁজার ঘর</p>
+<div class="side" style="--w:74mm"><div>
+<ul><li>{1} একটা শব্দ লিখুন, যেমন <b>update</b>, <b>password</b> বা কোনো camera-র নাম। লেখার সাথে সাথে তালিকা বদলায়।</li><li>{2} একটা লাইনে চাপুন। Page সেখানে চলে যাবে আর ৩ সেকেন্ড একটা দাগ দিয়ে দেখাবে।</li><li>{3} খোঁজা মুছে ফেলুন।</li></ul>
+<p>লাইনের নিচের ছোট লেখা বলে setting-টা কোথায় আছে। <b>Account-এর menu</b> মানে উপরে ডান পাশে আপনার নামের অক্ষরে চাপলে যে menu খোলে।</p>
+<p>App যে ভাষাতেই থাকুক, বাংলা আর English দুই ভাষার শব্দ দিয়েই খোঁজা যায়।</p>
+<div class="tip">খুঁজলে কোনো setting বদলায় না। শুধু জায়গাটা দেখায়।</div>
+</div><shot img="find" cap="Settings-এ খোঁজা"></div>
+<h2>Settings-এ কোথায় কী আছে</h2>
+<table><tr><th>অংশ</th><th>সেখানে কী করা যায়</th></tr>
+<tr><td>ব্যবহার গাইড</td><td>এই গাইড খোলা: {p:account}</td></tr>
+<tr><td>Cameras</td><td>Camera যোগ করা বা বদলানো: {p:add-camera}। কীভাবে record হবে: {p:recording}। Motion sensitivity: {p:sens}</td></tr>
+<tr><td>Google Drive</td><td>Motion clip Google Drive-এ copy রাখা: {p:drive}</td></tr>
+<tr><td>Storage-এর সীমা</td><td>Recording কত জায়গা নিতে পারবে: {p:storage}</td></tr>
+<tr><td>System health</td><td>Temperature, CPU, RAM আর storage: {p:system}</td></tr>
+<tr><td>System</td><td>নাম, version আর update: {p:system}</td></tr>
+<tr><td>Users</td><td>পরিবারের জন্য login: {p:users}</td></tr>
+<tr><td>Access পাঠান</td><td>কাউকে login-এর তথ্য পাঠানো: {p:share}</td></tr></table>
 </page>
 
 <page id="system" title="Admin-এর জন্য: নাম, update, health">

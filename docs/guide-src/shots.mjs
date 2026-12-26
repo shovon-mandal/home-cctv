@@ -41,6 +41,7 @@ const SHOTS = {
   guide: [then(settings, async p => { await p.evaluate(() => { $('#guideDlg').show(); $('#gTitle').textContent = GUIDES[LANG][0]; $('#gPages').innerHTML = `<div class="gload"><b>64%</b><div class="bar"><i style="width:64%"></i></div>${t('guideLoad')}</div>`; }); }),
     ['#gToc', '#gOut', '#gIn', '#gDl', '#gX'], '#guideDlg', { h: 420 }],
   'guide-open': [settings, ['#guidePanel [data-guide=bn]', '#guidePanel [data-guide=en]'], '#guidePanel', { h: 7000 }],
+  find: [then(settings, async p => { await p.fill('#findQ', 'update'); }), ['#findQ', '#findRes button', '#findX'], '#findPanel'],
   'cam-list': [settings, ['#clist .urow button'], '#clist', { h: 7000 }],
   'cam-form': [then(settings, async p => {
     await p.selectOption('#cType', 'hikvision'); await p.fill('#cName', 'Front gate'); await p.fill('#cHost', '192.168.0.21'); await p.fill('#cPass', 'sample');
