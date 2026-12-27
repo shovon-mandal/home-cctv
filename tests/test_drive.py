@@ -125,6 +125,44 @@ class WithRclone(unittest.TestCase):
         self.assertEqual(self.clean(drive_max_gb=0.7)["clips"], 3)    # counted before the oldest goes
         self.assertEqual([os.path.exists(p) for p in (old, *new)], [False, True, True])
 
+    def upload(self, clips):
+        """A run of the real cctv-upload for minutes of today, each with motion all through."""
+        for n in ("rec", "state"):
+            os.makedirs(os.path.join(self.d, n), exist_ok=True)
+        cams = os.path.join(self.d, "cameras.conf")
+        with open(cams, "w") as f:
+            f.write("[cam1]\nname = Gate\ntype = custom\nhost = 192.168.0.10\nmain_path = /m\nsub_path = /s\nmode = continuous\nenabled = yes\n")
+        day = os.path.join(self.d, "rec", "Gate", TODAY)
+        os.makedirs(day, exist_ok=True)
+        with open(os.path.join(day, "events.jsonl"), "a") as f:
+            for n in clips:
+                t = time.mktime(time.strptime(f"{TODAY} {n}", "%Y-%m-%d %H-%M-%S"))
+                with open(os.path.join(day, n + ".mp4"), "wb") as v:
+                    v.write(b"sample")
+                os.utime(os.path.join(day, n + ".mp4"), (time.time() - 60,) * 2)
+                f.write(json.dumps({"e": "start", "t": t}) + "\n" + json.dumps({"e": "end", "t": t + 59}) + "\n")
+        env = dict(os.environ, RCLONE_CONF=self.conf, CCTV_RUN=os.path.join(self.d, "run"), CCTV_CAMS=cams,
+                   CCTV_REC=os.path.join(self.d, "rec"), CCTV_UPLOADED=os.path.join(self.d, "state", "uploaded.txt"))
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "bin", "cctv-upload")], env=env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        with open(os.path.join(self.d, "run", "upload.json")) as f:
+            self.assertEqual(json.load(f)["state"], "ok", r.stdout + r.stderr)
+
+    def on_drive(self, where):
+        return sorted(f[-12:] for _, _, fs in os.walk(os.path.join(self.d, where)) for f in fs)
+
+    def test_everything_on_drive_deleted_by_hand(self):
+        self.upload(["00-00-00"])
+        self.clip("old", "b.mp4", age=1)
+        self.assertEqual((self.on_drive("new"), self.clean()["clips"]), (["00-00-00.mp4"], 2))
+        for n in ("new", "old"):
+            shutil.rmtree(os.path.join(self.d, n, "CCTV"))
+        usage = self.clean()                                          # before the next motion: nothing there, no error
+        self.assertEqual((usage["clips"], usage["bytes"]), (0, 0))
+        self.assertEqual(list(cctvdrive.read(self.conf)), ["gdrive"])  # the earlier login has nothing left to show
+        self.upload(["00-01-00"])                                     # the folder is made again, only new clips go
+        self.assertEqual((self.on_drive("new"), self.clean()["clips"]), (["00-01-00.mp4"], 1))
+
     def test_connecting_with_an_own_key(self):
         """The real rclone asks for the token with the owner's key, and the shared login stays as the old one."""
         asked = []
