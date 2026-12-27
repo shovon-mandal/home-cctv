@@ -36,15 +36,23 @@ def remote_type(remote):
         return ""
 
 
+def clips(remote):
+    """Every file there; none when the folder is gone (the owner emptied Drive: the next upload makes it again)."""
+    r = subprocess.run(["rclone", "--config", RCLONE_CONF, "lsjson", "-R", "--files-only", remote],
+                       capture_output=True, text=True)
+    if r.returncode != 0 and "directory not found" not in r.stderr:
+        raise OSError((r.stderr.strip().splitlines() or ["no answer"])[-1])
+    return json.loads(r.stdout or "[]") if r.returncode == 0 else []
+
+
 def old_clips(old, keep):
     """Clips of the login before (they count for the size too); that login goes when none is left."""
     rclone("delete", old, "--min-age", f"{keep}d")
-    r = subprocess.run(["rclone", "--config", RCLONE_CONF, "lsjson", "-R", "--files-only", old],
-                       capture_output=True, text=True)
-    if r.returncode != 0 and "directory not found" not in r.stderr:
+    try:
+        files = clips(old)
+    except OSError:
         print("drive: the clips of the earlier Google key did not answer, trying again later")
         return []
-    files = json.loads(r.stdout or "[]") if r.returncode == 0 else []
     if files:
         rclone("rmdirs", old, "--leave-root")
     else:
@@ -72,7 +80,11 @@ def main():
         rclone("rmdirs", remote, "--drive-trashed-only", "--leave-root")
     rclone("delete", remote, "--min-age", f"{keep}d")
 
-    files = json.loads(rclone("lsjson", "-R", "--files-only", remote, capture=True) or "[]")
+    try:
+        files = clips(remote)
+    except OSError as e:
+        print(f"drive: could not list the clips: {e}")
+        return 1
     old = cctvdrive.old_path(remote, cctvdrive.read(RCLONE_CONF))
     if old:
         files += old_clips(old, keep)
